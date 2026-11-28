@@ -11,7 +11,7 @@ JS = """
 /* navFollow: when the class timer is not running, the bar highlights the station on screen */
 function navFollow(){ if (tStart) return; const ss = $$(`.day[data-day="${curDay}"] section.station`); let cur = null;
   ss.forEach(x=>{ if (x.getBoundingClientRect().top < window.innerHeight*0.4) cur = x; });
-  $$("#nav a").forEach(a=>{ const on = !!cur && a.dataset.s === cur.id; a.classList.toggle("now", on); if (on && a.scrollIntoView) { const n = $("#nav"); n.scrollLeft = a.offsetLeft - n.clientWidth/2 + a.clientWidth/2; } }); }
+  $$("#nav a").forEach(a=>{ const on = !!cur && a.dataset.s === cur.id; a.classList.toggle("now", on); if (on && a.scrollIntoView) { const n = $("#nav"); n.scrollLeft = (a.getBoundingClientRect().left - n.getBoundingClientRect().left) + n.scrollLeft - n.clientWidth/2 + a.clientWidth/2; } }); }
 let navT = null; window.addEventListener("scroll", ()=>{ clearTimeout(navT); navT = setTimeout(navFollow, 80); }, {passive:true});
 window.addEventListener("hashchange", ()=>setTimeout(navFollow, 120));
 """
