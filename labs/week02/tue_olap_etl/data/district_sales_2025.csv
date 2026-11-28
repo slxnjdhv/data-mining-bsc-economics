@@ -1,0 +1,1153 @@
+region,state,district,month,month_name,quarter,category,sales_lakh
+West,Maharashtra,Mumbai Suburban,2025-01,Jan,Q1,Grocery,36.76
+West,Maharashtra,Mumbai Suburban,2025-01,Jan,Q1,Apparel,15.02
+West,Maharashtra,Mumbai Suburban,2025-01,Jan,Q1,Electronics,20.13
+West,Maharashtra,Mumbai Suburban,2025-01,Jan,Q1,Home & Kitchen,10.6
+West,Maharashtra,Mumbai Suburban,2025-02,Feb,Q1,Grocery,35.0
+West,Maharashtra,Mumbai Suburban,2025-02,Feb,Q1,Apparel,14.85
+West,Maharashtra,Mumbai Suburban,2025-02,Feb,Q1,Electronics,18.85
+West,Maharashtra,Mumbai Suburban,2025-02,Feb,Q1,Home & Kitchen,11.58
+West,Maharashtra,Mumbai Suburban,2025-03,Mar,Q1,Grocery,45.13
+West,Maharashtra,Mumbai Suburban,2025-03,Mar,Q1,Apparel,17.22
+West,Maharashtra,Mumbai Suburban,2025-03,Mar,Q1,Electronics,21.9
+West,Maharashtra,Mumbai Suburban,2025-03,Mar,Q1,Home & Kitchen,12.58
+West,Maharashtra,Mumbai Suburban,2025-04,Apr,Q2,Grocery,43.1
+West,Maharashtra,Mumbai Suburban,2025-04,Apr,Q2,Apparel,18.56
+West,Maharashtra,Mumbai Suburban,2025-04,Apr,Q2,Electronics,23.36
+West,Maharashtra,Mumbai Suburban,2025-04,Apr,Q2,Home & Kitchen,11.87
+West,Maharashtra,Mumbai Suburban,2025-05,May,Q2,Grocery,41.13
+West,Maharashtra,Mumbai Suburban,2025-05,May,Q2,Apparel,22.53
+West,Maharashtra,Mumbai Suburban,2025-05,May,Q2,Electronics,26.04
+West,Maharashtra,Mumbai Suburban,2025-05,May,Q2,Home & Kitchen,13.86
+West,Maharashtra,Mumbai Suburban,2025-06,Jun,Q2,Grocery,37.75
+West,Maharashtra,Mumbai Suburban,2025-06,Jun,Q2,Apparel,15.89
+West,Maharashtra,Mumbai Suburban,2025-06,Jun,Q2,Electronics,21.73
+West,Maharashtra,Mumbai Suburban,2025-06,Jun,Q2,Home & Kitchen,12.41
+West,Maharashtra,Mumbai Suburban,2025-07,Jul,Q3,Grocery,47.75
+West,Maharashtra,Mumbai Suburban,2025-07,Jul,Q3,Apparel,14.64
+West,Maharashtra,Mumbai Suburban,2025-07,Jul,Q3,Electronics,22.45
+West,Maharashtra,Mumbai Suburban,2025-07,Jul,Q3,Home & Kitchen,12.92
+West,Maharashtra,Mumbai Suburban,2025-08,Aug,Q3,Grocery,45.62
+West,Maharashtra,Mumbai Suburban,2025-08,Aug,Q3,Apparel,17.11
+West,Maharashtra,Mumbai Suburban,2025-08,Aug,Q3,Electronics,22.5
+West,Maharashtra,Mumbai Suburban,2025-08,Aug,Q3,Home & Kitchen,13.15
+West,Maharashtra,Mumbai Suburban,2025-09,Sep,Q3,Grocery,45.55
+West,Maharashtra,Mumbai Suburban,2025-09,Sep,Q3,Apparel,19.44
+West,Maharashtra,Mumbai Suburban,2025-09,Sep,Q3,Electronics,27.69
+West,Maharashtra,Mumbai Suburban,2025-09,Sep,Q3,Home & Kitchen,13.66
+West,Maharashtra,Mumbai Suburban,2025-10,Oct,Q4,Grocery,50.8
+West,Maharashtra,Mumbai Suburban,2025-10,Oct,Q4,Apparel,27.22
+West,Maharashtra,Mumbai Suburban,2025-10,Oct,Q4,Electronics,36.11
+West,Maharashtra,Mumbai Suburban,2025-10,Oct,Q4,Home & Kitchen,17.45
+West,Maharashtra,Mumbai Suburban,2025-11,Nov,Q4,Grocery,48.36
+West,Maharashtra,Mumbai Suburban,2025-11,Nov,Q4,Apparel,23.84
+West,Maharashtra,Mumbai Suburban,2025-11,Nov,Q4,Electronics,29.76
+West,Maharashtra,Mumbai Suburban,2025-11,Nov,Q4,Home & Kitchen,13.31
+West,Maharashtra,Mumbai Suburban,2025-12,Dec,Q4,Grocery,46.89
+West,Maharashtra,Mumbai Suburban,2025-12,Dec,Q4,Apparel,17.71
+West,Maharashtra,Mumbai Suburban,2025-12,Dec,Q4,Electronics,24.29
+West,Maharashtra,Mumbai Suburban,2025-12,Dec,Q4,Home & Kitchen,11.45
+West,Maharashtra,Pune,2025-01,Jan,Q1,Grocery,32.53
+West,Maharashtra,Pune,2025-01,Jan,Q1,Apparel,10.17
+West,Maharashtra,Pune,2025-01,Jan,Q1,Electronics,16.92
+West,Maharashtra,Pune,2025-01,Jan,Q1,Home & Kitchen,8.2
+West,Maharashtra,Pune,2025-02,Feb,Q1,Grocery,30.45
+West,Maharashtra,Pune,2025-02,Feb,Q1,Apparel,10.49
+West,Maharashtra,Pune,2025-02,Feb,Q1,Electronics,15.7
+West,Maharashtra,Pune,2025-02,Feb,Q1,Home & Kitchen,8.13
+West,Maharashtra,Pune,2025-03,Mar,Q1,Grocery,28.86
+West,Maharashtra,Pune,2025-03,Mar,Q1,Apparel,11.26
+West,Maharashtra,Pune,2025-03,Mar,Q1,Electronics,14.98
+West,Maharashtra,Pune,2025-03,Mar,Q1,Home & Kitchen,8.66
+West,Maharashtra,Pune,2025-04,Apr,Q2,Grocery,30.48
+West,Maharashtra,Pune,2025-04,Apr,Q2,Apparel,12.59
+West,Maharashtra,Pune,2025-04,Apr,Q2,Electronics,18.59
+West,Maharashtra,Pune,2025-04,Apr,Q2,Home & Kitchen,9.53
+West,Maharashtra,Pune,2025-05,May,Q2,Grocery,27.52
+West,Maharashtra,Pune,2025-05,May,Q2,Apparel,13.06
+West,Maharashtra,Pune,2025-05,May,Q2,Electronics,20.58
+West,Maharashtra,Pune,2025-05,May,Q2,Home & Kitchen,8.61
+West,Maharashtra,Pune,2025-06,Jun,Q2,Grocery,31.74
+West,Maharashtra,Pune,2025-06,Jun,Q2,Apparel,11.33
+West,Maharashtra,Pune,2025-06,Jun,Q2,Electronics,16.33
+West,Maharashtra,Pune,2025-06,Jun,Q2,Home & Kitchen,8.66
+West,Maharashtra,Pune,2025-07,Jul,Q3,Grocery,30.91
+West,Maharashtra,Pune,2025-07,Jul,Q3,Apparel,10.81
+West,Maharashtra,Pune,2025-07,Jul,Q3,Electronics,16.76
+West,Maharashtra,Pune,2025-07,Jul,Q3,Home & Kitchen,8.62
+West,Maharashtra,Pune,2025-08,Aug,Q3,Grocery,33.7
+West,Maharashtra,Pune,2025-08,Aug,Q3,Apparel,13.23
+West,Maharashtra,Pune,2025-08,Aug,Q3,Electronics,16.03
+West,Maharashtra,Pune,2025-08,Aug,Q3,Home & Kitchen,10.13
+West,Maharashtra,Pune,2025-09,Sep,Q3,Grocery,35.9
+West,Maharashtra,Pune,2025-09,Sep,Q3,Apparel,14.31
+West,Maharashtra,Pune,2025-09,Sep,Q3,Electronics,19.91
+West,Maharashtra,Pune,2025-09,Sep,Q3,Home & Kitchen,8.86
+West,Maharashtra,Pune,2025-10,Oct,Q4,Grocery,36.42
+West,Maharashtra,Pune,2025-10,Oct,Q4,Apparel,20.43
+West,Maharashtra,Pune,2025-10,Oct,Q4,Electronics,30.85
+West,Maharashtra,Pune,2025-10,Oct,Q4,Home & Kitchen,12.84
+West,Maharashtra,Pune,2025-11,Nov,Q4,Grocery,33.88
+West,Maharashtra,Pune,2025-11,Nov,Q4,Apparel,17.81
+West,Maharashtra,Pune,2025-11,Nov,Q4,Electronics,19.15
+West,Maharashtra,Pune,2025-11,Nov,Q4,Home & Kitchen,11.31
+West,Maharashtra,Pune,2025-12,Dec,Q4,Grocery,27.13
+West,Maharashtra,Pune,2025-12,Dec,Q4,Apparel,15.18
+West,Maharashtra,Pune,2025-12,Dec,Q4,Electronics,15.81
+West,Maharashtra,Pune,2025-12,Dec,Q4,Home & Kitchen,8.6
+West,Maharashtra,Nagpur,2025-01,Jan,Q1,Grocery,17.67
+West,Maharashtra,Nagpur,2025-01,Jan,Q1,Apparel,6.24
+West,Maharashtra,Nagpur,2025-01,Jan,Q1,Electronics,8.91
+West,Maharashtra,Nagpur,2025-01,Jan,Q1,Home & Kitchen,4.18
+West,Maharashtra,Nagpur,2025-02,Feb,Q1,Grocery,16.28
+West,Maharashtra,Nagpur,2025-02,Feb,Q1,Apparel,6.78
+West,Maharashtra,Nagpur,2025-02,Feb,Q1,Electronics,8.46
+West,Maharashtra,Nagpur,2025-02,Feb,Q1,Home & Kitchen,4.58
+West,Maharashtra,Nagpur,2025-03,Mar,Q1,Grocery,19.36
+West,Maharashtra,Nagpur,2025-03,Mar,Q1,Apparel,7.15
+West,Maharashtra,Nagpur,2025-03,Mar,Q1,Electronics,9.96
+West,Maharashtra,Nagpur,2025-03,Mar,Q1,Home & Kitchen,5.08
+West,Maharashtra,Nagpur,2025-04,Apr,Q2,Grocery,20.07
+West,Maharashtra,Nagpur,2025-04,Apr,Q2,Apparel,7.76
+West,Maharashtra,Nagpur,2025-04,Apr,Q2,Electronics,11.29
+West,Maharashtra,Nagpur,2025-04,Apr,Q2,Home & Kitchen,4.67
+West,Maharashtra,Nagpur,2025-05,May,Q2,Grocery,17.35
+West,Maharashtra,Nagpur,2025-05,May,Q2,Apparel,8.62
+West,Maharashtra,Nagpur,2025-05,May,Q2,Electronics,11.04
+West,Maharashtra,Nagpur,2025-05,May,Q2,Home & Kitchen,5.83
+West,Maharashtra,Nagpur,2025-06,Jun,Q2,Grocery,16.12
+West,Maharashtra,Nagpur,2025-06,Jun,Q2,Apparel,6.92
+West,Maharashtra,Nagpur,2025-06,Jun,Q2,Electronics,10.68
+West,Maharashtra,Nagpur,2025-06,Jun,Q2,Home & Kitchen,5.29
+West,Maharashtra,Nagpur,2025-07,Jul,Q3,Grocery,17.93
+West,Maharashtra,Nagpur,2025-07,Jul,Q3,Apparel,6.98
+West,Maharashtra,Nagpur,2025-07,Jul,Q3,Electronics,10.21
+West,Maharashtra,Nagpur,2025-07,Jul,Q3,Home & Kitchen,5.44
+West,Maharashtra,Nagpur,2025-08,Aug,Q3,Grocery,20.67
+West,Maharashtra,Nagpur,2025-08,Aug,Q3,Apparel,7.89
+West,Maharashtra,Nagpur,2025-08,Aug,Q3,Electronics,9.41
+West,Maharashtra,Nagpur,2025-08,Aug,Q3,Home & Kitchen,5.68
+West,Maharashtra,Nagpur,2025-09,Sep,Q3,Grocery,21.1
+West,Maharashtra,Nagpur,2025-09,Sep,Q3,Apparel,7.68
+West,Maharashtra,Nagpur,2025-09,Sep,Q3,Electronics,10.56
+West,Maharashtra,Nagpur,2025-09,Sep,Q3,Home & Kitchen,5.7
+West,Maharashtra,Nagpur,2025-10,Oct,Q4,Grocery,18.31
+West,Maharashtra,Nagpur,2025-10,Oct,Q4,Apparel,11.34
+West,Maharashtra,Nagpur,2025-10,Oct,Q4,Electronics,17.34
+West,Maharashtra,Nagpur,2025-10,Oct,Q4,Home & Kitchen,7.93
+West,Maharashtra,Nagpur,2025-11,Nov,Q4,Grocery,18.19
+West,Maharashtra,Nagpur,2025-11,Nov,Q4,Apparel,8.67
+West,Maharashtra,Nagpur,2025-11,Nov,Q4,Electronics,12.11
+West,Maharashtra,Nagpur,2025-11,Nov,Q4,Home & Kitchen,6.8
+West,Maharashtra,Nagpur,2025-12,Dec,Q4,Grocery,20.79
+West,Maharashtra,Nagpur,2025-12,Dec,Q4,Apparel,8.63
+West,Maharashtra,Nagpur,2025-12,Dec,Q4,Electronics,9.4
+West,Maharashtra,Nagpur,2025-12,Dec,Q4,Home & Kitchen,5.76
+West,Maharashtra,Nashik,2025-01,Jan,Q1,Grocery,13.27
+West,Maharashtra,Nashik,2025-01,Jan,Q1,Apparel,4.5
+West,Maharashtra,Nashik,2025-01,Jan,Q1,Electronics,7.43
+West,Maharashtra,Nashik,2025-01,Jan,Q1,Home & Kitchen,3.4
+West,Maharashtra,Nashik,2025-02,Feb,Q1,Grocery,14.26
+West,Maharashtra,Nashik,2025-02,Feb,Q1,Apparel,4.43
+West,Maharashtra,Nashik,2025-02,Feb,Q1,Electronics,6.73
+West,Maharashtra,Nashik,2025-02,Feb,Q1,Home & Kitchen,3.95
+West,Maharashtra,Nashik,2025-03,Mar,Q1,Grocery,15.01
+West,Maharashtra,Nashik,2025-03,Mar,Q1,Apparel,5.46
+West,Maharashtra,Nashik,2025-03,Mar,Q1,Electronics,7.72
+West,Maharashtra,Nashik,2025-03,Mar,Q1,Home & Kitchen,3.62
+West,Maharashtra,Nashik,2025-04,Apr,Q2,Grocery,12.27
+West,Maharashtra,Nashik,2025-04,Apr,Q2,Apparel,5.61
+West,Maharashtra,Nashik,2025-04,Apr,Q2,Electronics,8.9
+West,Maharashtra,Nashik,2025-04,Apr,Q2,Home & Kitchen,4.14
+West,Maharashtra,Nashik,2025-05,May,Q2,Grocery,14.5
+West,Maharashtra,Nashik,2025-05,May,Q2,Apparel,6.42
+West,Maharashtra,Nashik,2025-05,May,Q2,Electronics,8.49
+West,Maharashtra,Nashik,2025-05,May,Q2,Home & Kitchen,4.44
+West,Maharashtra,Nashik,2025-06,Jun,Q2,Grocery,13.07
+West,Maharashtra,Nashik,2025-06,Jun,Q2,Apparel,4.99
+West,Maharashtra,Nashik,2025-06,Jun,Q2,Electronics,8.0
+West,Maharashtra,Nashik,2025-06,Jun,Q2,Home & Kitchen,3.88
+West,Maharashtra,Nashik,2025-07,Jul,Q3,Grocery,13.05
+West,Maharashtra,Nashik,2025-07,Jul,Q3,Apparel,5.08
+West,Maharashtra,Nashik,2025-07,Jul,Q3,Electronics,7.37
+West,Maharashtra,Nashik,2025-07,Jul,Q3,Home & Kitchen,4.03
+West,Maharashtra,Nashik,2025-08,Aug,Q3,Grocery,13.78
+West,Maharashtra,Nashik,2025-08,Aug,Q3,Apparel,5.76
+West,Maharashtra,Nashik,2025-08,Aug,Q3,Electronics,8.17
+West,Maharashtra,Nashik,2025-08,Aug,Q3,Home & Kitchen,4.11
+West,Maharashtra,Nashik,2025-09,Sep,Q3,Grocery,15.32
+West,Maharashtra,Nashik,2025-09,Sep,Q3,Apparel,6.11
+West,Maharashtra,Nashik,2025-09,Sep,Q3,Electronics,8.62
+West,Maharashtra,Nashik,2025-09,Sep,Q3,Home & Kitchen,4.76
+West,Maharashtra,Nashik,2025-10,Oct,Q4,Grocery,16.01
+West,Maharashtra,Nashik,2025-10,Oct,Q4,Apparel,9.09
+West,Maharashtra,Nashik,2025-10,Oct,Q4,Electronics,12.82
+West,Maharashtra,Nashik,2025-10,Oct,Q4,Home & Kitchen,6.15
+West,Maharashtra,Nashik,2025-11,Nov,Q4,Grocery,16.12
+West,Maharashtra,Nashik,2025-11,Nov,Q4,Apparel,8.46
+West,Maharashtra,Nashik,2025-11,Nov,Q4,Electronics,8.55
+West,Maharashtra,Nashik,2025-11,Nov,Q4,Home & Kitchen,4.8
+West,Maharashtra,Nashik,2025-12,Dec,Q4,Grocery,15.36
+West,Maharashtra,Nashik,2025-12,Dec,Q4,Apparel,8.2
+West,Maharashtra,Nashik,2025-12,Dec,Q4,Electronics,8.44
+West,Maharashtra,Nashik,2025-12,Dec,Q4,Home & Kitchen,4.94
+West,Gujarat,Ahmedabad,2025-01,Jan,Q1,Grocery,25.71
+West,Gujarat,Ahmedabad,2025-01,Jan,Q1,Apparel,9.86
+West,Gujarat,Ahmedabad,2025-01,Jan,Q1,Electronics,15.47
+West,Gujarat,Ahmedabad,2025-01,Jan,Q1,Home & Kitchen,8.34
+West,Gujarat,Ahmedabad,2025-02,Feb,Q1,Grocery,27.14
+West,Gujarat,Ahmedabad,2025-02,Feb,Q1,Apparel,9.59
+West,Gujarat,Ahmedabad,2025-02,Feb,Q1,Electronics,13.4
+West,Gujarat,Ahmedabad,2025-02,Feb,Q1,Home & Kitchen,8.09
+West,Gujarat,Ahmedabad,2025-03,Mar,Q1,Grocery,30.12
+West,Gujarat,Ahmedabad,2025-03,Mar,Q1,Apparel,11.49
+West,Gujarat,Ahmedabad,2025-03,Mar,Q1,Electronics,15.73
+West,Gujarat,Ahmedabad,2025-03,Mar,Q1,Home & Kitchen,9.78
+West,Gujarat,Ahmedabad,2025-04,Apr,Q2,Grocery,26.33
+West,Gujarat,Ahmedabad,2025-04,Apr,Q2,Apparel,11.58
+West,Gujarat,Ahmedabad,2025-04,Apr,Q2,Electronics,16.68
+West,Gujarat,Ahmedabad,2025-04,Apr,Q2,Home & Kitchen,8.09
+West,Gujarat,Ahmedabad,2025-05,May,Q2,Grocery,27.77
+West,Gujarat,Ahmedabad,2025-05,May,Q2,Apparel,11.02
+West,Gujarat,Ahmedabad,2025-05,May,Q2,Electronics,18.64
+West,Gujarat,Ahmedabad,2025-05,May,Q2,Home & Kitchen,8.25
+West,Gujarat,Ahmedabad,2025-06,Jun,Q2,Grocery,25.01
+West,Gujarat,Ahmedabad,2025-06,Jun,Q2,Apparel,10.05
+West,Gujarat,Ahmedabad,2025-06,Jun,Q2,Electronics,14.7
+West,Gujarat,Ahmedabad,2025-06,Jun,Q2,Home & Kitchen,7.54
+West,Gujarat,Ahmedabad,2025-07,Jul,Q3,Grocery,27.78
+West,Gujarat,Ahmedabad,2025-07,Jul,Q3,Apparel,11.05
+West,Gujarat,Ahmedabad,2025-07,Jul,Q3,Electronics,14.59
+West,Gujarat,Ahmedabad,2025-07,Jul,Q3,Home & Kitchen,8.03
+West,Gujarat,Ahmedabad,2025-08,Aug,Q3,Grocery,32.05
+West,Gujarat,Ahmedabad,2025-08,Aug,Q3,Apparel,11.16
+West,Gujarat,Ahmedabad,2025-08,Aug,Q3,Electronics,14.72
+West,Gujarat,Ahmedabad,2025-08,Aug,Q3,Home & Kitchen,8.26
+West,Gujarat,Ahmedabad,2025-09,Sep,Q3,Grocery,29.59
+West,Gujarat,Ahmedabad,2025-09,Sep,Q3,Apparel,13.28
+West,Gujarat,Ahmedabad,2025-09,Sep,Q3,Electronics,16.07
+West,Gujarat,Ahmedabad,2025-09,Sep,Q3,Home & Kitchen,8.77
+West,Gujarat,Ahmedabad,2025-10,Oct,Q4,Grocery,37.38
+West,Gujarat,Ahmedabad,2025-10,Oct,Q4,Apparel,16.74
+West,Gujarat,Ahmedabad,2025-10,Oct,Q4,Electronics,26.23
+West,Gujarat,Ahmedabad,2025-10,Oct,Q4,Home & Kitchen,12.15
+West,Gujarat,Ahmedabad,2025-11,Nov,Q4,Grocery,31.15
+West,Gujarat,Ahmedabad,2025-11,Nov,Q4,Apparel,15.23
+West,Gujarat,Ahmedabad,2025-11,Nov,Q4,Electronics,17.85
+West,Gujarat,Ahmedabad,2025-11,Nov,Q4,Home & Kitchen,10.26
+West,Gujarat,Ahmedabad,2025-12,Dec,Q4,Grocery,30.42
+West,Gujarat,Ahmedabad,2025-12,Dec,Q4,Apparel,14.42
+West,Gujarat,Ahmedabad,2025-12,Dec,Q4,Electronics,18.8
+West,Gujarat,Ahmedabad,2025-12,Dec,Q4,Home & Kitchen,8.7
+West,Gujarat,Surat,2025-01,Jan,Q1,Grocery,26.42
+West,Gujarat,Surat,2025-01,Jan,Q1,Apparel,9.46
+West,Gujarat,Surat,2025-01,Jan,Q1,Electronics,12.06
+West,Gujarat,Surat,2025-01,Jan,Q1,Home & Kitchen,6.05
+West,Gujarat,Surat,2025-02,Feb,Q1,Grocery,23.4
+West,Gujarat,Surat,2025-02,Feb,Q1,Apparel,7.41
+West,Gujarat,Surat,2025-02,Feb,Q1,Electronics,11.16
+West,Gujarat,Surat,2025-02,Feb,Q1,Home & Kitchen,6.2
+West,Gujarat,Surat,2025-03,Mar,Q1,Grocery,25.9
+West,Gujarat,Surat,2025-03,Mar,Q1,Apparel,9.76
+West,Gujarat,Surat,2025-03,Mar,Q1,Electronics,11.24
+West,Gujarat,Surat,2025-03,Mar,Q1,Home & Kitchen,7.1
+West,Gujarat,Surat,2025-04,Apr,Q2,Grocery,25.23
+West,Gujarat,Surat,2025-04,Apr,Q2,Apparel,9.04
+West,Gujarat,Surat,2025-04,Apr,Q2,Electronics,15.5
+West,Gujarat,Surat,2025-04,Apr,Q2,Home & Kitchen,6.08
+West,Gujarat,Surat,2025-05,May,Q2,Grocery,23.56
+West,Gujarat,Surat,2025-05,May,Q2,Apparel,10.74
+West,Gujarat,Surat,2025-05,May,Q2,Electronics,15.65
+West,Gujarat,Surat,2025-05,May,Q2,Home & Kitchen,7.28
+West,Gujarat,Surat,2025-06,Jun,Q2,Grocery,25.79
+West,Gujarat,Surat,2025-06,Jun,Q2,Apparel,9.77
+West,Gujarat,Surat,2025-06,Jun,Q2,Electronics,13.63
+West,Gujarat,Surat,2025-06,Jun,Q2,Home & Kitchen,7.26
+West,Gujarat,Surat,2025-07,Jul,Q3,Grocery,22.92
+West,Gujarat,Surat,2025-07,Jul,Q3,Apparel,8.8
+West,Gujarat,Surat,2025-07,Jul,Q3,Electronics,11.99
+West,Gujarat,Surat,2025-07,Jul,Q3,Home & Kitchen,7.67
+West,Gujarat,Surat,2025-08,Aug,Q3,Grocery,24.73
+West,Gujarat,Surat,2025-08,Aug,Q3,Apparel,10.33
+West,Gujarat,Surat,2025-08,Aug,Q3,Electronics,12.67
+West,Gujarat,Surat,2025-08,Aug,Q3,Home & Kitchen,6.87
+West,Gujarat,Surat,2025-09,Sep,Q3,Grocery,26.51
+West,Gujarat,Surat,2025-09,Sep,Q3,Apparel,11.36
+West,Gujarat,Surat,2025-09,Sep,Q3,Electronics,14.86
+West,Gujarat,Surat,2025-09,Sep,Q3,Home & Kitchen,6.75
+West,Gujarat,Surat,2025-10,Oct,Q4,Grocery,26.48
+West,Gujarat,Surat,2025-10,Oct,Q4,Apparel,16.51
+West,Gujarat,Surat,2025-10,Oct,Q4,Electronics,23.13
+West,Gujarat,Surat,2025-10,Oct,Q4,Home & Kitchen,11.01
+West,Gujarat,Surat,2025-11,Nov,Q4,Grocery,27.7
+West,Gujarat,Surat,2025-11,Nov,Q4,Apparel,13.31
+West,Gujarat,Surat,2025-11,Nov,Q4,Electronics,16.12
+West,Gujarat,Surat,2025-11,Nov,Q4,Home & Kitchen,9.39
+West,Gujarat,Surat,2025-12,Dec,Q4,Grocery,24.38
+West,Gujarat,Surat,2025-12,Dec,Q4,Apparel,12.64
+West,Gujarat,Surat,2025-12,Dec,Q4,Electronics,14.4
+West,Gujarat,Surat,2025-12,Dec,Q4,Home & Kitchen,7.12
+West,Gujarat,Vadodara,2025-01,Jan,Q1,Grocery,15.2
+West,Gujarat,Vadodara,2025-01,Jan,Q1,Apparel,5.52
+West,Gujarat,Vadodara,2025-01,Jan,Q1,Electronics,7.4
+West,Gujarat,Vadodara,2025-01,Jan,Q1,Home & Kitchen,3.9
+West,Gujarat,Vadodara,2025-02,Feb,Q1,Grocery,13.37
+West,Gujarat,Vadodara,2025-02,Feb,Q1,Apparel,4.75
+West,Gujarat,Vadodara,2025-02,Feb,Q1,Electronics,6.89
+West,Gujarat,Vadodara,2025-02,Feb,Q1,Home & Kitchen,3.86
+West,Gujarat,Vadodara,2025-03,Mar,Q1,Grocery,16.5
+West,Gujarat,Vadodara,2025-03,Mar,Q1,Apparel,6.11
+West,Gujarat,Vadodara,2025-03,Mar,Q1,Electronics,7.17
+West,Gujarat,Vadodara,2025-03,Mar,Q1,Home & Kitchen,4.45
+West,Gujarat,Vadodara,2025-04,Apr,Q2,Grocery,15.24
+West,Gujarat,Vadodara,2025-04,Apr,Q2,Apparel,6.45
+West,Gujarat,Vadodara,2025-04,Apr,Q2,Electronics,9.45
+West,Gujarat,Vadodara,2025-04,Apr,Q2,Home & Kitchen,4.54
+West,Gujarat,Vadodara,2025-05,May,Q2,Grocery,15.98
+West,Gujarat,Vadodara,2025-05,May,Q2,Apparel,7.14
+West,Gujarat,Vadodara,2025-05,May,Q2,Electronics,10.18
+West,Gujarat,Vadodara,2025-05,May,Q2,Home & Kitchen,4.79
+West,Gujarat,Vadodara,2025-06,Jun,Q2,Grocery,15.38
+West,Gujarat,Vadodara,2025-06,Jun,Q2,Apparel,5.69
+West,Gujarat,Vadodara,2025-06,Jun,Q2,Electronics,8.64
+West,Gujarat,Vadodara,2025-06,Jun,Q2,Home & Kitchen,4.47
+West,Gujarat,Vadodara,2025-07,Jul,Q3,Grocery,13.98
+West,Gujarat,Vadodara,2025-07,Jul,Q3,Apparel,5.19
+West,Gujarat,Vadodara,2025-07,Jul,Q3,Electronics,7.0
+West,Gujarat,Vadodara,2025-07,Jul,Q3,Home & Kitchen,4.21
+West,Gujarat,Vadodara,2025-08,Aug,Q3,Grocery,16.42
+West,Gujarat,Vadodara,2025-08,Aug,Q3,Apparel,6.3
+West,Gujarat,Vadodara,2025-08,Aug,Q3,Electronics,7.72
+West,Gujarat,Vadodara,2025-08,Aug,Q3,Home & Kitchen,4.65
+West,Gujarat,Vadodara,2025-09,Sep,Q3,Grocery,16.03
+West,Gujarat,Vadodara,2025-09,Sep,Q3,Apparel,6.7
+West,Gujarat,Vadodara,2025-09,Sep,Q3,Electronics,8.99
+West,Gujarat,Vadodara,2025-09,Sep,Q3,Home & Kitchen,4.86
+West,Gujarat,Vadodara,2025-10,Oct,Q4,Grocery,18.14
+West,Gujarat,Vadodara,2025-10,Oct,Q4,Apparel,9.57
+West,Gujarat,Vadodara,2025-10,Oct,Q4,Electronics,14.28
+West,Gujarat,Vadodara,2025-10,Oct,Q4,Home & Kitchen,7.25
+West,Gujarat,Vadodara,2025-11,Nov,Q4,Grocery,17.57
+West,Gujarat,Vadodara,2025-11,Nov,Q4,Apparel,8.76
+West,Gujarat,Vadodara,2025-11,Nov,Q4,Electronics,9.59
+West,Gujarat,Vadodara,2025-11,Nov,Q4,Home & Kitchen,6.0
+West,Gujarat,Vadodara,2025-12,Dec,Q4,Grocery,16.17
+West,Gujarat,Vadodara,2025-12,Dec,Q4,Apparel,7.45
+West,Gujarat,Vadodara,2025-12,Dec,Q4,Electronics,7.55
+West,Gujarat,Vadodara,2025-12,Dec,Q4,Home & Kitchen,4.56
+North,Punjab,Ludhiana,2025-01,Jan,Q1,Grocery,16.17
+North,Punjab,Ludhiana,2025-01,Jan,Q1,Apparel,6.23
+North,Punjab,Ludhiana,2025-01,Jan,Q1,Electronics,7.73
+North,Punjab,Ludhiana,2025-01,Jan,Q1,Home & Kitchen,4.18
+North,Punjab,Ludhiana,2025-02,Feb,Q1,Grocery,16.9
+North,Punjab,Ludhiana,2025-02,Feb,Q1,Apparel,6.04
+North,Punjab,Ludhiana,2025-02,Feb,Q1,Electronics,7.09
+North,Punjab,Ludhiana,2025-02,Feb,Q1,Home & Kitchen,4.44
+North,Punjab,Ludhiana,2025-03,Mar,Q1,Grocery,15.63
+North,Punjab,Ludhiana,2025-03,Mar,Q1,Apparel,7.91
+North,Punjab,Ludhiana,2025-03,Mar,Q1,Electronics,7.95
+North,Punjab,Ludhiana,2025-03,Mar,Q1,Home & Kitchen,4.67
+North,Punjab,Ludhiana,2025-04,Apr,Q2,Grocery,15.16
+North,Punjab,Ludhiana,2025-04,Apr,Q2,Apparel,7.92
+North,Punjab,Ludhiana,2025-04,Apr,Q2,Electronics,10.37
+North,Punjab,Ludhiana,2025-04,Apr,Q2,Home & Kitchen,4.5
+North,Punjab,Ludhiana,2025-05,May,Q2,Grocery,17.82
+North,Punjab,Ludhiana,2025-05,May,Q2,Apparel,9.06
+North,Punjab,Ludhiana,2025-05,May,Q2,Electronics,10.27
+North,Punjab,Ludhiana,2025-05,May,Q2,Home & Kitchen,4.98
+North,Punjab,Ludhiana,2025-06,Jun,Q2,Grocery,15.19
+North,Punjab,Ludhiana,2025-06,Jun,Q2,Apparel,7.96
+North,Punjab,Ludhiana,2025-06,Jun,Q2,Electronics,10.12
+North,Punjab,Ludhiana,2025-06,Jun,Q2,Home & Kitchen,4.88
+North,Punjab,Ludhiana,2025-07,Jul,Q3,Grocery,17.82
+North,Punjab,Ludhiana,2025-07,Jul,Q3,Apparel,6.89
+North,Punjab,Ludhiana,2025-07,Jul,Q3,Electronics,8.01
+North,Punjab,Ludhiana,2025-07,Jul,Q3,Home & Kitchen,5.03
+North,Punjab,Ludhiana,2025-08,Aug,Q3,Grocery,15.06
+North,Punjab,Ludhiana,2025-08,Aug,Q3,Apparel,7.3
+North,Punjab,Ludhiana,2025-08,Aug,Q3,Electronics,8.62
+North,Punjab,Ludhiana,2025-08,Aug,Q3,Home & Kitchen,4.41
+North,Punjab,Ludhiana,2025-09,Sep,Q3,Grocery,17.89
+North,Punjab,Ludhiana,2025-09,Sep,Q3,Apparel,8.81
+North,Punjab,Ludhiana,2025-09,Sep,Q3,Electronics,9.92
+North,Punjab,Ludhiana,2025-09,Sep,Q3,Home & Kitchen,5.2
+North,Punjab,Ludhiana,2025-10,Oct,Q4,Grocery,17.92
+North,Punjab,Ludhiana,2025-10,Oct,Q4,Apparel,11.72
+North,Punjab,Ludhiana,2025-10,Oct,Q4,Electronics,14.3
+North,Punjab,Ludhiana,2025-10,Oct,Q4,Home & Kitchen,7.34
+North,Punjab,Ludhiana,2025-11,Nov,Q4,Grocery,17.6
+North,Punjab,Ludhiana,2025-11,Nov,Q4,Apparel,10.7
+North,Punjab,Ludhiana,2025-11,Nov,Q4,Electronics,9.07
+North,Punjab,Ludhiana,2025-11,Nov,Q4,Home & Kitchen,5.38
+North,Punjab,Ludhiana,2025-12,Dec,Q4,Grocery,17.05
+North,Punjab,Ludhiana,2025-12,Dec,Q4,Apparel,10.76
+North,Punjab,Ludhiana,2025-12,Dec,Q4,Electronics,8.57
+North,Punjab,Ludhiana,2025-12,Dec,Q4,Home & Kitchen,5.76
+North,Punjab,Amritsar,2025-01,Jan,Q1,Grocery,12.33
+North,Punjab,Amritsar,2025-01,Jan,Q1,Apparel,5.34
+North,Punjab,Amritsar,2025-01,Jan,Q1,Electronics,5.75
+North,Punjab,Amritsar,2025-01,Jan,Q1,Home & Kitchen,3.34
+North,Punjab,Amritsar,2025-02,Feb,Q1,Grocery,11.65
+North,Punjab,Amritsar,2025-02,Feb,Q1,Apparel,4.51
+North,Punjab,Amritsar,2025-02,Feb,Q1,Electronics,5.5
+North,Punjab,Amritsar,2025-02,Feb,Q1,Home & Kitchen,3.26
+North,Punjab,Amritsar,2025-03,Mar,Q1,Grocery,12.75
+North,Punjab,Amritsar,2025-03,Mar,Q1,Apparel,5.71
+North,Punjab,Amritsar,2025-03,Mar,Q1,Electronics,6.0
+North,Punjab,Amritsar,2025-03,Mar,Q1,Home & Kitchen,3.53
+North,Punjab,Amritsar,2025-04,Apr,Q2,Grocery,11.85
+North,Punjab,Amritsar,2025-04,Apr,Q2,Apparel,5.3
+North,Punjab,Amritsar,2025-04,Apr,Q2,Electronics,8.04
+North,Punjab,Amritsar,2025-04,Apr,Q2,Home & Kitchen,3.55
+North,Punjab,Amritsar,2025-05,May,Q2,Grocery,12.57
+North,Punjab,Amritsar,2025-05,May,Q2,Apparel,6.48
+North,Punjab,Amritsar,2025-05,May,Q2,Electronics,7.66
+North,Punjab,Amritsar,2025-05,May,Q2,Home & Kitchen,3.5
+North,Punjab,Amritsar,2025-06,Jun,Q2,Grocery,12.0
+North,Punjab,Amritsar,2025-06,Jun,Q2,Apparel,5.2
+North,Punjab,Amritsar,2025-06,Jun,Q2,Electronics,7.09
+North,Punjab,Amritsar,2025-06,Jun,Q2,Home & Kitchen,3.36
+North,Punjab,Amritsar,2025-07,Jul,Q3,Grocery,13.02
+North,Punjab,Amritsar,2025-07,Jul,Q3,Apparel,4.63
+North,Punjab,Amritsar,2025-07,Jul,Q3,Electronics,6.33
+North,Punjab,Amritsar,2025-07,Jul,Q3,Home & Kitchen,3.51
+North,Punjab,Amritsar,2025-08,Aug,Q3,Grocery,13.13
+North,Punjab,Amritsar,2025-08,Aug,Q3,Apparel,5.99
+North,Punjab,Amritsar,2025-08,Aug,Q3,Electronics,6.46
+North,Punjab,Amritsar,2025-08,Aug,Q3,Home & Kitchen,3.88
+North,Punjab,Amritsar,2025-09,Sep,Q3,Grocery,13.07
+North,Punjab,Amritsar,2025-09,Sep,Q3,Apparel,7.16
+North,Punjab,Amritsar,2025-09,Sep,Q3,Electronics,7.37
+North,Punjab,Amritsar,2025-09,Sep,Q3,Home & Kitchen,3.92
+North,Punjab,Amritsar,2025-10,Oct,Q4,Grocery,14.6
+North,Punjab,Amritsar,2025-10,Oct,Q4,Apparel,9.27
+North,Punjab,Amritsar,2025-10,Oct,Q4,Electronics,10.33
+North,Punjab,Amritsar,2025-10,Oct,Q4,Home & Kitchen,4.82
+North,Punjab,Amritsar,2025-11,Nov,Q4,Grocery,14.39
+North,Punjab,Amritsar,2025-11,Nov,Q4,Apparel,7.4
+North,Punjab,Amritsar,2025-11,Nov,Q4,Electronics,7.68
+North,Punjab,Amritsar,2025-11,Nov,Q4,Home & Kitchen,4.31
+North,Punjab,Amritsar,2025-12,Dec,Q4,Grocery,12.29
+North,Punjab,Amritsar,2025-12,Dec,Q4,Apparel,6.33
+North,Punjab,Amritsar,2025-12,Dec,Q4,Electronics,7.26
+North,Punjab,Amritsar,2025-12,Dec,Q4,Home & Kitchen,3.68
+North,Punjab,Jalandhar,2025-01,Jan,Q1,Grocery,10.02
+North,Punjab,Jalandhar,2025-01,Jan,Q1,Apparel,3.79
+North,Punjab,Jalandhar,2025-01,Jan,Q1,Electronics,4.83
+North,Punjab,Jalandhar,2025-01,Jan,Q1,Home & Kitchen,2.78
+North,Punjab,Jalandhar,2025-02,Feb,Q1,Grocery,8.91
+North,Punjab,Jalandhar,2025-02,Feb,Q1,Apparel,3.82
+North,Punjab,Jalandhar,2025-02,Feb,Q1,Electronics,4.64
+North,Punjab,Jalandhar,2025-02,Feb,Q1,Home & Kitchen,2.82
+North,Punjab,Jalandhar,2025-03,Mar,Q1,Grocery,10.34
+North,Punjab,Jalandhar,2025-03,Mar,Q1,Apparel,4.44
+North,Punjab,Jalandhar,2025-03,Mar,Q1,Electronics,5.62
+North,Punjab,Jalandhar,2025-03,Mar,Q1,Home & Kitchen,2.79
+North,Punjab,Jalandhar,2025-04,Apr,Q2,Grocery,9.02
+North,Punjab,Jalandhar,2025-04,Apr,Q2,Apparel,4.9
+North,Punjab,Jalandhar,2025-04,Apr,Q2,Electronics,6.02
+North,Punjab,Jalandhar,2025-04,Apr,Q2,Home & Kitchen,2.97
+North,Punjab,Jalandhar,2025-05,May,Q2,Grocery,10.08
+North,Punjab,Jalandhar,2025-05,May,Q2,Apparel,5.29
+North,Punjab,Jalandhar,2025-05,May,Q2,Electronics,5.88
+North,Punjab,Jalandhar,2025-05,May,Q2,Home & Kitchen,2.99
+North,Punjab,Jalandhar,2025-06,Jun,Q2,Grocery,10.12
+North,Punjab,Jalandhar,2025-06,Jun,Q2,Apparel,4.28
+North,Punjab,Jalandhar,2025-06,Jun,Q2,Electronics,5.95
+North,Punjab,Jalandhar,2025-06,Jun,Q2,Home & Kitchen,2.67
+North,Punjab,Jalandhar,2025-07,Jul,Q3,Grocery,10.35
+North,Punjab,Jalandhar,2025-07,Jul,Q3,Apparel,4.14
+North,Punjab,Jalandhar,2025-07,Jul,Q3,Electronics,4.94
+North,Punjab,Jalandhar,2025-07,Jul,Q3,Home & Kitchen,3.0
+North,Punjab,Jalandhar,2025-08,Aug,Q3,Grocery,10.31
+North,Punjab,Jalandhar,2025-08,Aug,Q3,Apparel,4.66
+North,Punjab,Jalandhar,2025-08,Aug,Q3,Electronics,5.85
+North,Punjab,Jalandhar,2025-08,Aug,Q3,Home & Kitchen,3.4
+North,Punjab,Jalandhar,2025-09,Sep,Q3,Grocery,10.18
+North,Punjab,Jalandhar,2025-09,Sep,Q3,Apparel,5.21
+North,Punjab,Jalandhar,2025-09,Sep,Q3,Electronics,5.92
+North,Punjab,Jalandhar,2025-09,Sep,Q3,Home & Kitchen,3.06
+North,Punjab,Jalandhar,2025-10,Oct,Q4,Grocery,12.11
+North,Punjab,Jalandhar,2025-10,Oct,Q4,Apparel,7.33
+North,Punjab,Jalandhar,2025-10,Oct,Q4,Electronics,9.55
+North,Punjab,Jalandhar,2025-10,Oct,Q4,Home & Kitchen,4.17
+North,Punjab,Jalandhar,2025-11,Nov,Q4,Grocery,11.68
+North,Punjab,Jalandhar,2025-11,Nov,Q4,Apparel,6.36
+North,Punjab,Jalandhar,2025-11,Nov,Q4,Electronics,6.25
+North,Punjab,Jalandhar,2025-11,Nov,Q4,Home & Kitchen,3.5
+North,Punjab,Jalandhar,2025-12,Dec,Q4,Grocery,12.0
+North,Punjab,Jalandhar,2025-12,Dec,Q4,Apparel,5.75
+North,Punjab,Jalandhar,2025-12,Dec,Q4,Electronics,6.18
+North,Punjab,Jalandhar,2025-12,Dec,Q4,Home & Kitchen,3.15
+North,Uttar Pradesh,Lucknow,2025-01,Jan,Q1,Grocery,18.54
+North,Uttar Pradesh,Lucknow,2025-01,Jan,Q1,Apparel,8.82
+North,Uttar Pradesh,Lucknow,2025-01,Jan,Q1,Electronics,10.24
+North,Uttar Pradesh,Lucknow,2025-01,Jan,Q1,Home & Kitchen,5.58
+North,Uttar Pradesh,Lucknow,2025-02,Feb,Q1,Grocery,19.54
+North,Uttar Pradesh,Lucknow,2025-02,Feb,Q1,Apparel,7.95
+North,Uttar Pradesh,Lucknow,2025-02,Feb,Q1,Electronics,9.69
+North,Uttar Pradesh,Lucknow,2025-02,Feb,Q1,Home & Kitchen,4.89
+North,Uttar Pradesh,Lucknow,2025-03,Mar,Q1,Grocery,22.84
+North,Uttar Pradesh,Lucknow,2025-03,Mar,Q1,Apparel,9.81
+North,Uttar Pradesh,Lucknow,2025-03,Mar,Q1,Electronics,10.15
+North,Uttar Pradesh,Lucknow,2025-03,Mar,Q1,Home & Kitchen,5.78
+North,Uttar Pradesh,Lucknow,2025-04,Apr,Q2,Grocery,18.12
+North,Uttar Pradesh,Lucknow,2025-04,Apr,Q2,Apparel,9.83
+North,Uttar Pradesh,Lucknow,2025-04,Apr,Q2,Electronics,12.58
+North,Uttar Pradesh,Lucknow,2025-04,Apr,Q2,Home & Kitchen,6.18
+North,Uttar Pradesh,Lucknow,2025-05,May,Q2,Grocery,20.46
+North,Uttar Pradesh,Lucknow,2025-05,May,Q2,Apparel,10.22
+North,Uttar Pradesh,Lucknow,2025-05,May,Q2,Electronics,12.67
+North,Uttar Pradesh,Lucknow,2025-05,May,Q2,Home & Kitchen,6.13
+North,Uttar Pradesh,Lucknow,2025-06,Jun,Q2,Grocery,19.55
+North,Uttar Pradesh,Lucknow,2025-06,Jun,Q2,Apparel,9.23
+North,Uttar Pradesh,Lucknow,2025-06,Jun,Q2,Electronics,11.5
+North,Uttar Pradesh,Lucknow,2025-06,Jun,Q2,Home & Kitchen,5.92
+North,Uttar Pradesh,Lucknow,2025-07,Jul,Q3,Grocery,20.58
+North,Uttar Pradesh,Lucknow,2025-07,Jul,Q3,Apparel,9.49
+North,Uttar Pradesh,Lucknow,2025-07,Jul,Q3,Electronics,9.56
+North,Uttar Pradesh,Lucknow,2025-07,Jul,Q3,Home & Kitchen,6.24
+North,Uttar Pradesh,Lucknow,2025-08,Aug,Q3,Grocery,19.37
+North,Uttar Pradesh,Lucknow,2025-08,Aug,Q3,Apparel,11.52
+North,Uttar Pradesh,Lucknow,2025-08,Aug,Q3,Electronics,10.56
+North,Uttar Pradesh,Lucknow,2025-08,Aug,Q3,Home & Kitchen,6.21
+North,Uttar Pradesh,Lucknow,2025-09,Sep,Q3,Grocery,21.76
+North,Uttar Pradesh,Lucknow,2025-09,Sep,Q3,Apparel,10.91
+North,Uttar Pradesh,Lucknow,2025-09,Sep,Q3,Electronics,11.85
+North,Uttar Pradesh,Lucknow,2025-09,Sep,Q3,Home & Kitchen,7.25
+North,Uttar Pradesh,Lucknow,2025-10,Oct,Q4,Grocery,23.25
+North,Uttar Pradesh,Lucknow,2025-10,Oct,Q4,Apparel,15.08
+North,Uttar Pradesh,Lucknow,2025-10,Oct,Q4,Electronics,20.67
+North,Uttar Pradesh,Lucknow,2025-10,Oct,Q4,Home & Kitchen,8.39
+North,Uttar Pradesh,Lucknow,2025-11,Nov,Q4,Grocery,24.1
+North,Uttar Pradesh,Lucknow,2025-11,Nov,Q4,Apparel,14.1
+North,Uttar Pradesh,Lucknow,2025-11,Nov,Q4,Electronics,13.79
+North,Uttar Pradesh,Lucknow,2025-11,Nov,Q4,Home & Kitchen,7.06
+North,Uttar Pradesh,Lucknow,2025-12,Dec,Q4,Grocery,24.63
+North,Uttar Pradesh,Lucknow,2025-12,Dec,Q4,Apparel,12.17
+North,Uttar Pradesh,Lucknow,2025-12,Dec,Q4,Electronics,11.34
+North,Uttar Pradesh,Lucknow,2025-12,Dec,Q4,Home & Kitchen,6.36
+North,Uttar Pradesh,Kanpur Nagar,2025-01,Jan,Q1,Grocery,15.92
+North,Uttar Pradesh,Kanpur Nagar,2025-01,Jan,Q1,Apparel,6.42
+North,Uttar Pradesh,Kanpur Nagar,2025-01,Jan,Q1,Electronics,7.18
+North,Uttar Pradesh,Kanpur Nagar,2025-01,Jan,Q1,Home & Kitchen,4.01
+North,Uttar Pradesh,Kanpur Nagar,2025-02,Feb,Q1,Grocery,15.66
+North,Uttar Pradesh,Kanpur Nagar,2025-02,Feb,Q1,Apparel,6.09
+North,Uttar Pradesh,Kanpur Nagar,2025-02,Feb,Q1,Electronics,6.2
+North,Uttar Pradesh,Kanpur Nagar,2025-02,Feb,Q1,Home & Kitchen,4.78
+North,Uttar Pradesh,Kanpur Nagar,2025-03,Mar,Q1,Grocery,15.82
+North,Uttar Pradesh,Kanpur Nagar,2025-03,Mar,Q1,Apparel,6.87
+North,Uttar Pradesh,Kanpur Nagar,2025-03,Mar,Q1,Electronics,7.91
+North,Uttar Pradesh,Kanpur Nagar,2025-03,Mar,Q1,Home & Kitchen,4.52
+North,Uttar Pradesh,Kanpur Nagar,2025-04,Apr,Q2,Grocery,14.28
+North,Uttar Pradesh,Kanpur Nagar,2025-04,Apr,Q2,Apparel,7.38
+North,Uttar Pradesh,Kanpur Nagar,2025-04,Apr,Q2,Electronics,9.76
+North,Uttar Pradesh,Kanpur Nagar,2025-04,Apr,Q2,Home & Kitchen,4.61
+North,Uttar Pradesh,Kanpur Nagar,2025-05,May,Q2,Grocery,14.81
+North,Uttar Pradesh,Kanpur Nagar,2025-05,May,Q2,Apparel,7.92
+North,Uttar Pradesh,Kanpur Nagar,2025-05,May,Q2,Electronics,10.22
+North,Uttar Pradesh,Kanpur Nagar,2025-05,May,Q2,Home & Kitchen,4.57
+North,Uttar Pradesh,Kanpur Nagar,2025-06,Jun,Q2,Grocery,16.87
+North,Uttar Pradesh,Kanpur Nagar,2025-06,Jun,Q2,Apparel,7.22
+North,Uttar Pradesh,Kanpur Nagar,2025-06,Jun,Q2,Electronics,8.13
+North,Uttar Pradesh,Kanpur Nagar,2025-06,Jun,Q2,Home & Kitchen,4.32
+North,Uttar Pradesh,Kanpur Nagar,2025-07,Jul,Q3,Grocery,14.61
+North,Uttar Pradesh,Kanpur Nagar,2025-07,Jul,Q3,Apparel,6.47
+North,Uttar Pradesh,Kanpur Nagar,2025-07,Jul,Q3,Electronics,7.79
+North,Uttar Pradesh,Kanpur Nagar,2025-07,Jul,Q3,Home & Kitchen,4.45
+North,Uttar Pradesh,Kanpur Nagar,2025-08,Aug,Q3,Grocery,15.85
+North,Uttar Pradesh,Kanpur Nagar,2025-08,Aug,Q3,Apparel,7.27
+North,Uttar Pradesh,Kanpur Nagar,2025-08,Aug,Q3,Electronics,7.61
+North,Uttar Pradesh,Kanpur Nagar,2025-08,Aug,Q3,Home & Kitchen,5.32
+North,Uttar Pradesh,Kanpur Nagar,2025-09,Sep,Q3,Grocery,15.6
+North,Uttar Pradesh,Kanpur Nagar,2025-09,Sep,Q3,Apparel,8.12
+North,Uttar Pradesh,Kanpur Nagar,2025-09,Sep,Q3,Electronics,8.78
+North,Uttar Pradesh,Kanpur Nagar,2025-09,Sep,Q3,Home & Kitchen,5.16
+North,Uttar Pradesh,Kanpur Nagar,2025-10,Oct,Q4,Grocery,17.21
+North,Uttar Pradesh,Kanpur Nagar,2025-10,Oct,Q4,Apparel,11.05
+North,Uttar Pradesh,Kanpur Nagar,2025-10,Oct,Q4,Electronics,14.53
+North,Uttar Pradesh,Kanpur Nagar,2025-10,Oct,Q4,Home & Kitchen,6.55
+North,Uttar Pradesh,Kanpur Nagar,2025-11,Nov,Q4,Grocery,17.97
+North,Uttar Pradesh,Kanpur Nagar,2025-11,Nov,Q4,Apparel,10.02
+North,Uttar Pradesh,Kanpur Nagar,2025-11,Nov,Q4,Electronics,10.5
+North,Uttar Pradesh,Kanpur Nagar,2025-11,Nov,Q4,Home & Kitchen,5.62
+North,Uttar Pradesh,Kanpur Nagar,2025-12,Dec,Q4,Grocery,17.66
+North,Uttar Pradesh,Kanpur Nagar,2025-12,Dec,Q4,Apparel,8.26
+North,Uttar Pradesh,Kanpur Nagar,2025-12,Dec,Q4,Electronics,9.25
+North,Uttar Pradesh,Kanpur Nagar,2025-12,Dec,Q4,Home & Kitchen,4.36
+North,Uttar Pradesh,Varanasi,2025-01,Jan,Q1,Grocery,12.06
+North,Uttar Pradesh,Varanasi,2025-01,Jan,Q1,Apparel,4.8
+North,Uttar Pradesh,Varanasi,2025-01,Jan,Q1,Electronics,5.17
+North,Uttar Pradesh,Varanasi,2025-01,Jan,Q1,Home & Kitchen,3.03
+North,Uttar Pradesh,Varanasi,2025-02,Feb,Q1,Grocery,11.13
+North,Uttar Pradesh,Varanasi,2025-02,Feb,Q1,Apparel,4.4
+North,Uttar Pradesh,Varanasi,2025-02,Feb,Q1,Electronics,5.09
+North,Uttar Pradesh,Varanasi,2025-02,Feb,Q1,Home & Kitchen,2.98
+North,Uttar Pradesh,Varanasi,2025-03,Mar,Q1,Grocery,11.94
+North,Uttar Pradesh,Varanasi,2025-03,Mar,Q1,Apparel,5.04
+North,Uttar Pradesh,Varanasi,2025-03,Mar,Q1,Electronics,5.88
+North,Uttar Pradesh,Varanasi,2025-03,Mar,Q1,Home & Kitchen,3.31
+North,Uttar Pradesh,Varanasi,2025-04,Apr,Q2,Grocery,10.53
+North,Uttar Pradesh,Varanasi,2025-04,Apr,Q2,Apparel,5.3
+North,Uttar Pradesh,Varanasi,2025-04,Apr,Q2,Electronics,5.93
+North,Uttar Pradesh,Varanasi,2025-04,Apr,Q2,Home & Kitchen,3.03
+North,Uttar Pradesh,Varanasi,2025-05,May,Q2,Grocery,9.88
+North,Uttar Pradesh,Varanasi,2025-05,May,Q2,Apparel,5.85
+North,Uttar Pradesh,Varanasi,2025-05,May,Q2,Electronics,7.66
+North,Uttar Pradesh,Varanasi,2025-05,May,Q2,Home & Kitchen,3.24
+North,Uttar Pradesh,Varanasi,2025-06,Jun,Q2,Grocery,10.62
+North,Uttar Pradesh,Varanasi,2025-06,Jun,Q2,Apparel,4.3
+North,Uttar Pradesh,Varanasi,2025-06,Jun,Q2,Electronics,6.37
+North,Uttar Pradesh,Varanasi,2025-06,Jun,Q2,Home & Kitchen,3.1
+North,Uttar Pradesh,Varanasi,2025-07,Jul,Q3,Grocery,10.84
+North,Uttar Pradesh,Varanasi,2025-07,Jul,Q3,Apparel,4.68
+North,Uttar Pradesh,Varanasi,2025-07,Jul,Q3,Electronics,5.42
+North,Uttar Pradesh,Varanasi,2025-07,Jul,Q3,Home & Kitchen,3.31
+North,Uttar Pradesh,Varanasi,2025-08,Aug,Q3,Grocery,11.59
+North,Uttar Pradesh,Varanasi,2025-08,Aug,Q3,Apparel,5.21
+North,Uttar Pradesh,Varanasi,2025-08,Aug,Q3,Electronics,6.28
+North,Uttar Pradesh,Varanasi,2025-08,Aug,Q3,Home & Kitchen,3.42
+North,Uttar Pradesh,Varanasi,2025-09,Sep,Q3,Grocery,10.86
+North,Uttar Pradesh,Varanasi,2025-09,Sep,Q3,Apparel,6.22
+North,Uttar Pradesh,Varanasi,2025-09,Sep,Q3,Electronics,7.22
+North,Uttar Pradesh,Varanasi,2025-09,Sep,Q3,Home & Kitchen,3.67
+North,Uttar Pradesh,Varanasi,2025-10,Oct,Q4,Grocery,12.15
+North,Uttar Pradesh,Varanasi,2025-10,Oct,Q4,Apparel,7.7
+North,Uttar Pradesh,Varanasi,2025-10,Oct,Q4,Electronics,10.16
+North,Uttar Pradesh,Varanasi,2025-10,Oct,Q4,Home & Kitchen,5.0
+North,Uttar Pradesh,Varanasi,2025-11,Nov,Q4,Grocery,11.22
+North,Uttar Pradesh,Varanasi,2025-11,Nov,Q4,Apparel,7.96
+North,Uttar Pradesh,Varanasi,2025-11,Nov,Q4,Electronics,7.04
+North,Uttar Pradesh,Varanasi,2025-11,Nov,Q4,Home & Kitchen,4.11
+North,Uttar Pradesh,Varanasi,2025-12,Dec,Q4,Grocery,12.0
+North,Uttar Pradesh,Varanasi,2025-12,Dec,Q4,Apparel,6.79
+North,Uttar Pradesh,Varanasi,2025-12,Dec,Q4,Electronics,6.13
+North,Uttar Pradesh,Varanasi,2025-12,Dec,Q4,Home & Kitchen,3.3
+North,Uttar Pradesh,Agra,2025-01,Jan,Q1,Grocery,11.64
+North,Uttar Pradesh,Agra,2025-01,Jan,Q1,Apparel,4.51
+North,Uttar Pradesh,Agra,2025-01,Jan,Q1,Electronics,6.51
+North,Uttar Pradesh,Agra,2025-01,Jan,Q1,Home & Kitchen,3.43
+North,Uttar Pradesh,Agra,2025-02,Feb,Q1,Grocery,11.54
+North,Uttar Pradesh,Agra,2025-02,Feb,Q1,Apparel,4.51
+North,Uttar Pradesh,Agra,2025-02,Feb,Q1,Electronics,6.12
+North,Uttar Pradesh,Agra,2025-02,Feb,Q1,Home & Kitchen,3.5
+North,Uttar Pradesh,Agra,2025-03,Mar,Q1,Grocery,11.78
+North,Uttar Pradesh,Agra,2025-03,Mar,Q1,Apparel,5.79
+North,Uttar Pradesh,Agra,2025-03,Mar,Q1,Electronics,6.4
+North,Uttar Pradesh,Agra,2025-03,Mar,Q1,Home & Kitchen,3.27
+North,Uttar Pradesh,Agra,2025-04,Apr,Q2,Grocery,11.95
+North,Uttar Pradesh,Agra,2025-04,Apr,Q2,Apparel,5.93
+North,Uttar Pradesh,Agra,2025-04,Apr,Q2,Electronics,7.83
+North,Uttar Pradesh,Agra,2025-04,Apr,Q2,Home & Kitchen,3.57
+North,Uttar Pradesh,Agra,2025-05,May,Q2,Grocery,11.25
+North,Uttar Pradesh,Agra,2025-05,May,Q2,Apparel,5.96
+North,Uttar Pradesh,Agra,2025-05,May,Q2,Electronics,7.84
+North,Uttar Pradesh,Agra,2025-05,May,Q2,Home & Kitchen,3.39
+North,Uttar Pradesh,Agra,2025-06,Jun,Q2,Grocery,12.73
+North,Uttar Pradesh,Agra,2025-06,Jun,Q2,Apparel,5.1
+North,Uttar Pradesh,Agra,2025-06,Jun,Q2,Electronics,6.44
+North,Uttar Pradesh,Agra,2025-06,Jun,Q2,Home & Kitchen,3.44
+North,Uttar Pradesh,Agra,2025-07,Jul,Q3,Grocery,11.51
+North,Uttar Pradesh,Agra,2025-07,Jul,Q3,Apparel,4.81
+North,Uttar Pradesh,Agra,2025-07,Jul,Q3,Electronics,6.86
+North,Uttar Pradesh,Agra,2025-07,Jul,Q3,Home & Kitchen,3.61
+North,Uttar Pradesh,Agra,2025-08,Aug,Q3,Grocery,13.11
+North,Uttar Pradesh,Agra,2025-08,Aug,Q3,Apparel,5.49
+North,Uttar Pradesh,Agra,2025-08,Aug,Q3,Electronics,6.23
+North,Uttar Pradesh,Agra,2025-08,Aug,Q3,Home & Kitchen,3.45
+North,Uttar Pradesh,Agra,2025-09,Sep,Q3,Grocery,12.58
+North,Uttar Pradesh,Agra,2025-09,Sep,Q3,Apparel,6.61
+North,Uttar Pradesh,Agra,2025-09,Sep,Q3,Electronics,8.19
+North,Uttar Pradesh,Agra,2025-09,Sep,Q3,Home & Kitchen,3.59
+North,Uttar Pradesh,Agra,2025-10,Oct,Q4,Grocery,12.29
+North,Uttar Pradesh,Agra,2025-10,Oct,Q4,Apparel,9.26
+North,Uttar Pradesh,Agra,2025-10,Oct,Q4,Electronics,10.6
+North,Uttar Pradesh,Agra,2025-10,Oct,Q4,Home & Kitchen,5.4
+North,Uttar Pradesh,Agra,2025-11,Nov,Q4,Grocery,13.91
+North,Uttar Pradesh,Agra,2025-11,Nov,Q4,Apparel,8.15
+North,Uttar Pradesh,Agra,2025-11,Nov,Q4,Electronics,7.86
+North,Uttar Pradesh,Agra,2025-11,Nov,Q4,Home & Kitchen,4.39
+North,Uttar Pradesh,Agra,2025-12,Dec,Q4,Grocery,12.2
+North,Uttar Pradesh,Agra,2025-12,Dec,Q4,Apparel,6.37
+North,Uttar Pradesh,Agra,2025-12,Dec,Q4,Electronics,6.86
+North,Uttar Pradesh,Agra,2025-12,Dec,Q4,Home & Kitchen,3.46
+South,Tamil Nadu,Chennai,2025-01,Jan,Q1,Grocery,28.61
+South,Tamil Nadu,Chennai,2025-01,Jan,Q1,Apparel,11.16
+South,Tamil Nadu,Chennai,2025-01,Jan,Q1,Electronics,20.13
+South,Tamil Nadu,Chennai,2025-01,Jan,Q1,Home & Kitchen,8.9
+South,Tamil Nadu,Chennai,2025-02,Feb,Q1,Grocery,34.03
+South,Tamil Nadu,Chennai,2025-02,Feb,Q1,Apparel,10.52
+South,Tamil Nadu,Chennai,2025-02,Feb,Q1,Electronics,18.24
+South,Tamil Nadu,Chennai,2025-02,Feb,Q1,Home & Kitchen,9.2
+South,Tamil Nadu,Chennai,2025-03,Mar,Q1,Grocery,35.07
+South,Tamil Nadu,Chennai,2025-03,Mar,Q1,Apparel,12.32
+South,Tamil Nadu,Chennai,2025-03,Mar,Q1,Electronics,20.32
+South,Tamil Nadu,Chennai,2025-03,Mar,Q1,Home & Kitchen,9.26
+South,Tamil Nadu,Chennai,2025-04,Apr,Q2,Grocery,30.51
+South,Tamil Nadu,Chennai,2025-04,Apr,Q2,Apparel,13.47
+South,Tamil Nadu,Chennai,2025-04,Apr,Q2,Electronics,22.84
+South,Tamil Nadu,Chennai,2025-04,Apr,Q2,Home & Kitchen,8.77
+South,Tamil Nadu,Chennai,2025-05,May,Q2,Grocery,32.77
+South,Tamil Nadu,Chennai,2025-05,May,Q2,Apparel,14.06
+South,Tamil Nadu,Chennai,2025-05,May,Q2,Electronics,26.05
+South,Tamil Nadu,Chennai,2025-05,May,Q2,Home & Kitchen,10.01
+South,Tamil Nadu,Chennai,2025-06,Jun,Q2,Grocery,32.3
+South,Tamil Nadu,Chennai,2025-06,Jun,Q2,Apparel,12.56
+South,Tamil Nadu,Chennai,2025-06,Jun,Q2,Electronics,20.77
+South,Tamil Nadu,Chennai,2025-06,Jun,Q2,Home & Kitchen,9.65
+South,Tamil Nadu,Chennai,2025-07,Jul,Q3,Grocery,37.02
+South,Tamil Nadu,Chennai,2025-07,Jul,Q3,Apparel,11.1
+South,Tamil Nadu,Chennai,2025-07,Jul,Q3,Electronics,19.69
+South,Tamil Nadu,Chennai,2025-07,Jul,Q3,Home & Kitchen,10.25
+South,Tamil Nadu,Chennai,2025-08,Aug,Q3,Grocery,36.72
+South,Tamil Nadu,Chennai,2025-08,Aug,Q3,Apparel,13.78
+South,Tamil Nadu,Chennai,2025-08,Aug,Q3,Electronics,23.5
+South,Tamil Nadu,Chennai,2025-08,Aug,Q3,Home & Kitchen,9.81
+South,Tamil Nadu,Chennai,2025-09,Sep,Q3,Grocery,32.84
+South,Tamil Nadu,Chennai,2025-09,Sep,Q3,Apparel,15.67
+South,Tamil Nadu,Chennai,2025-09,Sep,Q3,Electronics,24.95
+South,Tamil Nadu,Chennai,2025-09,Sep,Q3,Home & Kitchen,10.55
+South,Tamil Nadu,Chennai,2025-10,Oct,Q4,Grocery,34.71
+South,Tamil Nadu,Chennai,2025-10,Oct,Q4,Apparel,21.07
+South,Tamil Nadu,Chennai,2025-10,Oct,Q4,Electronics,37.71
+South,Tamil Nadu,Chennai,2025-10,Oct,Q4,Home & Kitchen,12.75
+South,Tamil Nadu,Chennai,2025-11,Nov,Q4,Grocery,37.2
+South,Tamil Nadu,Chennai,2025-11,Nov,Q4,Apparel,17.51
+South,Tamil Nadu,Chennai,2025-11,Nov,Q4,Electronics,26.85
+South,Tamil Nadu,Chennai,2025-11,Nov,Q4,Home & Kitchen,12.16
+South,Tamil Nadu,Chennai,2025-12,Dec,Q4,Grocery,32.47
+South,Tamil Nadu,Chennai,2025-12,Dec,Q4,Apparel,16.73
+South,Tamil Nadu,Chennai,2025-12,Dec,Q4,Electronics,21.47
+South,Tamil Nadu,Chennai,2025-12,Dec,Q4,Home & Kitchen,10.46
+South,Tamil Nadu,Coimbatore,2025-01,Jan,Q1,Grocery,16.91
+South,Tamil Nadu,Coimbatore,2025-01,Jan,Q1,Apparel,6.28
+South,Tamil Nadu,Coimbatore,2025-01,Jan,Q1,Electronics,10.0
+South,Tamil Nadu,Coimbatore,2025-01,Jan,Q1,Home & Kitchen,4.27
+South,Tamil Nadu,Coimbatore,2025-02,Feb,Q1,Grocery,15.69
+South,Tamil Nadu,Coimbatore,2025-02,Feb,Q1,Apparel,6.1
+South,Tamil Nadu,Coimbatore,2025-02,Feb,Q1,Electronics,8.94
+South,Tamil Nadu,Coimbatore,2025-02,Feb,Q1,Home & Kitchen,4.2
+South,Tamil Nadu,Coimbatore,2025-03,Mar,Q1,Grocery,16.85
+South,Tamil Nadu,Coimbatore,2025-03,Mar,Q1,Apparel,6.77
+South,Tamil Nadu,Coimbatore,2025-03,Mar,Q1,Electronics,12.2
+South,Tamil Nadu,Coimbatore,2025-03,Mar,Q1,Home & Kitchen,4.53
+South,Tamil Nadu,Coimbatore,2025-04,Apr,Q2,Grocery,16.1
+South,Tamil Nadu,Coimbatore,2025-04,Apr,Q2,Apparel,7.46
+South,Tamil Nadu,Coimbatore,2025-04,Apr,Q2,Electronics,13.07
+South,Tamil Nadu,Coimbatore,2025-04,Apr,Q2,Home & Kitchen,4.69
+South,Tamil Nadu,Coimbatore,2025-05,May,Q2,Grocery,17.66
+South,Tamil Nadu,Coimbatore,2025-05,May,Q2,Apparel,7.9
+South,Tamil Nadu,Coimbatore,2025-05,May,Q2,Electronics,12.74
+South,Tamil Nadu,Coimbatore,2025-05,May,Q2,Home & Kitchen,4.98
+South,Tamil Nadu,Coimbatore,2025-06,Jun,Q2,Grocery,17.44
+South,Tamil Nadu,Coimbatore,2025-06,Jun,Q2,Apparel,6.3
+South,Tamil Nadu,Coimbatore,2025-06,Jun,Q2,Electronics,10.74
+South,Tamil Nadu,Coimbatore,2025-06,Jun,Q2,Home & Kitchen,4.73
+South,Tamil Nadu,Coimbatore,2025-07,Jul,Q3,Grocery,16.96
+South,Tamil Nadu,Coimbatore,2025-07,Jul,Q3,Apparel,6.41
+South,Tamil Nadu,Coimbatore,2025-07,Jul,Q3,Electronics,10.45
+South,Tamil Nadu,Coimbatore,2025-07,Jul,Q3,Home & Kitchen,5.09
+South,Tamil Nadu,Coimbatore,2025-08,Aug,Q3,Grocery,20.09
+South,Tamil Nadu,Coimbatore,2025-08,Aug,Q3,Apparel,7.84
+South,Tamil Nadu,Coimbatore,2025-08,Aug,Q3,Electronics,10.97
+South,Tamil Nadu,Coimbatore,2025-08,Aug,Q3,Home & Kitchen,5.32
+South,Tamil Nadu,Coimbatore,2025-09,Sep,Q3,Grocery,19.49
+South,Tamil Nadu,Coimbatore,2025-09,Sep,Q3,Apparel,7.27
+South,Tamil Nadu,Coimbatore,2025-09,Sep,Q3,Electronics,13.17
+South,Tamil Nadu,Coimbatore,2025-09,Sep,Q3,Home & Kitchen,6.24
+South,Tamil Nadu,Coimbatore,2025-10,Oct,Q4,Grocery,20.14
+South,Tamil Nadu,Coimbatore,2025-10,Oct,Q4,Apparel,10.04
+South,Tamil Nadu,Coimbatore,2025-10,Oct,Q4,Electronics,16.94
+South,Tamil Nadu,Coimbatore,2025-10,Oct,Q4,Home & Kitchen,6.98
+South,Tamil Nadu,Coimbatore,2025-11,Nov,Q4,Grocery,18.94
+South,Tamil Nadu,Coimbatore,2025-11,Nov,Q4,Apparel,8.95
+South,Tamil Nadu,Coimbatore,2025-11,Nov,Q4,Electronics,13.05
+South,Tamil Nadu,Coimbatore,2025-11,Nov,Q4,Home & Kitchen,5.86
+South,Tamil Nadu,Coimbatore,2025-12,Dec,Q4,Grocery,17.65
+South,Tamil Nadu,Coimbatore,2025-12,Dec,Q4,Apparel,8.55
+South,Tamil Nadu,Coimbatore,2025-12,Dec,Q4,Electronics,10.89
+South,Tamil Nadu,Coimbatore,2025-12,Dec,Q4,Home & Kitchen,5.02
+South,Tamil Nadu,Madurai,2025-01,Jan,Q1,Grocery,11.59
+South,Tamil Nadu,Madurai,2025-01,Jan,Q1,Apparel,4.31
+South,Tamil Nadu,Madurai,2025-01,Jan,Q1,Electronics,7.43
+South,Tamil Nadu,Madurai,2025-01,Jan,Q1,Home & Kitchen,3.08
+South,Tamil Nadu,Madurai,2025-02,Feb,Q1,Grocery,10.91
+South,Tamil Nadu,Madurai,2025-02,Feb,Q1,Apparel,4.09
+South,Tamil Nadu,Madurai,2025-02,Feb,Q1,Electronics,6.83
+South,Tamil Nadu,Madurai,2025-02,Feb,Q1,Home & Kitchen,3.2
+South,Tamil Nadu,Madurai,2025-03,Mar,Q1,Grocery,12.57
+South,Tamil Nadu,Madurai,2025-03,Mar,Q1,Apparel,5.02
+South,Tamil Nadu,Madurai,2025-03,Mar,Q1,Electronics,7.54
+South,Tamil Nadu,Madurai,2025-03,Mar,Q1,Home & Kitchen,3.36
+South,Tamil Nadu,Madurai,2025-04,Apr,Q2,Grocery,11.5
+South,Tamil Nadu,Madurai,2025-04,Apr,Q2,Apparel,5.19
+South,Tamil Nadu,Madurai,2025-04,Apr,Q2,Electronics,8.58
+South,Tamil Nadu,Madurai,2025-04,Apr,Q2,Home & Kitchen,3.64
+South,Tamil Nadu,Madurai,2025-05,May,Q2,Grocery,12.17
+South,Tamil Nadu,Madurai,2025-05,May,Q2,Apparel,5.25
+South,Tamil Nadu,Madurai,2025-05,May,Q2,Electronics,8.7
+South,Tamil Nadu,Madurai,2025-05,May,Q2,Home & Kitchen,3.44
+South,Tamil Nadu,Madurai,2025-06,Jun,Q2,Grocery,11.85
+South,Tamil Nadu,Madurai,2025-06,Jun,Q2,Apparel,4.64
+South,Tamil Nadu,Madurai,2025-06,Jun,Q2,Electronics,8.29
+South,Tamil Nadu,Madurai,2025-06,Jun,Q2,Home & Kitchen,3.45
+South,Tamil Nadu,Madurai,2025-07,Jul,Q3,Grocery,12.71
+South,Tamil Nadu,Madurai,2025-07,Jul,Q3,Apparel,4.06
+South,Tamil Nadu,Madurai,2025-07,Jul,Q3,Electronics,7.37
+South,Tamil Nadu,Madurai,2025-07,Jul,Q3,Home & Kitchen,3.84
+South,Tamil Nadu,Madurai,2025-08,Aug,Q3,Grocery,13.53
+South,Tamil Nadu,Madurai,2025-08,Aug,Q3,Apparel,5.54
+South,Tamil Nadu,Madurai,2025-08,Aug,Q3,Electronics,8.55
+South,Tamil Nadu,Madurai,2025-08,Aug,Q3,Home & Kitchen,3.93
+South,Tamil Nadu,Madurai,2025-09,Sep,Q3,Grocery,12.8
+South,Tamil Nadu,Madurai,2025-09,Sep,Q3,Apparel,5.65
+South,Tamil Nadu,Madurai,2025-09,Sep,Q3,Electronics,8.96
+South,Tamil Nadu,Madurai,2025-09,Sep,Q3,Home & Kitchen,4.24
+South,Tamil Nadu,Madurai,2025-10,Oct,Q4,Grocery,14.13
+South,Tamil Nadu,Madurai,2025-10,Oct,Q4,Apparel,7.1
+South,Tamil Nadu,Madurai,2025-10,Oct,Q4,Electronics,13.81
+South,Tamil Nadu,Madurai,2025-10,Oct,Q4,Home & Kitchen,5.49
+South,Tamil Nadu,Madurai,2025-11,Nov,Q4,Grocery,13.16
+South,Tamil Nadu,Madurai,2025-11,Nov,Q4,Apparel,6.4
+South,Tamil Nadu,Madurai,2025-11,Nov,Q4,Electronics,10.01
+South,Tamil Nadu,Madurai,2025-11,Nov,Q4,Home & Kitchen,4.91
+South,Tamil Nadu,Madurai,2025-12,Dec,Q4,Grocery,11.23
+South,Tamil Nadu,Madurai,2025-12,Dec,Q4,Apparel,6.13
+South,Tamil Nadu,Madurai,2025-12,Dec,Q4,Electronics,8.41
+South,Tamil Nadu,Madurai,2025-12,Dec,Q4,Home & Kitchen,3.83
+South,Karnataka,Bengaluru Urban,2025-01,Jan,Q1,Grocery,37.45
+South,Karnataka,Bengaluru Urban,2025-01,Jan,Q1,Apparel,13.2
+South,Karnataka,Bengaluru Urban,2025-01,Jan,Q1,Electronics,24.19
+South,Karnataka,Bengaluru Urban,2025-01,Jan,Q1,Home & Kitchen,10.6
+South,Karnataka,Bengaluru Urban,2025-02,Feb,Q1,Grocery,38.46
+South,Karnataka,Bengaluru Urban,2025-02,Feb,Q1,Apparel,12.8
+South,Karnataka,Bengaluru Urban,2025-02,Feb,Q1,Electronics,22.87
+South,Karnataka,Bengaluru Urban,2025-02,Feb,Q1,Home & Kitchen,9.38
+South,Karnataka,Bengaluru Urban,2025-03,Mar,Q1,Grocery,42.13
+South,Karnataka,Bengaluru Urban,2025-03,Mar,Q1,Apparel,14.03
+South,Karnataka,Bengaluru Urban,2025-03,Mar,Q1,Electronics,25.03
+South,Karnataka,Bengaluru Urban,2025-03,Mar,Q1,Home & Kitchen,10.87
+South,Karnataka,Bengaluru Urban,2025-04,Apr,Q2,Grocery,38.98
+South,Karnataka,Bengaluru Urban,2025-04,Apr,Q2,Apparel,17.41
+South,Karnataka,Bengaluru Urban,2025-04,Apr,Q2,Electronics,27.34
+South,Karnataka,Bengaluru Urban,2025-04,Apr,Q2,Home & Kitchen,10.27
+South,Karnataka,Bengaluru Urban,2025-05,May,Q2,Grocery,37.53
+South,Karnataka,Bengaluru Urban,2025-05,May,Q2,Apparel,16.88
+South,Karnataka,Bengaluru Urban,2025-05,May,Q2,Electronics,28.71
+South,Karnataka,Bengaluru Urban,2025-05,May,Q2,Home & Kitchen,10.89
+South,Karnataka,Bengaluru Urban,2025-06,Jun,Q2,Grocery,37.75
+South,Karnataka,Bengaluru Urban,2025-06,Jun,Q2,Apparel,14.85
+South,Karnataka,Bengaluru Urban,2025-06,Jun,Q2,Electronics,24.43
+South,Karnataka,Bengaluru Urban,2025-06,Jun,Q2,Home & Kitchen,11.78
+South,Karnataka,Bengaluru Urban,2025-07,Jul,Q3,Grocery,41.05
+South,Karnataka,Bengaluru Urban,2025-07,Jul,Q3,Apparel,14.02
+South,Karnataka,Bengaluru Urban,2025-07,Jul,Q3,Electronics,22.55
+South,Karnataka,Bengaluru Urban,2025-07,Jul,Q3,Home & Kitchen,11.48
+South,Karnataka,Bengaluru Urban,2025-08,Aug,Q3,Grocery,40.44
+South,Karnataka,Bengaluru Urban,2025-08,Aug,Q3,Apparel,14.81
+South,Karnataka,Bengaluru Urban,2025-08,Aug,Q3,Electronics,23.29
+South,Karnataka,Bengaluru Urban,2025-08,Aug,Q3,Home & Kitchen,11.5
+South,Karnataka,Bengaluru Urban,2025-09,Sep,Q3,Grocery,41.33
+South,Karnataka,Bengaluru Urban,2025-09,Sep,Q3,Apparel,16.46
+South,Karnataka,Bengaluru Urban,2025-09,Sep,Q3,Electronics,29.66
+South,Karnataka,Bengaluru Urban,2025-09,Sep,Q3,Home & Kitchen,13.03
+South,Karnataka,Bengaluru Urban,2025-10,Oct,Q4,Grocery,44.54
+South,Karnataka,Bengaluru Urban,2025-10,Oct,Q4,Apparel,23.89
+South,Karnataka,Bengaluru Urban,2025-10,Oct,Q4,Electronics,44.52
+South,Karnataka,Bengaluru Urban,2025-10,Oct,Q4,Home & Kitchen,17.39
+South,Karnataka,Bengaluru Urban,2025-11,Nov,Q4,Grocery,39.42
+South,Karnataka,Bengaluru Urban,2025-11,Nov,Q4,Apparel,21.05
+South,Karnataka,Bengaluru Urban,2025-11,Nov,Q4,Electronics,29.96
+South,Karnataka,Bengaluru Urban,2025-11,Nov,Q4,Home & Kitchen,14.26
+South,Karnataka,Bengaluru Urban,2025-12,Dec,Q4,Grocery,42.91
+South,Karnataka,Bengaluru Urban,2025-12,Dec,Q4,Apparel,16.84
+South,Karnataka,Bengaluru Urban,2025-12,Dec,Q4,Electronics,29.94
+South,Karnataka,Bengaluru Urban,2025-12,Dec,Q4,Home & Kitchen,10.41
+South,Karnataka,Mysuru,2025-01,Jan,Q1,Grocery,10.51
+South,Karnataka,Mysuru,2025-01,Jan,Q1,Apparel,4.49
+South,Karnataka,Mysuru,2025-01,Jan,Q1,Electronics,6.68
+South,Karnataka,Mysuru,2025-01,Jan,Q1,Home & Kitchen,3.26
+South,Karnataka,Mysuru,2025-02,Feb,Q1,Grocery,10.27
+South,Karnataka,Mysuru,2025-02,Feb,Q1,Apparel,3.57
+South,Karnataka,Mysuru,2025-02,Feb,Q1,Electronics,6.35
+South,Karnataka,Mysuru,2025-02,Feb,Q1,Home & Kitchen,2.72
+South,Karnataka,Mysuru,2025-03,Mar,Q1,Grocery,10.93
+South,Karnataka,Mysuru,2025-03,Mar,Q1,Apparel,4.56
+South,Karnataka,Mysuru,2025-03,Mar,Q1,Electronics,6.72
+South,Karnataka,Mysuru,2025-03,Mar,Q1,Home & Kitchen,3.29
+South,Karnataka,Mysuru,2025-04,Apr,Q2,Grocery,10.46
+South,Karnataka,Mysuru,2025-04,Apr,Q2,Apparel,4.88
+South,Karnataka,Mysuru,2025-04,Apr,Q2,Electronics,8.68
+South,Karnataka,Mysuru,2025-04,Apr,Q2,Home & Kitchen,2.92
+South,Karnataka,Mysuru,2025-05,May,Q2,Grocery,11.04
+South,Karnataka,Mysuru,2025-05,May,Q2,Apparel,4.68
+South,Karnataka,Mysuru,2025-05,May,Q2,Electronics,8.51
+South,Karnataka,Mysuru,2025-05,May,Q2,Home & Kitchen,3.12
+South,Karnataka,Mysuru,2025-06,Jun,Q2,Grocery,11.39
+South,Karnataka,Mysuru,2025-06,Jun,Q2,Apparel,4.26
+South,Karnataka,Mysuru,2025-06,Jun,Q2,Electronics,7.21
+South,Karnataka,Mysuru,2025-06,Jun,Q2,Home & Kitchen,3.17
+South,Karnataka,Mysuru,2025-07,Jul,Q3,Grocery,11.33
+South,Karnataka,Mysuru,2025-07,Jul,Q3,Apparel,3.5
+South,Karnataka,Mysuru,2025-07,Jul,Q3,Electronics,6.42
+South,Karnataka,Mysuru,2025-07,Jul,Q3,Home & Kitchen,2.96
+South,Karnataka,Mysuru,2025-08,Aug,Q3,Grocery,11.33
+South,Karnataka,Mysuru,2025-08,Aug,Q3,Apparel,4.56
+South,Karnataka,Mysuru,2025-08,Aug,Q3,Electronics,7.83
+South,Karnataka,Mysuru,2025-08,Aug,Q3,Home & Kitchen,3.36
+South,Karnataka,Mysuru,2025-09,Sep,Q3,Grocery,10.73
+South,Karnataka,Mysuru,2025-09,Sep,Q3,Apparel,5.35
+South,Karnataka,Mysuru,2025-09,Sep,Q3,Electronics,8.04
+South,Karnataka,Mysuru,2025-09,Sep,Q3,Home & Kitchen,3.62
+South,Karnataka,Mysuru,2025-10,Oct,Q4,Grocery,13.97
+South,Karnataka,Mysuru,2025-10,Oct,Q4,Apparel,6.6
+South,Karnataka,Mysuru,2025-10,Oct,Q4,Electronics,11.26
+South,Karnataka,Mysuru,2025-10,Oct,Q4,Home & Kitchen,4.9
+South,Karnataka,Mysuru,2025-11,Nov,Q4,Grocery,12.53
+South,Karnataka,Mysuru,2025-11,Nov,Q4,Apparel,5.81
+South,Karnataka,Mysuru,2025-11,Nov,Q4,Electronics,7.93
+South,Karnataka,Mysuru,2025-11,Nov,Q4,Home & Kitchen,3.8
+South,Karnataka,Mysuru,2025-12,Dec,Q4,Grocery,12.91
+South,Karnataka,Mysuru,2025-12,Dec,Q4,Apparel,5.15
+South,Karnataka,Mysuru,2025-12,Dec,Q4,Electronics,7.47
+South,Karnataka,Mysuru,2025-12,Dec,Q4,Home & Kitchen,3.26
+East,West Bengal,Kolkata,2025-01,Jan,Q1,Grocery,29.92
+East,West Bengal,Kolkata,2025-01,Jan,Q1,Apparel,8.65
+East,West Bengal,Kolkata,2025-01,Jan,Q1,Electronics,10.34
+East,West Bengal,Kolkata,2025-01,Jan,Q1,Home & Kitchen,7.46
+East,West Bengal,Kolkata,2025-02,Feb,Q1,Grocery,24.73
+East,West Bengal,Kolkata,2025-02,Feb,Q1,Apparel,8.84
+East,West Bengal,Kolkata,2025-02,Feb,Q1,Electronics,10.63
+East,West Bengal,Kolkata,2025-02,Feb,Q1,Home & Kitchen,7.63
+East,West Bengal,Kolkata,2025-03,Mar,Q1,Grocery,28.24
+East,West Bengal,Kolkata,2025-03,Mar,Q1,Apparel,9.95
+East,West Bengal,Kolkata,2025-03,Mar,Q1,Electronics,11.46
+East,West Bengal,Kolkata,2025-03,Mar,Q1,Home & Kitchen,8.06
+East,West Bengal,Kolkata,2025-04,Apr,Q2,Grocery,30.02
+East,West Bengal,Kolkata,2025-04,Apr,Q2,Apparel,10.57
+East,West Bengal,Kolkata,2025-04,Apr,Q2,Electronics,13.39
+East,West Bengal,Kolkata,2025-04,Apr,Q2,Home & Kitchen,7.01
+East,West Bengal,Kolkata,2025-05,May,Q2,Grocery,26.43
+East,West Bengal,Kolkata,2025-05,May,Q2,Apparel,13.28
+East,West Bengal,Kolkata,2025-05,May,Q2,Electronics,13.65
+East,West Bengal,Kolkata,2025-05,May,Q2,Home & Kitchen,8.11
+East,West Bengal,Kolkata,2025-06,Jun,Q2,Grocery,28.79
+East,West Bengal,Kolkata,2025-06,Jun,Q2,Apparel,10.79
+East,West Bengal,Kolkata,2025-06,Jun,Q2,Electronics,12.9
+East,West Bengal,Kolkata,2025-06,Jun,Q2,Home & Kitchen,8.41
+East,West Bengal,Kolkata,2025-07,Jul,Q3,Grocery,27.08
+East,West Bengal,Kolkata,2025-07,Jul,Q3,Apparel,8.96
+East,West Bengal,Kolkata,2025-07,Jul,Q3,Electronics,10.21
+East,West Bengal,Kolkata,2025-07,Jul,Q3,Home & Kitchen,7.14
+East,West Bengal,Kolkata,2025-08,Aug,Q3,Grocery,28.4
+East,West Bengal,Kolkata,2025-08,Aug,Q3,Apparel,9.45
+East,West Bengal,Kolkata,2025-08,Aug,Q3,Electronics,10.66
+East,West Bengal,Kolkata,2025-08,Aug,Q3,Home & Kitchen,8.12
+East,West Bengal,Kolkata,2025-09,Sep,Q3,Grocery,29.88
+East,West Bengal,Kolkata,2025-09,Sep,Q3,Apparel,12.52
+East,West Bengal,Kolkata,2025-09,Sep,Q3,Electronics,12.48
+East,West Bengal,Kolkata,2025-09,Sep,Q3,Home & Kitchen,8.5
+East,West Bengal,Kolkata,2025-10,Oct,Q4,Grocery,31.06
+East,West Bengal,Kolkata,2025-10,Oct,Q4,Apparel,16.73
+East,West Bengal,Kolkata,2025-10,Oct,Q4,Electronics,17.6
+East,West Bengal,Kolkata,2025-10,Oct,Q4,Home & Kitchen,12.5
+East,West Bengal,Kolkata,2025-11,Nov,Q4,Grocery,31.06
+East,West Bengal,Kolkata,2025-11,Nov,Q4,Apparel,16.08
+East,West Bengal,Kolkata,2025-11,Nov,Q4,Electronics,15.09
+East,West Bengal,Kolkata,2025-11,Nov,Q4,Home & Kitchen,10.05
+East,West Bengal,Kolkata,2025-12,Dec,Q4,Grocery,32.7
+East,West Bengal,Kolkata,2025-12,Dec,Q4,Apparel,12.91
+East,West Bengal,Kolkata,2025-12,Dec,Q4,Electronics,12.84
+East,West Bengal,Kolkata,2025-12,Dec,Q4,Home & Kitchen,7.9
+East,West Bengal,Howrah,2025-01,Jan,Q1,Grocery,14.96
+East,West Bengal,Howrah,2025-01,Jan,Q1,Apparel,4.26
+East,West Bengal,Howrah,2025-01,Jan,Q1,Electronics,5.09
+East,West Bengal,Howrah,2025-01,Jan,Q1,Home & Kitchen,3.54
+East,West Bengal,Howrah,2025-02,Feb,Q1,Grocery,13.46
+East,West Bengal,Howrah,2025-02,Feb,Q1,Apparel,4.23
+East,West Bengal,Howrah,2025-02,Feb,Q1,Electronics,5.07
+East,West Bengal,Howrah,2025-02,Feb,Q1,Home & Kitchen,3.63
+East,West Bengal,Howrah,2025-03,Mar,Q1,Grocery,13.83
+East,West Bengal,Howrah,2025-03,Mar,Q1,Apparel,5.56
+East,West Bengal,Howrah,2025-03,Mar,Q1,Electronics,5.65
+East,West Bengal,Howrah,2025-03,Mar,Q1,Home & Kitchen,3.77
+East,West Bengal,Howrah,2025-04,Apr,Q2,Grocery,15.08
+East,West Bengal,Howrah,2025-04,Apr,Q2,Apparel,5.39
+East,West Bengal,Howrah,2025-04,Apr,Q2,Electronics,7.1
+East,West Bengal,Howrah,2025-04,Apr,Q2,Home & Kitchen,3.82
+East,West Bengal,Howrah,2025-05,May,Q2,Grocery,13.99
+East,West Bengal,Howrah,2025-05,May,Q2,Apparel,6.02
+East,West Bengal,Howrah,2025-05,May,Q2,Electronics,7.44
+East,West Bengal,Howrah,2025-05,May,Q2,Home & Kitchen,4.11
+East,West Bengal,Howrah,2025-06,Jun,Q2,Grocery,16.22
+East,West Bengal,Howrah,2025-06,Jun,Q2,Apparel,5.48
+East,West Bengal,Howrah,2025-06,Jun,Q2,Electronics,6.33
+East,West Bengal,Howrah,2025-06,Jun,Q2,Home & Kitchen,3.61
+East,West Bengal,Howrah,2025-07,Jul,Q3,Grocery,13.74
+East,West Bengal,Howrah,2025-07,Jul,Q3,Apparel,4.67
+East,West Bengal,Howrah,2025-07,Jul,Q3,Electronics,5.2
+East,West Bengal,Howrah,2025-07,Jul,Q3,Home & Kitchen,3.61
+East,West Bengal,Howrah,2025-08,Aug,Q3,Grocery,14.46
+East,West Bengal,Howrah,2025-08,Aug,Q3,Apparel,5.14
+East,West Bengal,Howrah,2025-08,Aug,Q3,Electronics,6.1
+East,West Bengal,Howrah,2025-08,Aug,Q3,Home & Kitchen,3.96
+East,West Bengal,Howrah,2025-09,Sep,Q3,Grocery,14.75
+East,West Bengal,Howrah,2025-09,Sep,Q3,Apparel,6.43
+East,West Bengal,Howrah,2025-09,Sep,Q3,Electronics,7.42
+East,West Bengal,Howrah,2025-09,Sep,Q3,Home & Kitchen,3.96
+East,West Bengal,Howrah,2025-10,Oct,Q4,Grocery,16.57
+East,West Bengal,Howrah,2025-10,Oct,Q4,Apparel,7.75
+East,West Bengal,Howrah,2025-10,Oct,Q4,Electronics,8.96
+East,West Bengal,Howrah,2025-10,Oct,Q4,Home & Kitchen,5.73
+East,West Bengal,Howrah,2025-11,Nov,Q4,Grocery,15.43
+East,West Bengal,Howrah,2025-11,Nov,Q4,Apparel,7.72
+East,West Bengal,Howrah,2025-11,Nov,Q4,Electronics,7.23
+East,West Bengal,Howrah,2025-11,Nov,Q4,Home & Kitchen,4.81
+East,West Bengal,Howrah,2025-12,Dec,Q4,Grocery,15.38
+East,West Bengal,Howrah,2025-12,Dec,Q4,Apparel,6.16
+East,West Bengal,Howrah,2025-12,Dec,Q4,Electronics,6.34
+East,West Bengal,Howrah,2025-12,Dec,Q4,Home & Kitchen,4.02
+East,West Bengal,Darjeeling,2025-01,Jan,Q1,Grocery,7.51
+East,West Bengal,Darjeeling,2025-01,Jan,Q1,Apparel,2.5
+East,West Bengal,Darjeeling,2025-01,Jan,Q1,Electronics,2.97
+East,West Bengal,Darjeeling,2025-01,Jan,Q1,Home & Kitchen,1.85
+East,West Bengal,Darjeeling,2025-02,Feb,Q1,Grocery,6.81
+East,West Bengal,Darjeeling,2025-02,Feb,Q1,Apparel,2.35
+East,West Bengal,Darjeeling,2025-02,Feb,Q1,Electronics,2.71
+East,West Bengal,Darjeeling,2025-02,Feb,Q1,Home & Kitchen,1.87
+East,West Bengal,Darjeeling,2025-03,Mar,Q1,Grocery,8.8
+East,West Bengal,Darjeeling,2025-03,Mar,Q1,Apparel,2.76
+East,West Bengal,Darjeeling,2025-03,Mar,Q1,Electronics,3.02
+East,West Bengal,Darjeeling,2025-03,Mar,Q1,Home & Kitchen,2.09
+East,West Bengal,Darjeeling,2025-04,Apr,Q2,Grocery,8.05
+East,West Bengal,Darjeeling,2025-04,Apr,Q2,Apparel,3.04
+East,West Bengal,Darjeeling,2025-04,Apr,Q2,Electronics,3.68
+East,West Bengal,Darjeeling,2025-04,Apr,Q2,Home & Kitchen,2.15
+East,West Bengal,Darjeeling,2025-05,May,Q2,Grocery,7.8
+East,West Bengal,Darjeeling,2025-05,May,Q2,Apparel,3.08
+East,West Bengal,Darjeeling,2025-05,May,Q2,Electronics,4.12
+East,West Bengal,Darjeeling,2025-05,May,Q2,Home & Kitchen,1.92
+East,West Bengal,Darjeeling,2025-06,Jun,Q2,Grocery,7.3
+East,West Bengal,Darjeeling,2025-06,Jun,Q2,Apparel,2.68
+East,West Bengal,Darjeeling,2025-06,Jun,Q2,Electronics,3.24
+East,West Bengal,Darjeeling,2025-06,Jun,Q2,Home & Kitchen,1.86
+East,West Bengal,Darjeeling,2025-07,Jul,Q3,Grocery,7.56
+East,West Bengal,Darjeeling,2025-07,Jul,Q3,Apparel,2.68
+East,West Bengal,Darjeeling,2025-07,Jul,Q3,Electronics,2.73
+East,West Bengal,Darjeeling,2025-07,Jul,Q3,Home & Kitchen,1.64
+East,West Bengal,Darjeeling,2025-08,Aug,Q3,Grocery,8.01
+East,West Bengal,Darjeeling,2025-08,Aug,Q3,Apparel,2.84
+East,West Bengal,Darjeeling,2025-08,Aug,Q3,Electronics,3.01
+East,West Bengal,Darjeeling,2025-08,Aug,Q3,Home & Kitchen,1.94
+East,West Bengal,Darjeeling,2025-09,Sep,Q3,Grocery,7.92
+East,West Bengal,Darjeeling,2025-09,Sep,Q3,Apparel,3.06
+East,West Bengal,Darjeeling,2025-09,Sep,Q3,Electronics,3.96
+East,West Bengal,Darjeeling,2025-09,Sep,Q3,Home & Kitchen,2.19
+East,West Bengal,Darjeeling,2025-10,Oct,Q4,Grocery,8.75
+East,West Bengal,Darjeeling,2025-10,Oct,Q4,Apparel,4.37
+East,West Bengal,Darjeeling,2025-10,Oct,Q4,Electronics,5.48
+East,West Bengal,Darjeeling,2025-10,Oct,Q4,Home & Kitchen,3.06
+East,West Bengal,Darjeeling,2025-11,Nov,Q4,Grocery,8.66
+East,West Bengal,Darjeeling,2025-11,Nov,Q4,Apparel,3.83
+East,West Bengal,Darjeeling,2025-11,Nov,Q4,Electronics,4.08
+East,West Bengal,Darjeeling,2025-11,Nov,Q4,Home & Kitchen,2.64
+East,West Bengal,Darjeeling,2025-12,Dec,Q4,Grocery,8.34
+East,West Bengal,Darjeeling,2025-12,Dec,Q4,Apparel,3.22
+East,West Bengal,Darjeeling,2025-12,Dec,Q4,Electronics,3.44
+East,West Bengal,Darjeeling,2025-12,Dec,Q4,Home & Kitchen,2.12
+East,Odisha,Khordha,2025-01,Jan,Q1,Grocery,17.27
+East,Odisha,Khordha,2025-01,Jan,Q1,Apparel,4.51
+East,Odisha,Khordha,2025-01,Jan,Q1,Electronics,6.32
+East,Odisha,Khordha,2025-01,Jan,Q1,Home & Kitchen,3.97
+East,Odisha,Khordha,2025-02,Feb,Q1,Grocery,14.58
+East,Odisha,Khordha,2025-02,Feb,Q1,Apparel,5.09
+East,Odisha,Khordha,2025-02,Feb,Q1,Electronics,6.13
+East,Odisha,Khordha,2025-02,Feb,Q1,Home & Kitchen,3.83
+East,Odisha,Khordha,2025-03,Mar,Q1,Grocery,18.15
+East,Odisha,Khordha,2025-03,Mar,Q1,Apparel,5.92
+East,Odisha,Khordha,2025-03,Mar,Q1,Electronics,5.58
+East,Odisha,Khordha,2025-03,Mar,Q1,Home & Kitchen,3.72
+East,Odisha,Khordha,2025-04,Apr,Q2,Grocery,15.63
+East,Odisha,Khordha,2025-04,Apr,Q2,Apparel,5.86
+East,Odisha,Khordha,2025-04,Apr,Q2,Electronics,7.51
+East,Odisha,Khordha,2025-04,Apr,Q2,Home & Kitchen,3.96
+East,Odisha,Khordha,2025-05,May,Q2,Grocery,14.96
+East,Odisha,Khordha,2025-05,May,Q2,Apparel,6.52
+East,Odisha,Khordha,2025-05,May,Q2,Electronics,7.94
+East,Odisha,Khordha,2025-05,May,Q2,Home & Kitchen,4.37
+East,Odisha,Khordha,2025-06,Jun,Q2,Grocery,15.1
+East,Odisha,Khordha,2025-06,Jun,Q2,Apparel,5.83
+East,Odisha,Khordha,2025-06,Jun,Q2,Electronics,6.8
+East,Odisha,Khordha,2025-06,Jun,Q2,Home & Kitchen,4.13
+East,Odisha,Khordha,2025-07,Jul,Q3,Grocery,19.18
+East,Odisha,Khordha,2025-07,Jul,Q3,Apparel,4.41
+East,Odisha,Khordha,2025-07,Jul,Q3,Electronics,5.55
+East,Odisha,Khordha,2025-07,Jul,Q3,Home & Kitchen,3.52
+East,Odisha,Khordha,2025-08,Aug,Q3,Grocery,16.12
+East,Odisha,Khordha,2025-08,Aug,Q3,Apparel,5.07
+East,Odisha,Khordha,2025-08,Aug,Q3,Electronics,6.33
+East,Odisha,Khordha,2025-08,Aug,Q3,Home & Kitchen,4.76
+East,Odisha,Khordha,2025-09,Sep,Q3,Grocery,17.59
+East,Odisha,Khordha,2025-09,Sep,Q3,Apparel,6.19
+East,Odisha,Khordha,2025-09,Sep,Q3,Electronics,7.17
+East,Odisha,Khordha,2025-09,Sep,Q3,Home & Kitchen,4.56
+East,Odisha,Khordha,2025-10,Oct,Q4,Grocery,19.06
+East,Odisha,Khordha,2025-10,Oct,Q4,Apparel,8.99
+East,Odisha,Khordha,2025-10,Oct,Q4,Electronics,11.42
+East,Odisha,Khordha,2025-10,Oct,Q4,Home & Kitchen,6.58
+East,Odisha,Khordha,2025-11,Nov,Q4,Grocery,16.22
+East,Odisha,Khordha,2025-11,Nov,Q4,Apparel,8.03
+East,Odisha,Khordha,2025-11,Nov,Q4,Electronics,8.31
+East,Odisha,Khordha,2025-11,Nov,Q4,Home & Kitchen,4.96
+East,Odisha,Khordha,2025-12,Dec,Q4,Grocery,17.96
+East,Odisha,Khordha,2025-12,Dec,Q4,Apparel,6.82
+East,Odisha,Khordha,2025-12,Dec,Q4,Electronics,7.08
+East,Odisha,Khordha,2025-12,Dec,Q4,Home & Kitchen,4.44
+East,Odisha,Cuttack,2025-01,Jan,Q1,Grocery,10.24
+East,Odisha,Cuttack,2025-01,Jan,Q1,Apparel,3.09
+East,Odisha,Cuttack,2025-01,Jan,Q1,Electronics,3.54
+East,Odisha,Cuttack,2025-01,Jan,Q1,Home & Kitchen,2.4
+East,Odisha,Cuttack,2025-02,Feb,Q1,Grocery,9.16
+East,Odisha,Cuttack,2025-02,Feb,Q1,Apparel,2.93
+East,Odisha,Cuttack,2025-02,Feb,Q1,Electronics,3.66
+East,Odisha,Cuttack,2025-02,Feb,Q1,Home & Kitchen,2.58
+East,Odisha,Cuttack,2025-03,Mar,Q1,Grocery,10.41
+East,Odisha,Cuttack,2025-03,Mar,Q1,Apparel,3.36
+East,Odisha,Cuttack,2025-03,Mar,Q1,Electronics,4.04
+East,Odisha,Cuttack,2025-03,Mar,Q1,Home & Kitchen,2.76
+East,Odisha,Cuttack,2025-04,Apr,Q2,Grocery,10.03
+East,Odisha,Cuttack,2025-04,Apr,Q2,Apparel,3.83
+East,Odisha,Cuttack,2025-04,Apr,Q2,Electronics,4.61
+East,Odisha,Cuttack,2025-04,Apr,Q2,Home & Kitchen,2.76
+East,Odisha,Cuttack,2025-05,May,Q2,Grocery,9.78
+East,Odisha,Cuttack,2025-05,May,Q2,Apparel,3.93
+East,Odisha,Cuttack,2025-05,May,Q2,Electronics,5.08
+East,Odisha,Cuttack,2025-05,May,Q2,Home & Kitchen,2.98
+East,Odisha,Cuttack,2025-06,Jun,Q2,Grocery,9.06
+East,Odisha,Cuttack,2025-06,Jun,Q2,Apparel,3.56
+East,Odisha,Cuttack,2025-06,Jun,Q2,Electronics,4.62
+East,Odisha,Cuttack,2025-06,Jun,Q2,Home & Kitchen,2.48
+East,Odisha,Cuttack,2025-07,Jul,Q3,Grocery,9.71
+East,Odisha,Cuttack,2025-07,Jul,Q3,Apparel,3.38
+East,Odisha,Cuttack,2025-07,Jul,Q3,Electronics,3.82
+East,Odisha,Cuttack,2025-07,Jul,Q3,Home & Kitchen,2.44
+East,Odisha,Cuttack,2025-08,Aug,Q3,Grocery,9.52
+East,Odisha,Cuttack,2025-08,Aug,Q3,Apparel,3.59
+East,Odisha,Cuttack,2025-08,Aug,Q3,Electronics,4.09
+East,Odisha,Cuttack,2025-08,Aug,Q3,Home & Kitchen,2.8
+East,Odisha,Cuttack,2025-09,Sep,Q3,Grocery,10.19
+East,Odisha,Cuttack,2025-09,Sep,Q3,Apparel,3.77
+East,Odisha,Cuttack,2025-09,Sep,Q3,Electronics,4.54
+East,Odisha,Cuttack,2025-09,Sep,Q3,Home & Kitchen,3.06
+East,Odisha,Cuttack,2025-10,Oct,Q4,Grocery,11.49
+East,Odisha,Cuttack,2025-10,Oct,Q4,Apparel,5.26
+East,Odisha,Cuttack,2025-10,Oct,Q4,Electronics,7.15
+East,Odisha,Cuttack,2025-10,Oct,Q4,Home & Kitchen,3.75
+East,Odisha,Cuttack,2025-11,Nov,Q4,Grocery,11.15
+East,Odisha,Cuttack,2025-11,Nov,Q4,Apparel,4.87
+East,Odisha,Cuttack,2025-11,Nov,Q4,Electronics,4.84
+East,Odisha,Cuttack,2025-11,Nov,Q4,Home & Kitchen,3.44
+East,Odisha,Cuttack,2025-12,Dec,Q4,Grocery,10.9
+East,Odisha,Cuttack,2025-12,Dec,Q4,Apparel,4.81
+East,Odisha,Cuttack,2025-12,Dec,Q4,Electronics,4.32
+East,Odisha,Cuttack,2025-12,Dec,Q4,Home & Kitchen,2.75

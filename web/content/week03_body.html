@@ -1,0 +1,342 @@
+<div class="bar">
+  <div class="wrap">
+    <div class="days" role="tablist" aria-label="Day">
+      <a href="#mon" data-day="mon" role="tab">Mon · Theory</a>
+      <a href="#tue" data-day="tue" role="tab">Tue · Quiz + Lab</a>
+      <a href="#wed" data-day="wed" role="tab">Wed · Studio</a>
+      <a href="#notes" data-day="notes" role="tab">Notes</a>
+    </div>
+    <nav id="nav" aria-label="Stations"></nav>
+    <div class="timer" aria-live="polite">
+      <span class="lbl note">Class</span><output id="clock">00:00</output>
+      <button class="btn small" id="tStart">Start</button>
+      <button class="btn small" id="tReset" title="Reset timer">Reset</button>
+      <button class="btn small teachbtn" id="teachBtn" aria-pressed="false" title="Projector view: large text, points one by one, teacher notes. Keys: right arrow next, left arrow back, A answer">Teach mode</button>
+    </div>
+  </div>
+</div>
+
+<header class="wrap hero" id="top">
+  <div>
+    <div class="eyebrow">Data Mining · B.Sc. Economics · Week 3 · 3 sessions of 1 hour</div>
+    <h1>Clean before you mine</h1>
+    <p class="lede">A household survey arrives with duplicates, -99 codes, rupees mixed with thousands, "Maharastra", a head of household aged 210 and one real crorepati. This week you learn to find each problem, fix it in code, log the fix, and build the features an economist needs. Then your project team starts work.</p>
+    <div class="meta">
+      <span class="chip">Module 2 · CO2: Clean, explore and visualise economic data</span>
+      <span class="chip">Lab data: household survey extract (fictional)</span>
+      <span class="chip">Project data: NFHS-5, UCI German Credit, Online Retail II, Polish bankruptcy</span>
+    </div>
+  </div>
+  <div class="term" aria-label="Animation: a messy survey table being cleaned one problem at a time">
+    <div class="q" id="heroCap">Raw survey rows, as they arrive</div>
+    <div class="tbl-wrap" id="heroT" style="border:0;background:transparent"></div>
+  </div>
+  <div class="daycards" style="grid-column:1/-1;margin-top:4px">
+    <a class="daycard" href="#mon" data-day="mon"><b>Monday · Theory</b><span>Data quality, missing values, outliers, units, feature engineering, with simulations</span></a>
+    <a class="daycard" href="#tue" data-day="tue"><b>Tuesday · Quiz 1 + Lab L1</b><span>Quiz on Module 1, then clean a messy household survey in pandas, step by step</span></a>
+    <a class="daycard" href="#wed" data-day="wed"><b>Wednesday · Studio P1</b><span>Form teams, choose a track, write the business-understanding page, pull a first extract (M1)</span></a>
+    <a class="daycard" href="#notes" data-day="notes"><b>Notes</b><span>Detailed notes with real outputs, practice questions and answers</span></a>
+  </div>
+</header>
+
+<main>
+<!-- ======================= MONDAY ======================= -->
+<div class="day" data-day="mon" id="mon">
+<div class="wrap dayhead"><div class="eyebrow">Monday · theory · 60 minutes</div><h2>Data cleaning and feature engineering</h2><p>Eight timed stations. Start the class timer in the bar: the station you should be on lights up. Press Teach mode to project: key points appear one at a time and teacher notes show.</p>
+<!--plan:mon--><p class="keys">Keys: right arrow shows the next point or station, left arrow goes back, A shows the answer to "Ask the class".</p></div>
+
+<section class="station wrap" id="s1" data-min="7">
+  <div class="st-head"><span class="st-num">Station 1 · 7 min</span><h2>Why cleaning comes first: six dimensions of data quality</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>Every dataset is checked against six questions. Is it true (<b>accuracy</b>)? Is anything missing (<b>completeness</b>)? Is the same thing written the same way (<b>consistency</b>)? Is it recent enough (<b>timeliness</b>)? Does it follow the rules of the field (<b>validity</b>)? Does each unit appear once (<b>uniqueness</b>)?</p>
+    <div class="econ"><b>Economics link:</b> in 2019 the Ministry of Statistics did not release the 2017–18 Consumer Expenditure Survey, citing data-quality concerns. India's poverty and inequality numbers rest on surveys like it.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Spot the problem · click every cell that looks wrong</div>
+    <p class="note">A ten-row piece of a survey file (fictional). There are 10 problems. Each one you find shows the quality dimension it breaks.</p>
+    <div class="tbl-wrap" id="spotT"></div>
+    <div class="row"><span class="count" id="spotN">0 / 10</span><span class="note">problems found</span><button class="btn" id="spotShow">Show all</button><button class="btn" id="spotReset">Reset</button></div>
+    <div class="msg info" id="spotMsg">Click a cell.</div>
+    <div class="dimbar" id="spotDims"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s2" data-min="8">
+  <div class="st-head"><span class="st-num">Station 2 · 8 min</span><h2>Missing values: MCAR, MAR and MNAR</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>The reason a value is missing decides what you may do about it. <b>MCAR</b>: missing completely at random. <b>MAR</b>: missing at random once you account for something you observe, such as sector. <b>MNAR</b>: missing because of the value itself, such as the rich hiding high spending.</p>
+    <div class="econ"><b>Economics link:</b> in consumption surveys, refusals are more common among richer urban households. If you average only the answers, India looks poorer and more equal than it is.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Missingness simulator · 200 households (simulated), consumption in Rs a month</div>
+    <div class="row" role="group" aria-label="Mechanism">
+      <button class="btn" data-mech="none" aria-pressed="true">Nothing missing</button>
+      <button class="btn" data-mech="MCAR" aria-pressed="false">MCAR</button>
+      <button class="btn" data-mech="MAR" aria-pressed="false">MAR (urban refuse more)</button>
+      <button class="btn" data-mech="MNAR" aria-pressed="false">MNAR (rich refuse more)</button>
+      <label class="f">share missing <output id="mechPo">30%</output><input type="range" id="mechP" min="10" max="50" step="5" value="30"></label>
+    </div>
+    <div class="msg info" id="mechText">Every household answered. Pick a mechanism.</div>
+    <div class="plotbox"><svg id="mechPlot" viewBox="0 0 720 200" role="img" aria-label="Dot plot of household consumption by sector"></svg></div>
+    <div class="statrow" id="mechStats"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s3" data-min="8">
+  <div class="st-head"><span class="st-num">Station 3 · 8 min</span><h2>Filling the gaps: an imputation playground</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p><b>Imputation</b> means filling a missing value with an estimate. Mean and median imputation are quick but put every filled value in one place, so the spread shrinks. <b>Group-median imputation</b> uses similar households. Watch the histogram, the mean and the SD.</p>
+    <div class="econ"><b>Economics link:</b> a smaller SD means the data look more equal. A poverty or inequality study that uses mean imputation understates inequality.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Imputation playground · same 200 simulated households</div>
+    <div class="row">
+      <label class="f">share missing <output id="impPo">30%</output><input type="range" id="impP" min="5" max="50" step="5" value="30"></label>
+      <label class="f">why missing<select id="impM"><option value="MAR">MAR: urban refuse more</option><option value="MCAR">MCAR: at random</option></select></label>
+    </div>
+    <div class="row" role="group" aria-label="Method">
+      <button class="btn" data-imp="truth" aria-pressed="true">Truth (no gaps)</button>
+      <button class="btn" data-imp="drop" aria-pressed="false">Drop missing</button>
+      <button class="btn" data-imp="mean" aria-pressed="false">Mean</button>
+      <button class="btn" data-imp="median" aria-pressed="false">Median</button>
+      <button class="btn" data-imp="group" aria-pressed="false">Group median (sector)</button>
+    </div>
+    <div class="hist" id="impHist" aria-label="Histogram of consumption; imputed values in red"></div>
+    <div class="histaxis" id="impAxis"></div>
+    <div class="tbl-wrap" id="impStats"></div>
+    <p class="note">Blue: observed values. Red: values filled in by the method. The truth row is what we would see if no one had refused.</p>
+  </div>
+</section>
+
+<section class="station wrap" id="s4" data-min="9">
+  <div class="st-head"><span class="st-num">Station 4 · 9 min</span><h2>Special codes and outliers: error or crorepati?</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p><b>Special codes</b> (-99 not reported, 9999 don't know) are labels, not numbers: replace them with missing first. An <b>outlier</b> is far from the rest. The <b>IQR rule</b> flags values beyond Q3 + k × IQR; the <b>z-score</b> rule flags |z| &gt; 3. Rules only flag: an <b>error</b> is fixed, a <b>genuine extreme</b> stays.</p>
+    <div class="econ"><b>Economics link:</b> household surveys already miss many very rich households. Deleting the few they do catch makes a country look more equal than it is.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Outlier detector · MPCE of 281 households from Tuesday's lab file (fictional)</div>
+    <p class="note">MPCE is monthly per-capita consumption expenditure: household spending in a month divided by the number of members. Each dot is one household.</p>
+    <div class="row">
+      <label class="f">IQR multiplier k = <output id="outKo">1.5</output><input type="range" id="outK" min="0.5" max="3" step="0.1" value="1.5"></label>
+      <button class="btn" id="outLog" aria-pressed="false">Log scale</button>
+      <button class="btn" id="outZ" aria-pressed="false">Show |z| &gt; 3</button>
+    </div>
+    <div class="plotbox"><svg id="outPlot" viewBox="0 0 720 150" role="img" aria-label="Strip plot of MPCE with IQR fences"></svg></div>
+    <div class="msg info" id="outMsg"></div>
+    <div class="grid2">
+      <div><div class="lab-title">The two households every rule flags</div><div class="tbl-wrap" id="outT"></div>
+        <div class="row" style="margin-top:8px"><span class="note">Decide:</span><button class="btn small" data-dec="HH1004">HH1004: error or genuine?</button><button class="btn small" data-dec="HH1048">HH1048: error or genuine?</button></div>
+        <div class="note" id="outDec"></div></div>
+      <div><div class="lab-title">What a -99 code does to a mean</div>
+        <div class="tbl-wrap"><table class="dt"><thead><tr><th>Values</th><th class="num">Mean</th></tr></thead><tbody>
+          <tr><td>10, 12, 14</td><td class="num">12.00</td></tr>
+          <tr id="codeRow"><td>10, 12, 14, <b>-99</b></td><td class="num">-15.75</td></tr></tbody></table></div>
+        <p class="note">One code turns an average spending of 12 into a negative number. Replace codes before any arithmetic.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s5" data-min="7">
+  <div class="st-head"><span class="st-num">Station 5 · 7 min</span><h2>Units, categories, duplicates and types</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>Four quick fixes, in an order that matters. <b>Standardise labels</b> (strip spaces, fix case, map spellings). <b>Convert text to numbers</b> ("12,450", "Rs 9800"). <b>Fix units</b> (Rs thousand, lakh, crore; monthly or annual). <b>Remove duplicates</b>, after labels are standardised.</p>
+    <div class="econ"><b>Economics link:</b> Rs 1 lakh = Rs 1,00,000 and Rs 1 crore = 100 lakh. A file that mixes rupees with Rs thousand makes some households look 1,000 times poorer.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Fix it · press the steps in order</div>
+    <div class="row" id="fixBtns">
+      <button class="btn" data-fix="0">1 Strip spaces, title case</button>
+      <button class="btn" data-fix="1">2 Map spellings</button>
+      <button class="btn" data-fix="2">3 Text to number</button>
+      <button class="btn" data-fix="3">4 Units: thousand to rupees</button>
+      <button class="btn" data-fix="4">5 Remove duplicates</button>
+      <button class="btn" id="fixWrong">Wrong order: duplicates first</button>
+      <button class="btn" id="fixReset">Reset</button>
+    </div>
+    <div class="msg info" id="fixMsg">Ten rows as they arrive. Press step 1.</div>
+    <div class="grid2">
+      <div class="tbl-wrap" id="fixT"></div>
+      <div><div class="lab-title">value_counts() of state</div><div id="fixVC" class="vc"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s6" data-min="9">
+  <div class="st-head"><span class="st-num">Station 6 · 9 min</span><h2>Feature engineering: per-capita, logs, bins, dummies, dates</h2><span class="level lv-adv">Advanced</span></div>
+  <div class="explain">
+    <p>A <b>feature</b> is a variable you build from raw columns. Divide by household size for <b>MPCE</b>; take the <b>log</b> of skewed money variables; cut into <b>quintiles</b>; turn categories into <b>dummy variables</b>; pull month or quarter out of a <b>date</b>.</p>
+    <div class="econ"><b>Economics link:</b> India's official consumption statistics use MPCE: in HCES 2022–23 average MPCE was about Rs 3,773 in rural and Rs 6,459 in urban India.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Feature lab · 300 clean households from Tuesday's file (fictional)</div>
+    <div class="row" role="group" aria-label="Feature">
+      <button class="btn" data-feat="total" aria-pressed="true">Household total</button>
+      <button class="btn" data-feat="mpce" aria-pressed="false">Per capita (MPCE)</button>
+      <button class="btn" data-feat="log" aria-pressed="false">log MPCE</button>
+      <button class="btn" id="featQ" aria-pressed="false">Colour by quintile</button>
+    </div>
+    <div class="hist" id="featHist"></div>
+    <div class="histaxis" id="featAxis"></div>
+    <div class="msg info" id="featMsg"></div>
+    <div class="grid2">
+      <div><div class="lab-title">Dummy variables from head_education</div>
+        <div class="row"><button class="btn small" id="dumDrop" aria-pressed="true">drop_first=True</button></div>
+        <div class="tbl-wrap" id="dumT"></div></div>
+      <div><div class="lab-title">Quintiles of MPCE</div><div class="tbl-wrap" id="quintT"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s7" data-min="5">
+  <div class="st-head"><span class="st-num">Station 7 · 5 min</span><h2>The cleaning log and reproducibility</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>Never edit the raw file. Clean a copy in code, and write every change in a <b>cleaning log</b>: step, column, problem, action, rows affected. Then anyone can <b>reproduce</b> your clean file from the raw one.</p>
+    <div class="econ"><b>Economics link:</b> journals such as those of the American Economic Association ask authors to share data and code so that results can be reproduced.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Replay Tuesday's real cleaning log</div>
+    <div class="row"><button class="btn primary" id="logPlay">Replay the log</button><button class="btn" id="logSwap">Swap the codes and units steps</button><span class="count" id="logRows">310</span><span class="note">rows in the file</span></div>
+    <div class="tbl-wrap" id="logT"></div>
+    <div class="msg info" id="logMsg">Press Replay.</div>
+  </div>
+</section>
+
+<section class="station wrap" id="s8" data-min="7">
+  <div class="st-head"><span class="st-num">Station 8 · 7 min</span><h2>Exit ticket</h2></div>
+  <div class="explain"><p>Five questions on today's ideas. Tomorrow starts with Quiz 1 on Module 1, then Lab L1 in pandas.</p></div>
+  <div class="lab"><div class="lab-title">Exit ticket · 5 questions</div><div id="exitQ" style="display:grid;gap:10px"></div><div class="msg info" id="exitScore">Answer all five.</div></div>
+</section>
+</div>
+
+<!-- ======================= TUESDAY ======================= -->
+<div class="day" data-day="tue" id="tue" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Tuesday · Quiz 1 (10 min) + Lab L1 guided (50 min)</div><h2>Quiz 1, then clean a messy household survey in pandas</h2><p>First the quiz on Module 1. Then 14 guided steps on a fictional extract of 310 rows modelled on NSS and PLFS fields: find each problem, fix it in code, log it, build features, and compare before and after.</p>
+<!--plan:tue--></div>
+<!--docs:tue-->
+
+<section class="station wrap" id="t0" data-min="10">
+  <div class="st-head"><span class="st-num">Quiz 1 · 10 min</span><h2>Quiz 1: Module 1 (databases, keys, SQL, warehouses, OLAP)</h2><span class="level lv-mid">Assessed</span></div>
+  <div class="lab">
+    <div class="row"><span class="lab-title">8 questions · one answer each · press Submit at the end</span><span class="count" id="quizClock">10:00</span><button class="btn small" id="quizStart">Start the 10-minute clock</button></div>
+    <div id="quizQ" style="display:grid;gap:10px"></div>
+    <div class="row"><button class="btn primary" id="quizSubmit">Submit</button><button class="btn" id="quizReset" title="Clears your answers in this browser">Reset</button></div>
+    <div class="msg info" id="quizScore">Answer all eight, then press Submit.</div>
+  </div>
+</section>
+
+<section class="station wrap" id="t1" data-min="6">
+  <div class="st-head"><span class="st-num">Part 1 · 6 min</span><h2>Set up and load the file</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>Open Jupyter in the <code>code</code> folder of <code>l1_cleaning_household_survey</code>. Type or paste each step into a new cell and run it with Shift+Enter. Compare your output with the expected output under each step.</p>
+  <div class="econ"><b>Install (open source):</b> Anaconda Distribution from anaconda.com/download includes Python, pandas, numpy, matplotlib and Jupyter. Without Anaconda: <code>pip install pandas numpy matplotlib jupyterlab</code>. LibreOffice Calc (libreoffice.org) is for looking at CSV files, never for cleaning them.</div></div>
+  <div class="lab" data-l1steps="1,2"></div>
+</section>
+<section class="station wrap" id="t2" data-min="5">
+  <div class="st-head"><span class="st-num">Part 2 · 5 min</span><h2>Inspect before you touch anything</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="3"></div>
+</section>
+<section class="station wrap" id="t3" data-min="8">
+  <div class="st-head"><span class="st-num">Part 3 · 8 min</span><h2>Duplicates and labels</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="4,5"></div>
+</section>
+<section class="station wrap" id="t4" data-min="9">
+  <div class="st-head"><span class="st-num">Part 4 · 9 min</span><h2>Text, codes and units</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="6,7,8"></div>
+</section>
+<section class="station wrap" id="t5" data-min="8">
+  <div class="st-head"><span class="st-num">Part 5 · 8 min</span><h2>Impossible values and outliers</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="9,10"></div>
+</section>
+<section class="station wrap" id="t6" data-min="7">
+  <div class="st-head"><span class="st-num">Part 6 · 7 min</span><h2>Missing values and dates</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="11,12"></div>
+</section>
+<section class="station wrap" id="t7" data-min="7">
+  <div class="st-head"><span class="st-num">Part 7 · 7 min</span><h2>Features, save, and before versus after</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="13,14"></div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">Before you leave</div>
+    <ul class="checklist" id="tueDone">
+      <li><input type="checkbox" id="td1"> <label for="td1"><code>household_survey_clean.csv</code> and <code>cleaning_log.csv</code> are in <code>outputs/</code></label></li>
+      <li><input type="checkbox" id="td2"> <label for="td2">Kernel → Restart and Run All works without errors</label></li>
+      <li><input type="checkbox" id="td3"> <label for="td3">Notebook, clean file and log pushed to your GitHub lab portfolio, folder <code>week03/</code></label></li>
+      <li><input type="checkbox" id="td4"> <label for="td4">Checkpoint answers written in a Markdown cell at the end</label></li>
+    </ul></div>
+</section>
+</div>
+
+<!-- ======================= WEDNESDAY ======================= -->
+<div class="day" data-day="wed" id="wed" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Wednesday · Project Studio P1 · 60 minutes · teams of 3–4</div><h2>Business understanding and Milestone M1</h2><p>Form a team, choose a track, turn a topic into a decision, fill the CRISP-DM business-understanding page, pull a first extract, and start a data dictionary. Everything you type on this page is saved in this browser and can be downloaded.</p>
+<!--plan:wed--></div>
+<!--docs:wed-->
+
+<section class="station wrap" id="w1" data-min="5">
+  <div class="st-head"><span class="st-num">Station 1 · 5 min</span><h2>The brief: CRISP-DM and four tracks</h2><span class="level lv-basic">Project</span></div>
+  <div class="explain"><p>The project runs through the six <b>CRISP-DM</b> phases over the semester, in seven milestones. Today is phase one, <b>business understanding</b>: what decision will your work support? Click a track to see its data, unit and an example decision.</p></div>
+  <div class="lab"><div class="crisp" id="crisp"></div><div class="trackgrid" id="trackCards"></div><div class="msg info" id="trackMsg">Click a track card.</div></div>
+</section>
+
+<section class="station wrap" id="w2" data-min="7">
+  <div class="st-head"><span class="st-num">Station 2 · 7 min</span><h2>Team, roles and track</h2><span class="level lv-basic">Project</span></div>
+  <div class="lab">
+    <div class="lab-title">Your team (saved in this browser)</div>
+    <div class="formgrid" id="teamForm">
+      <label class="f">Team name<input type="text" data-k="team"></label>
+      <label class="f">Track<select data-k="track"><option value="">choose</option><option value="A">A Credit risk</option><option value="B">B Retail</option><option value="C">C District development</option><option value="D">D Firm distress</option></select></label>
+      <label class="f">Lead (keeps time, talks to faculty)<input type="text" data-k="lead"></label>
+      <label class="f">Data (runs the code)<input type="text" data-k="data"></label>
+      <label class="f">Writer (types the page)<input type="text" data-k="writer"></label>
+      <label class="f">Checker (checks numbers and checklist)<input type="text" data-k="checker"></label>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="w3" data-min="15">
+  <div class="st-head"><span class="st-num">Station 3 · 15 min</span><h2>The business-understanding page</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>Fill each box. A strong <b>decision statement</b> names who decides, what they choose between, and by when. Press <b>Show the Track C example</b> to see a model answer under each box.</p></div>
+  <div class="lab">
+    <div class="row"><button class="btn" id="buEx" aria-pressed="false">Show the Track C example</button><button class="btn primary" id="buDl">Download as Markdown</button><span class="note" id="buNote">Saved as you type.</span></div>
+    <div id="buForm" style="display:grid;gap:12px"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="w4" data-min="15">
+  <div class="st-head"><span class="st-num">Station 4 · 15 min</span><h2>First extract: SQL or pandas</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>Track C teams can run SQL on the NFHS-5 extract right here: the page loads 15 indicators for all 341 Phase 1 districts into SQLite as a long table <code>nfhs_long</code>, in the same layout as the full file. Other tracks: copy the starter code, run it in Jupyter, and compare with the expected output.</p>
+  <div class="econ"><b>Coverage:</b> NFHS-5 Phase 1 only: 341 districts in 21 states and UTs. Uttar Pradesh, Madhya Pradesh, Rajasthan and other Phase 2 states are not in the file. Data: NFHS-5 district fact sheets (IIPS/MoHFW), compiled by Pratap Vardhan, CC BY 4.0.</div></div>
+  <div class="lab">
+    <div class="lab-title">Track C · SQL on NFHS-5 (runs in this page)</div>
+    <div class="row" id="nfPresets"></div>
+    <textarea id="nfSql" spellcheck="false" aria-label="SQL query on nfhs_long" style="min-height:220px"></textarea>
+    <div class="row"><button class="btn primary" id="nfRun">Run</button><span class="status" id="engine">Loading SQLite…</span></div>
+    <div id="nfMsg"></div>
+    <div class="tbl-wrap" id="nfOut" style="max-height:420px;overflow:auto"></div>
+    <details><summary class="note">Schema of nfhs_long</summary><div class="schema" id="nfSchema"></div></details>
+  </div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">Starter code for every track (from the studio guide, with the real output)</div><div id="trackCode"></div></div>
+</section>
+
+<section class="station wrap" id="w5" data-min="10">
+  <div class="st-head"><span class="st-num">Station 5 · 10 min</span><h2>Data dictionary</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>A <b>data dictionary</b> describes each variable so that someone outside your team can use the data without asking you. Describe at least 8 variables. The first row is an example from Track C.</p></div>
+  <div class="lab">
+    <div class="tbl-wrap"><table class="dt dd" id="ddTable"><thead><tr><th>variable</th><th>description (source wording)</th><th>unit</th><th>type</th><th>allowed values or range</th><th>missing</th><th>source and licence</th><th>quality notes</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="row"><button class="btn" id="ddAdd">Add a row</button><button class="btn primary" id="ddDl">Download as CSV</button><span class="note" id="ddNote"></span></div>
+  </div>
+</section>
+
+<section class="station wrap" id="w6" data-min="8">
+  <div class="st-head"><span class="st-num">Station 6 · 8 min</span><h2>M1 checklist, rubric and commit</h2><span class="level lv-basic">Project</span></div>
+  <div class="grid2">
+    <div class="lab"><div class="lab-title">M1 checklist (saved in this browser)</div><ul class="checklist" id="m1Check"></ul><div class="msg info" id="m1Msg"></div></div>
+    <div class="lab"><div class="lab-title">M1 rubric · the course's 3-point scale</div><div class="tbl-wrap" id="m1Rubric"></div></div>
+  </div>
+  <div class="lab" style="margin-top:12px"><div class="msg info">Push <code>m1/business_understanding.md</code>, <code>m1/data_dictionary.csv</code> and your extract notebook to the team repository. Next week, Studio P2: clean the project data and log every change, exactly as in Tuesday's lab.</div></div>
+</section>
+</div>
+<!--notes-day-->
+</main>
+
+<footer class="wrap">
+  <p>Week 3 of Data Mining for B.Sc. Economics: Monday theory, Tuesday Quiz 1 and Lab L1 (cleaning in pandas), Wednesday Project Studio P1 (business understanding, Milestone M1). The household survey and all its households are fictional and for teaching only. Project data: NFHS-5 district fact sheets (IIPS/MoHFW, compiled by Pratap Vardhan, CC BY 4.0, Phase 1 districts only) and UCI datasets (CC BY 4.0). The SQL engine is SQLite compiled to JavaScript (sql.js).</p>
+</footer>

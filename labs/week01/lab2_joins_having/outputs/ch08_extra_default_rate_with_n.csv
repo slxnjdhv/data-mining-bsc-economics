@@ -1,0 +1,10 @@
+state,n_loans,n_default,default_rate
+Bihar,1,1,1.0
+West Bengal,1,1,1.0
+Telangana,2,1,0.5
+Uttar Pradesh,3,1,0.333
+Maharashtra,4,0,0.0
+Gujarat,2,0,0.0
+Kerala,1,0,0.0
+Punjab,1,0,0.0
+Tamil Nadu,1,0,0.0

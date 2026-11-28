@@ -1,0 +1,7 @@
+column_name,type,not_null,primary_key
+loan_id,TEXT,0,1
+borrower_id,TEXT,1,0
+amount,INTEGER,1,0
+purpose,TEXT,0,0
+rate,REAL,0,0
+status,TEXT,0,0

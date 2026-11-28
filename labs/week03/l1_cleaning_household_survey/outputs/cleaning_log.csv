@@ -1,0 +1,17 @@
+step,column,problem,action,rows_affected
+4,all,exact duplicate rows,dropped repeated copies,8
+5,state,"spelling, case and spaces differ","stripped, title case, fixed spellings",28
+5,sector,"R, rural, RURAL, 'Urban '",mapped to Rural / Urban,14
+5,head_education,"Sec, HSC, Grad, lower case",mapped to 5 standard levels,12
+5,all,duplicates hidden by a misspelt state,dropped after standardising,2
+6,monthly_cons_rs,"text such as '12,450' and 'Rs 9800'","removed Rs and commas, made numeric",14
+6,hh_size,numbers written as words,"five -> 5, six -> 6",2
+7,monthly_cons_rs,"-99 = not reported, 9999 = don't know",set to missing,5
+7,head_age,"-99 = not reported, 9999 = don't know",set to missing,6
+7,land_acres,"-99 = not reported, 9999 = don't know",set to missing,8
+8,monthly_cons_rs,typed in Rs thousand,multiplied by 1000,12
+9,head_age,outside 15-100 years,set to missing,3
+10,monthly_cons_rs,"Rs 11.8 lakh/month, rural, landless: typing error",set to missing (kept the genuine rich household),1
+11,monthly_cons_rs,"missing (blank, -99 or set missing)","group median of state x sector, flag cons_imputed = 1",20
+11,head_education,missing,own category 'Not reported',15
+12,survey_date,three date formats,parsed each format explicitly,55

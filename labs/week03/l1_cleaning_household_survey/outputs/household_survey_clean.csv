@@ -1,0 +1,301 @@
+hh_id,state,district,sector,hh_size,monthly_cons_rs,head_age,head_education,land_acres,survey_date,cons_imputed,survey_month,survey_quarter,mpce,log_mpce,mpce_quintile,land_class,urban,edu_Higher secondary,edu_Illiterate,edu_Not reported,edu_Primary,edu_Secondary
+HH1266,Bihar,Patna,Rural,5,10370.0,68.0,Secondary,4.63,2023-06-12,0,2023-06,2,2074.0,7.637,Q1 poorest,Small (2.5-5),0,0,0,0,0,1
+HH1185,Bihar,Patna,Rural,2,2110.0,36.0,Illiterate,2.13,2022-08-14,0,2022-08,3,1055.0,6.961,Q1 poorest,Marginal (up to 2.5),0,0,1,0,0,0
+HH1198,Maharashtra,Nashik,Urban,5,30930.0,54.0,Secondary,0.0,2022-12-31,0,2022-12,4,6186.0,8.73,Q4,Landless,1,0,0,0,0,1
+HH1024,Maharashtra,Nashik,Rural,4,22340.0,54.0,Primary,,2023-05-01,0,2023-05,2,5585.0,8.628,Q4,,0,0,0,0,1,0
+HH1008,Maharashtra,Nashik,Rural,3,17390.0,56.0,Secondary,0.0,2023-07-03,0,2023-07,3,5796.7,8.665,Q4,Landless,0,0,0,0,0,1
+HH1030,Bihar,Gaya,Rural,6,17900.0,75.0,Secondary,0.0,2023-04-14,0,2023-04,2,2983.3,8.001,Q2,Landless,0,0,0,0,0,1
+HH1091,Kerala,Wayanad,Rural,3,17210.0,50.0,Higher secondary,0.0,2023-07-27,0,2023-07,3,5736.7,8.655,Q4,Landless,0,1,0,0,0,0
+HH1141,Tamil Nadu,Madurai,Urban,7,37640.0,53.0,Higher secondary,0.0,2022-08-09,0,2022-08,3,5377.1,8.59,Q4,Landless,1,1,0,0,0,0
+HH1201,West Bengal,Bankura,Rural,5,23350.0,51.0,Primary,1.24,2022-10-24,0,2022-10,4,4670.0,8.449,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1282,Maharashtra,Nashik,Rural,2,5000.0,55.0,Secondary,1.92,2023-03-13,0,2023-03,1,2500.0,7.824,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1159,Maharashtra,Nashik,Rural,4,32710.0,33.0,Secondary,0.0,2022-08-20,0,2022-08,3,8177.5,9.009,Q5 richest,Landless,0,0,0,0,0,1
+HH1225,Uttar Pradesh,Lucknow,Rural,3,14200.0,23.0,Primary,1.57,2023-04-24,0,2023-04,2,4733.3,8.462,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1271,Maharashtra,Pune,Rural,5,12870.0,67.0,Secondary,0.0,2022-08-26,0,2022-08,3,2574.0,7.853,Q2,Landless,0,0,0,0,0,1
+HH1045,Bihar,Patna,Rural,3,8700.0,36.0,Primary,0.0,2022-08-06,0,2022-08,3,2900.0,7.972,Q2,Landless,0,0,0,0,1,0
+HH1170,Uttar Pradesh,Lucknow,Urban,2,12890.0,59.0,Higher secondary,0.0,2023-01-06,0,2023-01,1,6445.0,8.771,Q4,Landless,1,1,0,0,0,0
+HH1280,Uttar Pradesh,Lucknow,Rural,9,25700.0,67.0,Higher secondary,1.51,2022-11-09,0,2022-11,4,2855.6,7.957,Q2,Marginal (up to 2.5),0,1,0,0,0,0
+HH1095,Tamil Nadu,Madurai,Rural,4,21420.0,33.0,Secondary,0.0,2023-02-06,0,2023-02,1,5355.0,8.586,Q4,Landless,0,0,0,0,0,1
+HH1174,Kerala,Ernakulam,Urban,6,56190.0,48.0,Higher secondary,0.0,2023-03-25,0,2023-03,1,9365.0,9.145,Q5 richest,Landless,1,1,0,0,0,0
+HH1108,West Bengal,Howrah,Urban,3,23810.0,30.0,Higher secondary,0.0,2022-12-10,0,2022-12,4,7936.7,8.979,Q5 richest,Landless,1,1,0,0,0,0
+HH1248,Maharashtra,Nashik,Rural,4,16955.0,59.0,Primary,0.0,2023-05-01,1,2023-05,2,4238.8,8.352,Q3,Landless,0,0,0,0,1,0
+HH1089,Uttar Pradesh,Lucknow,Rural,5,16650.0,38.0,Higher secondary,2.33,2022-10-30,0,2022-10,4,3330.0,8.111,Q2,Marginal (up to 2.5),0,1,0,0,0,0
+HH1238,Tamil Nadu,Chennai,Urban,5,52270.0,34.0,Higher secondary,0.0,2023-01-08,0,2023-01,1,10454.0,9.255,Q5 richest,Landless,1,1,0,0,0,0
+HH1041,Tamil Nadu,Chennai,Rural,3,5450.0,54.0,Secondary,4.74,2023-07-09,0,2023-07,3,1816.7,7.505,Q1 poorest,Small (2.5-5),0,0,0,0,0,1
+HH1150,Bihar,Gaya,Urban,3,11890.0,51.0,Primary,0.0,2023-06-27,0,2023-06,2,3963.3,8.285,Q3,Landless,1,0,0,0,1,0
+HH1144,Bihar,Patna,Rural,3,5870.0,30.0,Primary,1.67,2023-01-31,0,2023-01,1,1956.7,7.579,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1176,Maharashtra,Nashik,Rural,4,10240.0,,Primary,0.0,2023-01-09,0,2023-01,1,2560.0,7.848,Q2,Landless,0,0,0,0,1,0
+HH1285,Kerala,Wayanad,Urban,8,37650.0,36.0,Graduate+,0.0,2023-03-22,1,2023-03,1,4706.2,8.457,Q3,Landless,1,0,0,0,0,0
+HH1209,Kerala,Wayanad,Rural,6,54030.0,60.0,Higher secondary,4.14,2022-09-16,0,2022-09,3,9005.0,9.106,Q5 richest,Small (2.5-5),0,1,0,0,0,0
+HH1208,Bihar,Patna,Rural,3,7500.0,48.0,Primary,1.13,2023-06-15,0,2023-06,2,2500.0,7.824,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1007,Kerala,Wayanad,Rural,4,11780.0,60.0,Higher secondary,0.0,2022-08-27,0,2022-08,3,2945.0,7.988,Q2,Landless,0,1,0,0,0,0
+HH1115,Bihar,Patna,Rural,3,9210.0,54.0,Higher secondary,,2023-07-27,0,2023-07,3,3070.0,8.029,Q2,,0,1,0,0,0,0
+HH1300,Tamil Nadu,Madurai,Rural,2,11530.0,38.0,Higher secondary,0.0,2022-09-05,0,2022-09,3,5765.0,8.66,Q4,Landless,0,1,0,0,0,0
+HH1122,Kerala,Wayanad,Rural,11,20940.0,58.0,Primary,1.42,2022-08-02,0,2022-08,3,1903.6,7.552,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1180,Bihar,Patna,Rural,4,14340.0,80.0,Not reported,0.0,2023-07-17,0,2023-07,3,3585.0,8.185,Q2,Landless,0,0,0,1,0,0
+HH1156,Maharashtra,Pune,Rural,4,25930.0,35.0,Secondary,0.0,2022-12-12,0,2022-12,4,6482.5,8.777,Q4,Landless,0,0,0,0,0,1
+HH1205,West Bengal,Bankura,Rural,6,14780.0,36.0,Secondary,0.0,2023-03-21,0,2023-03,1,2463.3,7.809,Q1 poorest,Landless,0,0,0,0,0,1
+HH1100,Tamil Nadu,Madurai,Rural,2,3850.0,46.0,Illiterate,0.34,2023-06-04,0,2023-06,2,1925.0,7.563,Q1 poorest,Marginal (up to 2.5),0,0,1,0,0,0
+HH1200,Bihar,Gaya,Urban,4,17420.0,34.0,Higher secondary,0.0,2023-03-05,0,2023-03,1,4355.0,8.379,Q3,Landless,1,1,0,0,0,0
+HH1025,Uttar Pradesh,Varanasi,Rural,3,6940.0,39.0,Not reported,10.41,2023-02-05,0,2023-02,1,2313.3,7.746,Q1 poorest,Larger (over 5),0,0,0,1,0,0
+HH1062,Bihar,Patna,Rural,5,7220.0,38.0,Primary,4.56,2022-10-16,0,2022-10,4,1444.0,7.275,Q1 poorest,Small (2.5-5),0,0,0,0,1,0
+HH1006,West Bengal,Howrah,Urban,8,28820.0,49.0,Higher secondary,0.0,2022-08-13,0,2022-08,3,3602.5,8.189,Q2,Landless,1,1,0,0,0,0
+HH1218,Kerala,Ernakulam,Rural,5,10370.0,61.0,Illiterate,1.19,2023-05-02,0,2023-05,2,2074.0,7.637,Q1 poorest,Marginal (up to 2.5),0,0,1,0,0,0
+HH1229,Uttar Pradesh,Lucknow,Urban,6,25270.0,31.0,Secondary,0.0,2022-08-12,0,2022-08,3,4211.7,8.346,Q3,Landless,1,0,0,0,0,1
+HH1101,West Bengal,Bankura,Rural,6,21430.0,61.0,Not reported,0.0,2023-06-12,0,2023-06,2,3571.7,8.181,Q2,Landless,0,0,0,1,0,0
+HH1043,Bihar,Gaya,Rural,4,10540.0,54.0,Not reported,0.0,2022-10-26,0,2022-10,4,2635.0,7.877,Q2,Landless,0,0,0,1,0,0
+HH1243,Kerala,Ernakulam,Rural,7,56580.0,53.0,Primary,0.0,2022-09-14,0,2022-09,3,8082.9,8.998,Q5 richest,Landless,0,0,0,0,1,0
+HH1190,Bihar,Gaya,Rural,5,12560.0,60.0,Illiterate,0.0,2023-03-29,0,2023-03,1,2512.0,7.829,Q1 poorest,Landless,0,0,1,0,0,0
+HH1145,Kerala,Wayanad,Urban,4,54220.0,48.0,Secondary,0.0,2022-10-27,0,2022-10,4,13555.0,9.515,Q5 richest,Landless,1,0,0,0,0,1
+HH1228,Kerala,Wayanad,Urban,3,17050.0,34.0,Primary,0.0,2022-09-02,0,2022-09,3,5683.3,8.645,Q4,Landless,1,0,0,0,1,0
+HH1019,Bihar,Patna,Urban,5,33870.0,42.0,Not reported,0.0,2022-12-17,0,2022-12,4,6774.0,8.821,Q4,Landless,1,0,0,1,0,0
+HH1175,Kerala,Ernakulam,Rural,5,16840.0,48.0,Primary,0.0,2023-06-20,0,2023-06,2,3368.0,8.122,Q2,Landless,0,0,0,0,1,0
+HH1245,Maharashtra,Nashik,Rural,1,2940.0,55.0,Primary,3.01,2022-11-30,0,2022-11,4,2940.0,7.986,Q2,Small (2.5-5),0,0,0,0,1,0
+HH1186,Tamil Nadu,Madurai,Rural,6,22820.0,56.0,Secondary,1.08,2022-12-30,0,2022-12,4,3803.3,8.244,Q3,Marginal (up to 2.5),0,0,0,0,0,1
+HH1297,Maharashtra,Nashik,Rural,2,16955.0,64.0,Illiterate,0.0,2023-02-15,1,2023-02,1,8477.5,9.045,Q5 richest,Landless,0,0,1,0,0,0
+HH1069,West Bengal,Bankura,Rural,5,13390.0,51.0,Primary,0.0,2023-01-04,0,2023-01,1,2678.0,7.893,Q2,Landless,0,0,0,0,1,0
+HH1257,Bihar,Patna,Rural,3,6910.0,25.0,Secondary,0.66,2022-10-22,0,2022-10,4,2303.3,7.742,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1235,Uttar Pradesh,Varanasi,Rural,5,29760.0,76.0,Higher secondary,0.0,2023-01-31,0,2023-01,1,5952.0,8.691,Q4,Landless,0,1,0,0,0,0
+HH1207,Maharashtra,Nashik,Rural,4,8810.0,44.0,Primary,0.0,2023-04-18,0,2023-04,2,2202.5,7.697,Q1 poorest,Landless,0,0,0,0,1,0
+HH1293,Kerala,Ernakulam,Rural,5,16850.0,53.0,Primary,0.81,2023-05-12,0,2023-05,2,3370.0,8.123,Q2,Marginal (up to 2.5),0,0,0,0,1,0
+HH1127,Tamil Nadu,Madurai,Rural,2,7390.0,39.0,Primary,0.0,2022-12-01,0,2022-12,4,3695.0,8.215,Q3,Landless,0,0,0,0,1,0
+HH1106,Maharashtra,Pune,Rural,6,18800.0,66.0,Secondary,0.0,2022-10-06,0,2022-10,4,3133.3,8.05,Q2,Landless,0,0,0,0,0,1
+HH1272,Kerala,Ernakulam,Rural,6,37560.0,72.0,Primary,0.0,2022-10-29,0,2022-10,4,6260.0,8.742,Q4,Landless,0,0,0,0,1,0
+HH1199,Bihar,Gaya,Rural,3,8730.0,57.0,Secondary,1.63,2022-08-22,0,2022-08,3,2910.0,7.976,Q2,Marginal (up to 2.5),0,0,0,0,0,1
+HH1192,Uttar Pradesh,Varanasi,Rural,4,25810.0,34.0,Higher secondary,0.8,2022-11-10,0,2022-11,4,6452.5,8.772,Q4,Marginal (up to 2.5),0,1,0,0,0,0
+HH1075,Kerala,Wayanad,Urban,4,65140.0,37.0,Graduate+,0.0,2022-12-23,0,2022-12,4,16285.0,9.698,Q5 richest,Landless,1,0,0,0,0,0
+HH1236,Bihar,Gaya,Rural,3,3630.0,28.0,Illiterate,3.48,2023-05-12,0,2023-05,2,1210.0,7.098,Q1 poorest,Small (2.5-5),0,0,1,0,0,0
+HH1247,Uttar Pradesh,Lucknow,Rural,4,19750.0,30.0,Primary,2.62,2022-09-30,0,2022-09,3,4937.5,8.505,Q3,Small (2.5-5),0,0,0,0,1,0
+HH1116,Maharashtra,Pune,Urban,6,26470.0,43.0,Higher secondary,0.0,2023-07-26,0,2023-07,3,4411.7,8.392,Q3,Landless,1,1,0,0,0,0
+HH1132,Tamil Nadu,Chennai,Urban,3,19110.0,30.0,Secondary,,2022-08-01,0,2022-08,3,6370.0,8.759,Q4,,1,0,0,0,0,1
+HH1275,Uttar Pradesh,Lucknow,Rural,6,19790.0,48.0,Illiterate,0.0,2023-05-18,0,2023-05,2,3298.3,8.101,Q2,Landless,0,0,1,0,0,0
+HH1121,Tamil Nadu,Madurai,Rural,5,15030.0,62.0,Primary,0.0,2023-05-01,0,2023-05,2,3006.0,8.008,Q2,Landless,0,0,0,0,1,0
+HH1103,Tamil Nadu,Madurai,Urban,7,55330.0,59.0,Primary,0.0,2023-05-16,0,2023-05,2,7904.3,8.975,Q5 richest,Landless,1,0,0,0,1,0
+HH1203,Bihar,Gaya,Rural,6,13650.0,64.0,Secondary,2.44,2022-09-11,0,2022-09,3,2275.0,7.73,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1088,Tamil Nadu,Madurai,Urban,4,26760.0,31.0,Secondary,0.0,2023-05-15,0,2023-05,2,6690.0,8.808,Q4,Landless,1,0,0,0,0,1
+HH1063,Uttar Pradesh,Varanasi,Rural,5,16140.0,38.0,Primary,0.82,2023-07-22,0,2023-07,3,3228.0,8.08,Q2,Marginal (up to 2.5),0,0,0,0,1,0
+HH1057,Uttar Pradesh,Lucknow,Rural,2,9730.0,54.0,Secondary,0.64,2022-11-10,0,2022-11,4,4865.0,8.49,Q3,Marginal (up to 2.5),0,0,0,0,0,1
+HH1065,Kerala,Ernakulam,Rural,4,19980.0,51.0,Secondary,0.0,2023-04-14,0,2023-04,2,4995.0,8.516,Q4,Landless,0,0,0,0,0,1
+HH1276,Tamil Nadu,Chennai,Rural,6,32790.0,64.0,Higher secondary,0.0,2023-07-03,0,2023-07,3,5465.0,8.606,Q4,Landless,0,1,0,0,0,0
+HH1298,Maharashtra,Nashik,Urban,6,46460.0,34.0,Higher secondary,0.0,2022-08-21,0,2022-08,3,7743.3,8.955,Q5 richest,Landless,1,1,0,0,0,0
+HH1194,Uttar Pradesh,Lucknow,Urban,3,27950.0,65.0,Graduate+,0.0,2023-01-29,0,2023-01,1,9316.7,9.14,Q5 richest,Landless,1,0,0,0,0,0
+HH1221,Uttar Pradesh,Varanasi,Rural,5,10120.0,65.0,Not reported,0.58,2023-03-05,0,2023-03,1,2024.0,7.613,Q1 poorest,Marginal (up to 2.5),0,0,0,1,0,0
+HH1047,Tamil Nadu,Madurai,Rural,2,4790.0,50.0,Primary,0.0,2022-10-22,0,2022-10,4,2395.0,7.781,Q1 poorest,Landless,0,0,0,0,1,0
+HH1129,Uttar Pradesh,Lucknow,Urban,5,35310.0,41.0,Primary,0.0,2022-08-23,0,2022-08,3,7062.0,8.862,Q5 richest,Landless,1,0,0,0,1,0
+HH1263,Uttar Pradesh,Varanasi,Urban,4,31595.0,49.0,Higher secondary,0.0,2023-06-13,1,2023-06,2,7898.8,8.974,Q5 richest,Landless,1,1,0,0,0,0
+HH1210,Kerala,Ernakulam,Rural,4,22890.0,30.0,Illiterate,0.94,2023-02-12,0,2023-02,1,5722.5,8.652,Q4,Marginal (up to 2.5),0,0,1,0,0,0
+HH1281,West Bengal,Howrah,Rural,6,24370.0,49.0,Secondary,2.38,2022-08-05,0,2022-08,3,4061.7,8.309,Q3,Marginal (up to 2.5),0,0,0,0,0,1
+HH1054,Uttar Pradesh,Lucknow,Rural,5,25520.0,48.0,Primary,0.0,2022-10-04,0,2022-10,4,5104.0,8.538,Q4,Landless,0,0,0,0,1,0
+HH1081,Bihar,Patna,Rural,7,33890.0,31.0,Secondary,0.0,2022-12-01,0,2022-12,4,4841.4,8.485,Q3,Landless,0,0,0,0,0,1
+HH1072,Uttar Pradesh,Lucknow,Rural,2,6710.0,44.0,Graduate+,0.68,2023-06-04,0,2023-06,2,3355.0,8.118,Q2,Marginal (up to 2.5),0,0,0,0,0,0
+HH1038,Uttar Pradesh,Lucknow,Rural,4,15950.0,51.0,Primary,0.86,2022-09-09,0,2022-09,3,3987.5,8.291,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1013,Tamil Nadu,Chennai,Rural,4,12400.0,65.0,Higher secondary,0.0,2023-06-28,0,2023-06,2,3100.0,8.039,Q2,Landless,0,1,0,0,0,0
+HH1135,Bihar,Patna,Rural,5,16720.0,,Primary,0.0,2023-06-15,0,2023-06,2,3344.0,8.115,Q2,Landless,0,0,0,0,1,0
+HH1219,Tamil Nadu,Chennai,Rural,3,18310.0,44.0,Illiterate,0.68,2023-07-31,0,2023-07,3,6103.3,8.717,Q4,Marginal (up to 2.5),0,0,1,0,0,0
+HH1005,Bihar,Gaya,Rural,6,11910.0,53.0,Primary,0.0,2022-09-10,0,2022-09,3,1985.0,7.593,Q1 poorest,Landless,0,0,0,0,1,0
+HH1277,Maharashtra,Nashik,Rural,3,15760.0,67.0,Secondary,0.95,2022-12-01,0,2022-12,4,5253.3,8.567,Q4,Marginal (up to 2.5),0,0,0,0,0,1
+HH1171,Bihar,Patna,Rural,3,5980.0,44.0,Secondary,1.72,2023-05-17,0,2023-05,2,1993.3,7.598,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1241,West Bengal,Howrah,Urban,6,44190.0,35.0,Secondary,0.0,2023-02-26,0,2023-02,1,7365.0,8.904,Q5 richest,Landless,1,0,0,0,0,1
+HH1066,Kerala,Ernakulam,Rural,4,16000.0,39.0,Higher secondary,1.18,2023-01-08,0,2023-01,1,4000.0,8.294,Q3,Marginal (up to 2.5),0,1,0,0,0,0
+HH1254,Kerala,Ernakulam,Rural,6,60760.0,30.0,Primary,,2022-10-08,0,2022-10,4,10126.7,9.223,Q5 richest,,0,0,0,0,1,0
+HH1002,Tamil Nadu,Madurai,Urban,2,11840.0,29.0,Secondary,0.0,2023-03-08,0,2023-03,1,5920.0,8.686,Q4,Landless,1,0,0,0,0,1
+HH1182,Tamil Nadu,Madurai,Rural,2,8930.0,58.0,Primary,1.0,2023-02-24,0,2023-02,1,4465.0,8.404,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1278,Maharashtra,Pune,Rural,3,6720.0,49.0,Primary,1.32,2023-01-16,0,2023-01,1,2240.0,7.714,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1092,Maharashtra,Nashik,Rural,2,13380.0,77.0,Secondary,1.59,2023-04-16,0,2023-04,2,6690.0,8.808,Q4,Marginal (up to 2.5),0,0,0,0,0,1
+HH1244,Uttar Pradesh,Lucknow,Rural,5,12190.0,60.0,Secondary,0.29,2023-05-27,0,2023-05,2,2438.0,7.799,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1126,Maharashtra,Nashik,Urban,7,42810.0,51.0,Secondary,0.0,2022-11-05,0,2022-11,4,6115.7,8.719,Q4,Landless,1,0,0,0,0,1
+HH1226,Bihar,Gaya,Urban,5,18490.0,50.0,Higher secondary,0.0,2023-05-21,0,2023-05,2,3698.0,8.216,Q3,Landless,1,1,0,0,0,0
+HH1134,Kerala,Wayanad,Rural,5,13260.0,56.0,Secondary,0.0,2023-04-21,0,2023-04,2,2652.0,7.883,Q2,Landless,0,0,0,0,0,1
+HH1223,Tamil Nadu,Chennai,Rural,4,14880.0,58.0,Higher secondary,0.0,2023-06-18,0,2023-06,2,3720.0,8.221,Q3,Landless,0,1,0,0,0,0
+HH1027,Maharashtra,Pune,Rural,3,14930.0,63.0,Higher secondary,3.12,2023-07-20,0,2023-07,3,4976.7,8.513,Q3,Small (2.5-5),0,1,0,0,0,0
+HH1051,Tamil Nadu,Chennai,Rural,5,27560.0,52.0,Higher secondary,0.47,2023-05-21,0,2023-05,2,5512.0,8.615,Q4,Marginal (up to 2.5),0,1,0,0,0,0
+HH1079,Maharashtra,Nashik,Urban,6,37100.0,57.0,Graduate+,0.0,2022-10-06,0,2022-10,4,6183.3,8.73,Q4,Landless,1,0,0,0,0,0
+HH1110,Bihar,Patna,Rural,4,10530.0,36.0,Secondary,0.49,2023-01-29,0,2023-01,1,2632.5,7.876,Q2,Marginal (up to 2.5),0,0,0,0,0,1
+HH1233,Kerala,Wayanad,Rural,4,22100.0,36.0,Higher secondary,4.65,2023-02-18,0,2023-02,1,5525.0,8.617,Q4,Small (2.5-5),0,1,0,0,0,0
+HH1249,Maharashtra,Nashik,Rural,4,9500.0,62.0,Not reported,0.0,2023-06-13,0,2023-06,2,2375.0,7.773,Q1 poorest,Landless,0,0,0,1,0,0
+HH1268,Maharashtra,Nashik,Rural,5,12280.0,66.0,Secondary,3.94,2022-10-15,0,2022-10,4,2456.0,7.806,Q1 poorest,Small (2.5-5),0,0,0,0,0,1
+HH1288,Kerala,Ernakulam,Rural,7,38790.0,34.0,Secondary,0.0,2023-06-03,0,2023-06,2,5541.4,8.62,Q4,Landless,0,0,0,0,0,1
+HH1197,Kerala,Wayanad,Rural,4,18540.0,50.0,Higher secondary,0.0,2022-11-13,0,2022-11,4,4635.0,8.441,Q3,Landless,0,1,0,0,0,0
+HH1231,Maharashtra,Pune,Urban,3,13880.0,61.0,Higher secondary,0.0,2022-09-16,0,2022-09,3,4626.7,8.44,Q3,Landless,1,1,0,0,0,0
+HH1120,Uttar Pradesh,Varanasi,Rural,4,7850.0,32.0,Primary,1.14,2023-01-21,0,2023-01,1,1962.5,7.582,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1187,West Bengal,Bankura,Rural,2,5670.0,57.0,Secondary,0.91,2022-10-15,0,2022-10,4,2835.0,7.95,Q2,Marginal (up to 2.5),0,0,0,0,0,1
+HH1082,Tamil Nadu,Madurai,Rural,5,18530.0,38.0,Secondary,2.55,2022-12-04,0,2022-12,4,3706.0,8.218,Q3,Small (2.5-5),0,0,0,0,0,1
+HH1286,Kerala,Wayanad,Urban,6,58890.0,78.0,Secondary,0.0,2023-03-24,0,2023-03,1,9815.0,9.192,Q5 richest,Landless,1,0,0,0,0,1
+HH1204,West Bengal,Howrah,Rural,6,21710.0,58.0,Primary,0.0,2022-09-19,0,2022-09,3,3618.3,8.194,Q3,Landless,0,0,0,0,1,0
+HH1077,Maharashtra,Nashik,Rural,3,12320.0,51.0,Primary,0.0,2023-04-26,0,2023-04,2,4106.7,8.32,Q3,Landless,0,0,0,0,1,0
+HH1053,Uttar Pradesh,Lucknow,Rural,7,32360.0,46.0,Secondary,0.0,2022-10-10,0,2022-10,4,4622.9,8.439,Q3,Landless,0,0,0,0,0,1
+HH1173,Uttar Pradesh,Varanasi,Rural,4,14270.0,42.0,Not reported,2.02,2022-08-10,0,2022-08,3,3567.5,8.18,Q2,Marginal (up to 2.5),0,0,0,1,0,0
+HH1055,Uttar Pradesh,Varanasi,Urban,4,16400.0,30.0,Graduate+,0.0,2022-08-05,0,2022-08,3,4100.0,8.319,Q3,Landless,1,0,0,0,0,0
+HH1035,Bihar,Gaya,Urban,4,18490.0,58.0,Higher secondary,0.0,2022-12-22,1,2022-12,4,4622.5,8.439,Q3,Landless,1,1,0,0,0,0
+HH1158,Uttar Pradesh,Lucknow,Urban,3,39880.0,42.0,Graduate+,0.0,2023-02-07,0,2023-02,1,13293.3,9.495,Q5 richest,Landless,1,0,0,0,0,0
+HH1111,Tamil Nadu,Chennai,Rural,8,27600.0,40.0,Illiterate,0.43,2023-05-31,0,2023-05,2,3450.0,8.146,Q2,Marginal (up to 2.5),0,0,1,0,0,0
+HH1279,Bihar,Patna,Rural,4,3790.0,52.0,Primary,0.0,2022-11-27,0,2022-11,4,947.5,6.854,Q1 poorest,Landless,0,0,0,0,1,0
+HH1237,Bihar,Gaya,Rural,2,11460.0,29.0,Secondary,0.84,2022-11-23,0,2022-11,4,5730.0,8.653,Q4,Marginal (up to 2.5),0,0,0,0,0,1
+HH1139,Bihar,Patna,Rural,6,12560.0,38.0,Secondary,0.0,2022-09-13,0,2022-09,3,2093.3,7.646,Q1 poorest,Landless,0,0,0,0,0,1
+HH1270,Uttar Pradesh,Lucknow,Urban,3,24340.0,60.0,Graduate+,,2023-02-15,0,2023-02,1,8113.3,9.001,Q5 richest,,1,0,0,0,0,0
+HH1040,Bihar,Patna,Urban,5,19960.0,53.0,Secondary,0.64,2023-04-19,0,2023-04,2,3992.0,8.292,Q3,Marginal (up to 2.5),1,0,0,0,0,1
+HH1267,Uttar Pradesh,Lucknow,Rural,1,1570.0,54.0,Primary,1.86,2023-03-12,0,2023-03,1,1570.0,7.359,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1016,West Bengal,Howrah,Urban,6,47270.0,25.0,Graduate+,0.0,2023-07-29,0,2023-07,3,7878.3,8.972,Q5 richest,Landless,1,0,0,0,0,0
+HH1292,Bihar,Patna,Rural,4,14930.0,43.0,Secondary,3.42,2022-09-26,0,2022-09,3,3732.5,8.225,Q3,Small (2.5-5),0,0,0,0,0,1
+HH1224,Uttar Pradesh,Varanasi,Rural,5,13600.0,60.0,Secondary,0.0,2023-03-18,0,2023-03,1,2720.0,7.908,Q2,Landless,0,0,0,0,0,1
+HH1273,Kerala,Wayanad,Rural,5,14770.0,44.0,Illiterate,3.49,2023-06-02,0,2023-06,2,2954.0,7.991,Q2,Small (2.5-5),0,0,1,0,0,0
+HH1184,Kerala,Ernakulam,Rural,3,13420.0,55.0,Graduate+,0.75,2022-11-13,0,2022-11,4,4473.3,8.406,Q3,Marginal (up to 2.5),0,0,0,0,0,0
+HH1157,West Bengal,Bankura,Rural,3,8990.0,,Secondary,0.85,2023-01-10,0,2023-01,1,2996.7,8.005,Q2,Marginal (up to 2.5),0,0,0,0,0,1
+HH1291,Uttar Pradesh,Varanasi,Rural,6,13735.0,51.0,Primary,1.23,2023-03-07,1,2023-03,1,2289.2,7.736,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1242,Kerala,Ernakulam,Rural,4,23300.0,74.0,Primary,1.91,2022-12-19,0,2022-12,4,5825.0,8.67,Q4,Marginal (up to 2.5),0,0,0,0,1,0
+HH1181,Tamil Nadu,Madurai,Urban,3,20500.0,56.0,Higher secondary,0.0,2022-10-23,0,2022-10,4,6833.3,8.83,Q4,Landless,1,1,0,0,0,0
+HH1151,Kerala,Wayanad,Rural,5,21690.0,55.0,Higher secondary,0.0,2023-04-30,0,2023-04,2,4338.0,8.375,Q3,Landless,0,1,0,0,0,0
+HH1032,Kerala,Ernakulam,Urban,2,10870.0,47.0,Higher secondary,1.15,2023-07-30,0,2023-07,3,5435.0,8.601,Q4,Marginal (up to 2.5),1,1,0,0,0,0
+HH1214,Uttar Pradesh,Lucknow,Rural,5,19310.0,61.0,Graduate+,0.0,2022-11-27,0,2022-11,4,3862.0,8.259,Q3,Landless,0,0,0,0,0,0
+HH1147,Maharashtra,Pune,Rural,3,10320.0,39.0,Illiterate,6.8,2023-01-22,0,2023-01,1,3440.0,8.143,Q2,Larger (over 5),0,0,1,0,0,0
+HH1262,Uttar Pradesh,Varanasi,Rural,7,28140.0,26.0,Higher secondary,2.92,2022-12-20,0,2022-12,4,4020.0,8.299,Q3,Small (2.5-5),0,1,0,0,0,0
+HH1085,Maharashtra,Nashik,Rural,7,35920.0,53.0,Graduate+,1.17,2023-06-12,0,2023-06,2,5131.4,8.543,Q4,Marginal (up to 2.5),0,0,0,0,0,0
+HH1169,Maharashtra,Pune,Urban,4,29530.0,49.0,Higher secondary,0.0,2023-04-25,1,2023-04,2,7382.5,8.907,Q5 richest,Landless,1,1,0,0,0,0
+HH1087,Uttar Pradesh,Lucknow,Rural,6,14470.0,45.0,Secondary,3.51,2022-11-23,0,2022-11,4,2411.7,7.788,Q1 poorest,Small (2.5-5),0,0,0,0,0,1
+HH1178,Maharashtra,Nashik,Rural,6,17220.0,46.0,Illiterate,1.28,2023-07-14,0,2023-07,3,2870.0,7.962,Q2,Marginal (up to 2.5),0,0,1,0,0,0
+HH1105,West Bengal,Howrah,Rural,2,3100.0,57.0,Secondary,3.13,2022-09-30,0,2022-09,3,1550.0,7.346,Q1 poorest,Small (2.5-5),0,0,0,0,0,1
+HH1155,Tamil Nadu,Chennai,Rural,5,9020.0,66.0,Primary,1.32,2023-01-24,0,2023-01,1,1804.0,7.498,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1010,Bihar,Patna,Urban,4,12300.0,47.0,Secondary,,2022-09-20,0,2022-09,3,3075.0,8.031,Q2,,1,0,0,0,0,1
+HH1220,Maharashtra,Nashik,Urban,6,19700.0,43.0,Higher secondary,0.0,2023-05-07,0,2023-05,2,3283.3,8.097,Q2,Landless,1,1,0,0,0,0
+HH1148,Bihar,Patna,Rural,8,21500.0,35.0,Primary,0.42,2023-04-21,0,2023-04,2,2687.5,7.896,Q2,Marginal (up to 2.5),0,0,0,0,1,0
+HH1003,Uttar Pradesh,Lucknow,Urban,11,51730.0,43.0,Not reported,0.0,2022-08-17,0,2022-08,3,4702.7,8.456,Q3,Landless,1,0,0,1,0,0
+HH1240,Uttar Pradesh,Varanasi,Rural,4,12110.0,61.0,Secondary,0.0,2022-11-15,0,2022-11,4,3027.5,8.015,Q2,Landless,0,0,0,0,0,1
+HH1265,Tamil Nadu,Chennai,Urban,2,20750.0,48.0,Illiterate,0.0,2023-04-24,0,2023-04,2,10375.0,9.247,Q5 richest,Landless,1,0,1,0,0,0
+HH1031,Bihar,Patna,Rural,11,39040.0,47.0,Secondary,0.0,2022-12-21,0,2022-12,4,3549.1,8.174,Q2,Landless,0,0,0,0,0,1
+HH1037,Uttar Pradesh,Varanasi,Urban,6,46960.0,37.0,Secondary,0.0,2023-02-07,0,2023-02,1,7826.7,8.965,Q5 richest,Landless,1,0,0,0,0,1
+HH1212,Uttar Pradesh,Varanasi,Rural,5,13070.0,52.0,Illiterate,0.0,2023-01-27,0,2023-01,1,2614.0,7.869,Q2,Landless,0,0,1,0,0,0
+HH1012,Kerala,Ernakulam,Rural,9,66140.0,40.0,Secondary,1.05,2023-04-25,0,2023-04,2,7348.9,8.902,Q5 richest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1299,Uttar Pradesh,Lucknow,Rural,6,18660.0,32.0,Primary,0.0,2023-03-05,0,2023-03,1,3110.0,8.042,Q2,Landless,0,0,0,0,1,0
+HH1246,Maharashtra,Nashik,Rural,5,19180.0,34.0,Secondary,0.0,2023-03-15,0,2023-03,1,3836.0,8.252,Q3,Landless,0,0,0,0,0,1
+HH1296,Uttar Pradesh,Lucknow,Rural,5,7540.0,48.0,Primary,0.41,2022-10-30,0,2022-10,4,1508.0,7.319,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1119,Bihar,Patna,Rural,9,31980.0,67.0,Illiterate,0.23,2023-01-10,0,2023-01,1,3553.3,8.176,Q2,Marginal (up to 2.5),0,0,1,0,0,0
+HH1130,Uttar Pradesh,Varanasi,Rural,3,13870.0,65.0,Primary,1.72,2023-06-09,0,2023-06,2,4623.3,8.439,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1058,Uttar Pradesh,Varanasi,Urban,5,37870.0,58.0,Not reported,0.0,2023-03-22,0,2023-03,1,7574.0,8.932,Q5 richest,Landless,1,0,0,1,0,0
+HH1083,Uttar Pradesh,Lucknow,Urban,3,38510.0,28.0,Higher secondary,0.0,2022-10-01,0,2022-10,4,12836.7,9.46,Q5 richest,Landless,1,1,0,0,0,0
+HH1142,Uttar Pradesh,Lucknow,Rural,3,6230.0,47.0,Secondary,0.3,2023-05-26,0,2023-05,2,2076.7,7.639,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1259,Kerala,Ernakulam,Rural,3,22400.0,44.0,Graduate+,2.15,2022-12-04,0,2022-12,4,7466.7,8.918,Q5 richest,Marginal (up to 2.5),0,0,0,0,0,0
+HH1290,West Bengal,Howrah,Urban,1,9910.0,49.0,Higher secondary,0.0,2023-06-02,0,2023-06,2,9910.0,9.201,Q5 richest,Landless,1,1,0,0,0,0
+HH1046,Uttar Pradesh,Lucknow,Rural,6,34850.0,32.0,Higher secondary,2.39,2022-11-13,0,2022-11,4,5808.3,8.667,Q4,Marginal (up to 2.5),0,1,0,0,0,0
+HH1042,Bihar,Gaya,Rural,2,10760.0,45.0,Higher secondary,0.0,2023-01-21,1,2023-01,1,5380.0,8.59,Q4,Landless,0,1,0,0,0,0
+HH1152,Bihar,Patna,Rural,2,3100.0,56.0,Higher secondary,0.47,2023-04-04,0,2023-04,2,1550.0,7.346,Q1 poorest,Marginal (up to 2.5),0,1,0,0,0,0
+HH1289,Uttar Pradesh,Varanasi,Rural,3,5570.0,44.0,Secondary,0.47,2022-11-24,0,2022-11,4,1856.7,7.527,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1167,Kerala,Ernakulam,Rural,5,15590.0,70.0,Primary,0.47,2023-05-28,0,2023-05,2,3118.0,8.045,Q2,Marginal (up to 2.5),0,0,0,0,1,0
+HH1154,Bihar,Gaya,Rural,2,2490.0,40.0,Not reported,2.21,2023-03-27,0,2023-03,1,1245.0,7.127,Q1 poorest,Marginal (up to 2.5),0,0,0,1,0,0
+HH1234,Uttar Pradesh,Varanasi,Rural,6,11260.0,57.0,Illiterate,2.97,2022-12-02,0,2022-12,4,1876.7,7.537,Q1 poorest,Small (2.5-5),0,0,1,0,0,0
+HH1107,Tamil Nadu,Madurai,Rural,4,18800.0,44.0,Primary,0.0,2023-07-28,0,2023-07,3,4700.0,8.455,Q3,Landless,0,0,0,0,1,0
+HH1188,Maharashtra,Pune,Rural,5,45170.0,49.0,Secondary,0.78,2023-07-04,0,2023-07,3,9034.0,9.109,Q5 richest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1179,West Bengal,Bankura,Rural,3,9210.0,28.0,Primary,,2022-09-30,0,2022-09,3,3070.0,8.029,Q2,,0,0,0,0,1,0
+HH1094,West Bengal,Bankura,Urban,6,36880.0,58.0,Illiterate,0.0,2022-11-08,0,2022-11,4,6146.7,8.724,Q4,Landless,1,0,1,0,0,0
+HH1261,Kerala,Wayanad,Urban,5,37650.0,21.0,Secondary,0.0,2023-02-18,1,2023-02,1,7530.0,8.927,Q5 richest,Landless,1,0,0,0,0,1
+HH1124,Bihar,Patna,Rural,7,26560.0,38.0,Primary,0.0,2022-09-13,0,2022-09,3,3794.3,8.241,Q3,Landless,0,0,0,0,1,0
+HH1255,Tamil Nadu,Madurai,Urban,3,36950.0,48.0,Graduate+,0.0,2022-10-07,0,2022-10,4,12316.7,9.419,Q5 richest,Landless,1,0,0,0,0,0
+HH1168,Maharashtra,Pune,Rural,4,21280.0,50.0,Not reported,0.0,2023-01-02,0,2023-01,1,5320.0,8.579,Q4,Landless,0,0,0,1,0,0
+HH1060,West Bengal,Bankura,Rural,7,16420.0,46.0,Illiterate,3.28,2023-05-10,0,2023-05,2,2345.7,7.76,Q1 poorest,Small (2.5-5),0,0,1,0,0,0
+HH1049,West Bengal,Bankura,Urban,4,32850.0,30.0,Primary,11.97,2022-10-21,1,2022-10,4,8212.5,9.013,Q5 richest,Larger (over 5),1,0,0,0,1,0
+HH1137,Tamil Nadu,Chennai,Urban,3,36120.0,58.0,Higher secondary,,2022-08-21,0,2022-08,3,12040.0,9.396,Q5 richest,,1,1,0,0,0,0
+HH1193,Uttar Pradesh,Lucknow,Urban,4,33020.0,57.0,Graduate+,0.0,2023-05-04,0,2023-05,2,8255.0,9.019,Q5 richest,Landless,1,0,0,0,0,0
+HH1161,Uttar Pradesh,Lucknow,Rural,2,5390.0,53.0,Secondary,2.93,2022-11-12,0,2022-11,4,2695.0,7.899,Q2,Small (2.5-5),0,0,0,0,0,1
+HH1284,Tamil Nadu,Chennai,Urban,5,54700.0,44.0,Higher secondary,0.0,2023-06-12,0,2023-06,2,10940.0,9.3,Q5 richest,Landless,1,1,0,0,0,0
+HH1052,Bihar,Gaya,Rural,4,10760.0,64.0,Higher secondary,0.7,2022-08-03,0,2022-08,3,2690.0,7.897,Q2,Marginal (up to 2.5),0,1,0,0,0,0
+HH1118,Uttar Pradesh,Lucknow,Rural,2,13735.0,57.0,Secondary,0.0,2022-09-06,1,2022-09,3,6867.5,8.835,Q4,Landless,0,0,0,0,0,1
+HH1191,Maharashtra,Pune,Rural,6,24260.0,47.0,Illiterate,1.12,2023-05-16,0,2023-05,2,4043.3,8.305,Q3,Marginal (up to 2.5),0,0,1,0,0,0
+HH1061,Uttar Pradesh,Lucknow,Rural,3,8400.0,51.0,Graduate+,0.0,2022-12-01,0,2022-12,4,2800.0,7.937,Q2,Landless,0,0,0,0,0,0
+HH1071,Uttar Pradesh,Varanasi,Rural,5,19720.0,34.0,Higher secondary,0.0,2022-12-10,0,2022-12,4,3944.0,8.28,Q3,Landless,0,1,0,0,0,0
+HH1211,Bihar,Patna,Rural,4,12750.0,53.0,Primary,0.0,2023-01-13,0,2023-01,1,3187.5,8.067,Q2,Landless,0,0,0,0,1,0
+HH1123,Bihar,Patna,Rural,8,34700.0,55.0,Higher secondary,1.52,2022-12-12,0,2022-12,4,4337.5,8.375,Q3,Marginal (up to 2.5),0,1,0,0,0,0
+HH1021,Uttar Pradesh,Lucknow,Rural,3,5520.0,47.0,Primary,2.72,2023-03-17,0,2023-03,1,1840.0,7.518,Q1 poorest,Small (2.5-5),0,0,0,0,1,0
+HH1011,Kerala,Ernakulam,Rural,5,31060.0,52.0,Primary,0.0,2023-06-20,0,2023-06,2,6212.0,8.734,Q4,Landless,0,0,0,0,1,0
+HH1064,Maharashtra,Nashik,Urban,6,22490.0,71.0,Primary,0.0,2022-09-11,0,2022-09,3,3748.3,8.229,Q3,Landless,1,0,0,0,1,0
+HH1232,Bihar,Patna,Rural,1,3300.0,33.0,Secondary,5.22,2023-07-25,0,2023-07,3,3300.0,8.102,Q2,Larger (over 5),0,0,0,0,0,1
+HH1256,West Bengal,Howrah,Urban,9,37420.0,47.0,Primary,0.0,2023-07-23,0,2023-07,3,4157.8,8.333,Q3,Landless,1,0,0,0,1,0
+HH1172,Bihar,Patna,Rural,2,14980.0,44.0,Higher secondary,0.0,2023-07-24,0,2023-07,3,7490.0,8.921,Q5 richest,Landless,0,1,0,0,0,0
+HH1239,Bihar,Patna,Rural,8,35760.0,34.0,Primary,0.0,2023-06-29,0,2023-06,2,4470.0,8.405,Q3,Landless,0,0,0,0,1,0
+HH1017,Uttar Pradesh,Varanasi,Rural,3,6970.0,41.0,Primary,3.85,2022-09-21,0,2022-09,3,2323.3,7.751,Q1 poorest,Small (2.5-5),0,0,0,0,1,0
+HH1073,West Bengal,Bankura,Rural,4,7500.0,51.0,Illiterate,3.62,2023-06-28,0,2023-06,2,1875.0,7.536,Q1 poorest,Small (2.5-5),0,0,1,0,0,0
+HH1128,West Bengal,Bankura,Urban,3,42840.0,61.0,Graduate+,0.0,2023-07-11,0,2023-07,3,14280.0,9.567,Q5 richest,Landless,1,0,0,0,0,0
+HH1287,West Bengal,Howrah,Urban,3,16300.0,40.0,Secondary,0.0,2023-01-24,0,2023-01,1,5433.3,8.6,Q4,Landless,1,0,0,0,0,1
+HH1033,West Bengal,Howrah,Urban,4,32850.0,49.0,Graduate+,0.0,2022-11-04,1,2022-11,4,8212.5,9.013,Q5 richest,Landless,1,0,0,0,0,0
+HH1125,Bihar,Patna,Rural,7,12620.0,48.0,Illiterate,1.59,2023-01-06,0,2023-01,1,1802.9,7.497,Q1 poorest,Marginal (up to 2.5),0,0,1,0,0,0
+HH1183,West Bengal,Howrah,Rural,4,7900.0,,Graduate+,1.01,2022-10-25,0,2022-10,4,1975.0,7.588,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,0
+HH1001,Maharashtra,Nashik,Rural,4,25430.0,46.0,Higher secondary,0.0,2023-07-02,0,2023-07,3,6357.5,8.757,Q4,Landless,0,1,0,0,0,0
+HH1099,Bihar,Gaya,Rural,4,14840.0,59.0,Secondary,1.4,2023-02-02,0,2023-02,1,3710.0,8.219,Q3,Marginal (up to 2.5),0,0,0,0,0,1
+HH1274,West Bengal,Bankura,Rural,4,18040.0,32.0,Primary,2.07,2023-07-25,0,2023-07,3,4510.0,8.414,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1093,Kerala,Wayanad,Rural,5,66440.0,39.0,Primary,1.56,2023-07-17,0,2023-07,3,13288.0,9.495,Q5 richest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1039,Kerala,Ernakulam,Rural,5,24260.0,53.0,Primary,1.59,2023-06-08,0,2023-06,2,4852.0,8.487,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1133,West Bengal,Bankura,Urban,6,61880.0,24.0,Higher secondary,0.0,2023-04-02,0,2023-04,2,10313.3,9.241,Q5 richest,Landless,1,1,0,0,0,0
+HH1096,Tamil Nadu,Chennai,Rural,4,15240.0,34.0,Graduate+,0.0,2023-02-01,0,2023-02,1,3810.0,8.245,Q3,Landless,0,0,0,0,0,0
+HH1143,Maharashtra,Pune,Rural,4,16690.0,33.0,Higher secondary,1.38,2022-11-30,0,2022-11,4,4172.5,8.336,Q3,Marginal (up to 2.5),0,1,0,0,0,0
+HH1098,Kerala,Ernakulam,Urban,4,13790.0,37.0,Illiterate,,2023-03-20,0,2023-03,1,3447.5,8.145,Q2,,1,0,1,0,0,0
+HH1036,Kerala,Wayanad,Rural,5,31800.0,36.0,Secondary,2.07,2022-12-08,0,2022-12,4,6360.0,8.758,Q4,Marginal (up to 2.5),0,0,0,0,0,1
+HH1009,Tamil Nadu,Chennai,Urban,5,22160.0,31.0,Higher secondary,0.0,2023-03-29,0,2023-03,1,4432.0,8.397,Q3,Landless,1,1,0,0,0,0
+HH1084,Maharashtra,Nashik,Rural,4,10250.0,40.0,Secondary,0.47,2023-04-29,0,2023-04,2,2562.5,7.849,Q2,Marginal (up to 2.5),0,0,0,0,0,1
+HH1164,West Bengal,Bankura,Rural,5,10680.0,21.0,Illiterate,9.91,2022-08-15,0,2022-08,3,2136.0,7.667,Q1 poorest,Larger (over 5),0,0,1,0,0,0
+HH1086,Tamil Nadu,Chennai,Urban,5,35020.0,47.0,Secondary,,2022-10-12,0,2022-10,4,7004.0,8.854,Q5 richest,,1,0,0,0,0,1
+HH1114,Maharashtra,Pune,Rural,6,41760.0,55.0,Higher secondary,2.18,2023-02-20,0,2023-02,1,6960.0,8.848,Q5 richest,Marginal (up to 2.5),0,1,0,0,0,0
+HH1215,Maharashtra,Nashik,Rural,2,4030.0,40.0,Illiterate,0.74,2023-05-08,0,2023-05,2,2015.0,7.608,Q1 poorest,Marginal (up to 2.5),0,0,1,0,0,0
+HH1014,West Bengal,Bankura,Rural,5,10250.0,40.0,Illiterate,,2023-01-05,0,2023-01,1,2050.0,7.626,Q1 poorest,,0,0,1,0,0,0
+HH1163,Bihar,Patna,Rural,4,3850.0,51.0,Primary,0.0,2023-04-21,0,2023-04,2,962.5,6.87,Q1 poorest,Landless,0,0,0,0,1,0
+HH1146,Bihar,Gaya,Urban,2,31230.0,48.0,Graduate+,0.0,2023-04-30,0,2023-04,2,15615.0,9.656,Q5 richest,Landless,1,0,0,0,0,0
+HH1222,Uttar Pradesh,Lucknow,Rural,3,6030.0,24.0,Secondary,1.58,2023-03-21,0,2023-03,1,2010.0,7.606,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1230,Kerala,Ernakulam,Urban,5,37650.0,56.0,Higher secondary,1.2,2023-02-18,0,2023-02,1,7530.0,8.927,Q5 richest,Marginal (up to 2.5),1,1,0,0,0,0
+HH1034,Tamil Nadu,Chennai,Urban,3,47350.0,64.0,Higher secondary,0.0,2022-08-14,0,2022-08,3,15783.3,9.667,Q5 richest,Landless,1,1,0,0,0,0
+HH1022,Uttar Pradesh,Lucknow,Rural,5,22520.0,60.0,Primary,0.0,2023-02-22,0,2023-02,1,4504.0,8.413,Q3,Landless,0,0,0,0,1,0
+HH1196,Uttar Pradesh,Varanasi,Rural,6,13735.0,61.0,Illiterate,1.89,2023-04-13,1,2023-04,2,2289.2,7.736,Q1 poorest,Marginal (up to 2.5),0,0,1,0,0,0
+HH1177,West Bengal,Bankura,Urban,3,26900.0,21.0,Higher secondary,0.0,2022-10-15,0,2022-10,4,8966.7,9.101,Q5 richest,Landless,1,1,0,0,0,0
+HH1216,Bihar,Gaya,Urban,3,20410.0,,Graduate+,0.0,2023-02-09,0,2023-02,1,6803.3,8.825,Q4,Landless,1,0,0,0,0,0
+HH1109,Tamil Nadu,Chennai,Rural,5,28280.0,69.0,Primary,1.75,2023-03-12,0,2023-03,1,5656.0,8.64,Q4,Marginal (up to 2.5),0,0,0,0,1,0
+HH1104,Uttar Pradesh,Varanasi,Rural,2,9050.0,,Higher secondary,0.0,2023-02-01,0,2023-02,1,4525.0,8.417,Q3,Landless,0,1,0,0,0,0
+HH1269,Kerala,Ernakulam,Rural,5,11250.0,49.0,Primary,1.2,2023-04-02,0,2023-04,2,2250.0,7.719,Q1 poorest,Marginal (up to 2.5),0,0,0,0,1,0
+HH1166,Maharashtra,Pune,Rural,4,11610.0,21.0,Primary,3.4,2022-09-14,0,2022-09,3,2902.5,7.973,Q2,Small (2.5-5),0,0,0,0,1,0
+HH1056,Tamil Nadu,Chennai,Urban,4,26270.0,64.0,Not reported,0.0,2023-03-09,0,2023-03,1,6567.5,8.79,Q4,Landless,1,0,0,1,0,0
+HH1070,Bihar,Gaya,Urban,3,10070.0,35.0,Graduate+,,2023-03-25,0,2023-03,1,3356.7,8.119,Q2,,1,0,0,0,0,0
+HH1090,Kerala,Wayanad,Rural,3,15100.0,42.0,Primary,0.0,2022-09-04,0,2022-09,3,5033.3,8.524,Q4,Landless,0,0,0,0,1,0
+HH1020,Bihar,Patna,Rural,5,9430.0,21.0,Secondary,0.0,2022-08-19,0,2022-08,3,1886.0,7.542,Q1 poorest,Landless,0,0,0,0,0,1
+HH1068,Bihar,Gaya,Rural,6,17450.0,33.0,Higher secondary,0.0,2022-08-29,0,2022-08,3,2908.3,7.975,Q2,Landless,0,1,0,0,0,0
+HH1189,Tamil Nadu,Chennai,Urban,5,34750.0,56.0,Graduate+,0.0,2023-06-27,0,2023-06,2,6950.0,8.846,Q4,Landless,1,0,0,0,0,0
+HH1294,Uttar Pradesh,Varanasi,Urban,2,5050.0,68.0,Primary,4.98,2023-01-23,0,2023-01,1,2525.0,7.834,Q1 poorest,Small (2.5-5),1,0,0,0,1,0
+HH1253,Maharashtra,Nashik,Rural,3,18200.0,50.0,Higher secondary,5.63,2023-06-16,0,2023-06,2,6066.7,8.711,Q4,Larger (over 5),0,1,0,0,0,0
+HH1044,Tamil Nadu,Madurai,Rural,3,16170.0,55.0,Primary,1.09,2023-02-12,0,2023-02,1,5390.0,8.592,Q4,Marginal (up to 2.5),0,0,0,0,1,0
+HH1067,Maharashtra,Nashik,Urban,5,29530.0,30.0,Higher secondary,0.0,2023-07-16,1,2023-07,3,5906.0,8.684,Q4,Landless,1,1,0,0,0,0
+HH1162,Uttar Pradesh,Lucknow,Urban,4,13970.0,60.0,Primary,0.0,2023-05-15,0,2023-05,2,3492.5,8.158,Q2,Landless,1,0,0,0,1,0
+HH1213,Bihar,Patna,Rural,3,7070.0,35.0,Secondary,3.15,2022-08-11,0,2022-08,3,2356.7,7.765,Q1 poorest,Small (2.5-5),0,0,0,0,0,1
+HH1165,Bihar,Gaya,Rural,2,4780.0,56.0,Primary,0.0,2023-06-15,0,2023-06,2,2390.0,7.779,Q1 poorest,Landless,0,0,0,0,1,0
+HH1195,Tamil Nadu,Chennai,Urban,7,142780.0,33.0,Graduate+,0.0,2022-09-09,0,2022-09,3,20397.1,9.923,Q5 richest,Landless,1,0,0,0,0,0
+HH1015,Uttar Pradesh,Varanasi,Urban,2,16140.0,31.0,Secondary,0.0,2022-12-31,0,2022-12,4,8070.0,8.996,Q5 richest,Landless,1,0,0,0,0,1
+HH1252,Maharashtra,Pune,Urban,4,29530.0,48.0,Higher secondary,0.0,2022-11-18,0,2022-11,4,7382.5,8.907,Q5 richest,Landless,1,1,0,0,0,0
+HH1140,Tamil Nadu,Chennai,Urban,4,35570.0,63.0,Primary,0.0,2022-12-15,1,2022-12,4,8892.5,9.093,Q5 richest,Landless,1,0,0,0,1,0
+HH1076,Tamil Nadu,Chennai,Rural,6,54120.0,38.0,Not reported,0.0,2022-08-20,0,2022-08,3,9020.0,9.107,Q5 richest,Landless,0,0,0,1,0,0
+HH1080,Bihar,Gaya,Rural,3,7590.0,41.0,Higher secondary,1.3,2023-07-11,0,2023-07,3,2530.0,7.836,Q2,Marginal (up to 2.5),0,1,0,0,0,0
+HH1023,Tamil Nadu,Madurai,Urban,6,120540.0,39.0,Graduate+,0.0,2023-01-13,0,2023-01,1,20090.0,9.908,Q5 richest,Landless,1,0,0,0,0,0
+HH1059,Maharashtra,Pune,Urban,3,29530.0,44.0,Secondary,0.0,2023-05-05,1,2023-05,2,9843.3,9.195,Q5 richest,Landless,1,0,0,0,0,1
+HH1102,Maharashtra,Pune,Urban,1,5350.0,,Secondary,0.0,2023-01-17,0,2023-01,1,5350.0,8.585,Q4,Landless,1,0,0,0,0,1
+HH1074,Kerala,Wayanad,Rural,3,14650.0,62.0,Illiterate,,2023-01-02,0,2023-01,1,4883.3,8.494,Q3,,0,0,1,0,0,0
+HH1260,Uttar Pradesh,Varanasi,Rural,4,18260.0,22.0,Primary,0.0,2023-05-18,0,2023-05,2,4565.0,8.426,Q3,Landless,0,0,0,0,1,0
+HH1160,West Bengal,Bankura,Rural,6,14780.0,39.0,Illiterate,2.16,2022-09-17,1,2022-09,3,2463.3,7.809,Q1 poorest,Marginal (up to 2.5),0,0,1,0,0,0
+HH1217,Bihar,Gaya,Rural,3,15300.0,21.0,Not reported,1.79,2023-01-19,0,2023-01,1,5100.0,8.537,Q4,Marginal (up to 2.5),0,0,0,1,0,0
+HH1227,Uttar Pradesh,Lucknow,Rural,5,10710.0,42.0,Secondary,0.32,2023-05-14,0,2023-05,2,2142.0,7.669,Q1 poorest,Marginal (up to 2.5),0,0,0,0,0,1
+HH1050,Uttar Pradesh,Varanasi,Urban,5,56650.0,56.0,Secondary,0.0,2023-01-20,0,2023-01,1,11330.0,9.335,Q5 richest,Landless,1,0,0,0,0,1
+HH1153,Tamil Nadu,Chennai,Rural,10,26700.0,,Illiterate,1.45,2022-10-08,0,2022-10,4,2670.0,7.89,Q2,Marginal (up to 2.5),0,0,1,0,0,0
+HH1138,West Bengal,Bankura,Rural,7,26280.0,68.0,Primary,0.96,2023-02-10,0,2023-02,1,3754.3,8.231,Q3,Marginal (up to 2.5),0,0,0,0,1,0
+HH1004,Bihar,Gaya,Rural,5,10760.0,45.0,Illiterate,0.0,2023-07-08,1,2023-07,3,2152.0,7.674,Q1 poorest,Landless,0,0,1,0,0,0
+HH1149,Maharashtra,Pune,Rural,4,21170.0,,Primary,0.0,2023-06-10,0,2023-06,2,5292.5,8.574,Q4,Landless,0,0,0,0,1,0
+HH1048,Maharashtra,Pune,Urban,4,485000.0,58.0,Graduate+,25.0,2023-06-18,0,2023-06,2,121250.0,11.706,Q5 richest,Larger (over 5),1,0,0,0,0,0
+HH1202,Tamil Nadu,Chennai,Rural,1,3070.0,59.0,Primary,0.0,2023-07-30,0,2023-07,3,3070.0,8.029,Q2,Landless,0,0,0,0,1,0
+HH1251,Kerala,Wayanad,Urban,4,34700.0,47.0,Secondary,0.0,2022-08-06,0,2022-08,3,8675.0,9.068,Q5 richest,Landless,1,0,0,0,0,1
+HH1018,Bihar,Patna,Rural,3,9430.0,41.0,Secondary,2.03,2022-10-13,0,2022-10,4,3143.3,8.053,Q2,Marginal (up to 2.5),0,0,0,0,0,1
+HH1113,Tamil Nadu,Madurai,Urban,4,35570.0,58.0,Graduate+,0.0,2023-04-07,1,2023-04,2,8892.5,9.093,Q5 richest,Landless,1,0,0,0,0,0
+HH1026,Bihar,Gaya,Rural,5,12700.0,37.0,Higher secondary,,2023-05-27,0,2023-05,2,2540.0,7.84,Q2,,0,1,0,0,0,0
+HH1295,West Bengal,Bankura,Rural,7,44330.0,43.0,Higher secondary,2.28,2022-10-08,0,2022-10,4,6332.9,8.754,Q4,Marginal (up to 2.5),0,1,0,0,0,0
+HH1112,Bihar,Gaya,Rural,5,32160.0,43.0,Secondary,4.28,2023-01-03,0,2023-01,1,6432.0,8.769,Q4,Small (2.5-5),0,0,0,0,0,1
+HH1136,Tamil Nadu,Chennai,Rural,5,10400.0,37.0,Illiterate,0.0,2022-09-07,0,2022-09,3,2080.0,7.64,Q1 poorest,Landless,0,0,1,0,0,0
+HH1097,Uttar Pradesh,Varanasi,Urban,7,30170.0,23.0,Secondary,0.0,2023-07-10,0,2023-07,3,4310.0,8.369,Q3,Landless,1,0,0,0,0,1
+HH1264,West Bengal,Howrah,Rural,5,34340.0,47.0,Secondary,1.72,2023-02-17,0,2023-02,1,6868.0,8.835,Q4,Marginal (up to 2.5),0,0,0,0,0,1
+HH1250,Bihar,Patna,Rural,2,7460.0,52.0,Secondary,0.0,2022-12-08,0,2022-12,4,3730.0,8.224,Q3,Landless,0,0,0,0,0,1
+HH1028,Tamil Nadu,Madurai,Rural,5,31010.0,55.0,Primary,1.11,2023-06-28,0,2023-06,2,6202.0,8.733,Q4,Marginal (up to 2.5),0,0,0,0,1,0
+HH1206,West Bengal,Howrah,Urban,1,4110.0,49.0,Higher secondary,0.0,2023-04-05,0,2023-04,2,4110.0,8.321,Q3,Landless,1,1,0,0,0,0
+HH1131,Kerala,Wayanad,Rural,3,16920.0,29.0,Higher secondary,0.36,2023-05-23,0,2023-05,2,5640.0,8.638,Q4,Marginal (up to 2.5),0,1,0,0,0,0
+HH1029,Uttar Pradesh,Varanasi,Urban,4,46300.0,57.0,Graduate+,0.0,2023-02-25,0,2023-02,1,11575.0,9.357,Q5 richest,Landless,1,0,0,0,0,0
+HH1117,Maharashtra,Pune,Rural,5,20900.0,44.0,Illiterate,0.0,2023-01-02,0,2023-01,1,4180.0,8.338,Q3,Landless,0,0,1,0,0,0
+HH1078,Kerala,Wayanad,Rural,3,20940.0,41.0,Secondary,0.0,2023-07-06,1,2023-07,3,6980.0,8.851,Q5 richest,Landless,0,0,0,0,0,1
+HH1283,Maharashtra,Nashik,Rural,4,28740.0,59.0,Graduate+,0.6,2023-03-06,0,2023-03,1,7185.0,8.88,Q5 richest,Marginal (up to 2.5),0,0,0,0,0,0
+HH1258,Kerala,Wayanad,Rural,6,34580.0,21.0,Primary,0.0,2022-12-13,0,2022-12,4,5763.3,8.659,Q4,Landless,0,0,0,0,1,0

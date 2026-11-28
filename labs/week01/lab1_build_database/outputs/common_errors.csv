@@ -1,0 +1,7 @@
+mistake,result,sqlite_error,rows_in_loans_after
+Insert the loans before the borrowers,error,FOREIGN KEY constraint failed,0
+"Borrower B10 missing when the 16 loans go in (L101-L111 succeed, then L112 fails)",error,FOREIGN KEY constraint failed,0
+"Forget PRAGMA foreign_keys = ON, then insert a loan for B99",ran without error,(no error),1
+Run Step 1 twice,error,table borrowers already exists,no loans table
+Run Step 4 twice,error,UNIQUE constraint failed: borrowers.borrower_id,no loans table
+Misspell a table name (loan instead of loans),error,no such table: loan,0

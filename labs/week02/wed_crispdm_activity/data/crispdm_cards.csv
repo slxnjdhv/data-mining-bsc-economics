@@ -1,0 +1,19 @@
+card,task,phase,crisp_dm_task
+1,"Agree with the bank's credit head what counts as a default (for example, 90 days past due)",Business understanding,Determine business objectives
+2,"Write down the cost of each mistake: approving a bad borrower costs about five times as much as rejecting a good one",Business understanding,Assess situation
+3,"Set the target: cut defaults without rejecting more than three in ten applicants",Business understanding,Determine data mining goals
+4,"Count good and bad loans in the history",Data understanding,Describe data
+5,"Plot loan amount for good and bad loans and look for unusual values",Data understanding,Explore data
+6,"List which columns have missing or oddly coded values",Data understanding,Verify data quality
+7,"Turn the checking-account codes A11 to A14 into dummy variables",Data preparation,Construct data
+8,"Join the applicant table to the repayment table on the customer ID",Data preparation,Integrate data
+9,"Make every branch use the same spellings and units",Data preparation,Clean data
+10,"Split the loan history into a training set and a test set",Modelling,Generate test design
+11,"Fit a logistic regression of default on amount, duration and checking-account status",Modelling,Build model
+12,"Compute the tree's accuracy on the test set and choose its depth",Modelling,Assess model
+13,"Compare the model's total cost of mistakes with the bank's current approval rule",Evaluation,Evaluate results
+14,"Check whether the model meets the target set at the start, before anyone uses it",Evaluation,Evaluate results
+15,"Look back over the project for steps that were skipped or rushed",Evaluation,Review process
+16,"Put the score on the loan officer's screen for new applications",Deployment,Plan deployment
+17,"Set up a monthly report that warns if the model's accuracy starts to drift",Deployment,Plan monitoring and maintenance
+18,"Write a one-page note for branch managers on how to read the score",Deployment,Produce final report

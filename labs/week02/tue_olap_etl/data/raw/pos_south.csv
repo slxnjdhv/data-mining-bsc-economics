@@ -1,0 +1,253 @@
+month,state_name,district,product_cat,sales_lakh
+2025-01,TN,Chennai,grocery,28.61
+2025-01,TN,Chennai,apparel,11.16
+2025-01,TN,Chennai,electronics,20.13
+2025-01,Tamilnadu,Chennai,home & kitchen,8.90
+2025-02,Tamil Nadu,Chennai,grocery,34.03
+2025-02,Tamilnadu,Chennai,apparel,10.52
+2025-02,Tamilnadu,Chennai,electronics,18.24
+2025-02,TN,Chennai,home & kitchen,9.20
+2025-03,Tamilnadu,Chennai,grocery,35.07
+2025-03,TN,Chennai,apparel,12.32
+2025-03,Tamilnadu,Chennai,electronics,20.32
+2025-03,Tamilnadu,Chennai,home and kitchen,9.26
+2025-04,TN,Chennai,grocery,30.51
+2025-04,Tamilnadu,Chennai,apparel,13.47
+2025-04,Tamil Nadu,Chennai,electronics,22.84
+2025-04,TN,Chennai,home and kitchen,8.77
+2025-05,Tamil Nadu,Chennai,grocery,32.77
+2025-05,Tamilnadu,Chennai,apparel,14.06
+2025-05,Tamilnadu,Chennai,electronics,26.05
+2025-05,TN,Chennai,home and kitchen,10.01
+2025-06,TN,Chennai,grocery,32.30
+2025-06,TN,Chennai,apparel,12.56
+2025-06,TN,Chennai,electronics,20.77
+2025-06,TN,Chennai,home & kitchen,9.65
+2025-07,TN,Chennai,grocery,37.02
+2025-07,Tamilnadu,Chennai,apparel,11.10
+2025-07,Tamil Nadu,Chennai,electronics,19.69
+2025-07,Tamilnadu,Chennai,home & kitchen,10.25
+2025-08,TN,Chennai,grocery,36.72
+2025-08,Tamilnadu,Chennai,apparel,13.78
+2025-08,TN,Chennai,electronics,23.50
+2025-08,Tamilnadu,Chennai,home & kitchen,9.81
+2025-09,TN,Chennai,grocery,32.84
+2025-09,TN,Chennai,apparel,15.67
+2025-09,TN,Chennai,electronics,24.95
+2025-09,TN,Chennai,home & kitchen,10.55
+2025-10,Tamil Nadu,Chennai,grocery,34.71
+2025-10,TN,Chennai,apparel,21.07
+2025-10,Tamil Nadu,Chennai,electronics,37.71
+2025-10,Tamilnadu,Chennai,home & kitchen,12.75
+2025-11,TN,Chennai,grocery,37.20
+2025-11,Tamilnadu,Chennai,apparel,17.51
+2025-11,Tamilnadu,Chennai,electronics,26.85
+2025-11,Tamilnadu,Chennai,home and kitchen,12.16
+2025-12,Tamil Nadu,Chennai,grocery,32.47
+2025-12,Tamilnadu,Chennai,apparel,16.73
+2025-12,Tamilnadu,Chennai,electronics,21.47
+2025-12,TN,Chennai,home & kitchen,10.46
+2025-01,TN,Coimbatore,grocery,16.91
+2025-01,Tamilnadu,Coimbatore,apparel,6.28
+2025-01,Tamil Nadu,Coimbatore,electronics,10.00
+2025-01,Tamilnadu,Coimbatore,home and kitchen,4.27
+2025-02,TN,Coimbatore,grocery,15.69
+2025-02,TN,Coimbatore,apparel,6.10
+2025-02,Tamilnadu,Coimbatore,electronics,8.94
+2025-02,Tamilnadu,Coimbatore,home and kitchen,4.20
+2025-03,Tamilnadu,Coimbatore,grocery,16.85
+2025-03,Tamil Nadu,Coimbatore,apparel,6.77
+2025-03,TN,Coimbatore,electronics,12.20
+2025-03,Tamilnadu,Coimbatore,home & kitchen,4.53
+2025-04,Tamil Nadu,Coimbatore,grocery,16.10
+2025-04,TN,Coimbatore,apparel,7.46
+2025-04,Tamilnadu,Coimbatore,electronics,13.07
+2025-04,Tamilnadu,Coimbatore,home & kitchen,4.69
+2025-05,Tamilnadu,Coimbatore,grocery,17.66
+2025-05,Tamilnadu,Coimbatore,apparel,7.90
+2025-05,Tamil Nadu,Coimbatore,electronics,12.74
+2025-05,TN,Coimbatore,home & kitchen,4.98
+2025-06,Tamilnadu,Coimbatore,grocery,17.44
+2025-06,Tamilnadu,Coimbatore,apparel,6.30
+2025-06,TN,Coimbatore,electronics,10.74
+2025-06,Tamil Nadu,Coimbatore,home & kitchen,4.73
+2025-07,TN,Coimbatore,grocery,16.96
+2025-07,TN,Coimbatore,apparel,6.41
+2025-07,Tamilnadu,Coimbatore,electronics,10.45
+2025-07,Tamilnadu,Coimbatore,home & kitchen,5.09
+2025-08,Tamil Nadu,Coimbatore,grocery,20.09
+2025-08,Tamilnadu,Coimbatore,apparel,7.84
+2025-08,TN,Coimbatore,electronics,10.97
+2025-08,Tamilnadu,Coimbatore,home and kitchen,5.32
+2025-09,Tamilnadu,Coimbatore,grocery,19.49
+2025-09,Tamil Nadu,Coimbatore,apparel,7.27
+2025-09,TN,Coimbatore,electronics,13.17
+2025-09,Tamil Nadu,Coimbatore,home & kitchen,6.24
+2025-10,TN,Coimbatore,grocery,20.14
+2025-10,TN,Coimbatore,apparel,10.04
+2025-10,Tamil Nadu,Coimbatore,electronics,16.94
+2025-10,Tamil Nadu,Coimbatore,home & kitchen,6.98
+2025-11,Tamilnadu,Coimbatore,grocery,18.94
+2025-11,Tamilnadu,Coimbatore,apparel,8.95
+2025-11,Tamil Nadu,Coimbatore,electronics,13.05
+2025-11,TN,Coimbatore,home and kitchen,5.86
+2025-12,Tamilnadu,Coimbatore,grocery,17.65
+2025-12,Tamil Nadu,Coimbatore,apparel,8.55
+2025-12,Tamilnadu,Coimbatore,electronics,10.89
+2025-12,TN,Coimbatore,home & kitchen,5.02
+2025-01,Tamilnadu,Madurai,grocery,11.59
+2025-01,Tamil Nadu,Madurai,apparel,4.31
+2025-01,Tamilnadu,Madurai,electronics,7.43
+2025-01,TN,Madurai,home & kitchen,3.08
+2025-02,TN,Madurai,grocery,10.91
+2025-02,Tamil Nadu,Madurai,apparel,4.09
+2025-02,Tamilnadu,Madurai,electronics,6.83
+2025-02,Tamilnadu,Madurai,home and kitchen,3.20
+2025-03,Tamilnadu,Madurai,grocery,12.57
+2025-03,TN,Madurai,apparel,5.02
+2025-03,Tamil Nadu,Madurai,electronics,7.54
+2025-03,Tamilnadu,Madurai,home and kitchen,3.36
+2025-04,Tamil Nadu,Madurai,grocery,11.50
+2025-04,TN,Madurai,apparel,5.19
+2025-04,TN,Madurai,electronics,8.58
+2025-04,TN,Madurai,home and kitchen,3.64
+2025-05,Tamilnadu,Madurai,grocery,12.17
+2025-05,Tamil Nadu,Madurai,apparel,5.25
+2025-05,TN,Madurai,electronics,8.70
+2025-05,Tamil Nadu,Madurai,home and kitchen,3.44
+2025-06,TN,Madurai,grocery,11.85
+2025-06,Tamilnadu,Madurai,apparel,4.64
+2025-06,Tamilnadu,Madurai,electronics,8.29
+2025-06,Tamilnadu,Madurai,home and kitchen,3.45
+2025-07,Tamil Nadu,Madurai,grocery,12.71
+2025-07,Tamil Nadu,Madurai,apparel,4.06
+2025-07,TN,Madurai,electronics,7.37
+2025-07,Tamilnadu,Madurai,home & kitchen,3.84
+2025-08,TN,Madurai,grocery,13.53
+2025-08,Tamilnadu,Madurai,apparel,5.54
+2025-08,Tamilnadu,Madurai,electronics,8.55
+2025-08,TN,Madurai,home and kitchen,3.93
+2025-09,Tamil Nadu,Madurai,grocery,12.80
+2025-09,TN,Madurai,apparel,5.65
+2025-09,Tamilnadu,Madurai,electronics,8.96
+2025-09,TN,Madurai,home & kitchen,4.24
+2025-10,Tamilnadu,Madurai,grocery,14.13
+2025-10,Tamilnadu,Madurai,apparel,7.10
+2025-10,Tamil Nadu,Madurai,electronics,13.81
+2025-10,Tamil Nadu,Madurai,home & kitchen,5.49
+2025-11,Tamil Nadu,Madurai,grocery,13.16
+2025-11,TN,Madurai,apparel,6.40
+2025-11,TN,Madurai,electronics,10.01
+2025-11,TN,Madurai,home & kitchen,4.91
+2025-12,Tamilnadu,Madurai,grocery,11.23
+2025-12,Tamilnadu,Madurai,apparel,6.13
+2025-12,Tamil Nadu,Madurai,electronics,8.41
+2025-12,TN,Madurai,home and kitchen,3.83
+2025-01,karnataka,Bangalore Urban,grocery,37.45
+2025-01,karnataka,Bangalore Urban,apparel,13.20
+2025-01,Karnataka,Bengaluru Urban,electronics,24.19
+2025-01,Karnataka,Bangalore Urban,home & kitchen,10.60
+2025-02,karnataka,Bengaluru Urban,grocery,38.46
+2025-02,karnataka,Bangalore Urban,apparel,12.80
+2025-02,Karnataka,Bengaluru Urban,electronics,22.87
+2025-02,karnataka,Bangalore Urban,home & kitchen,9.38
+2025-03,Karnataka,Bengaluru Urban,grocery,42.13
+2025-03,karnataka,Bangalore Urban,apparel,14.03
+2025-03,Karnataka,Bangalore Urban,electronics,25.03
+2025-03,karnataka,Bengaluru Urban,home and kitchen,10.87
+2025-04,karnataka,Bengaluru Urban,grocery,38.98
+2025-04,Karnataka,Bengaluru Urban,apparel,17.41
+2025-04,karnataka,Bangalore Urban,electronics,27.34
+2025-04,Karnataka,Bengaluru Urban,home and kitchen,10.27
+2025-05,karnataka,Bengaluru Urban,grocery,37.53
+2025-05,karnataka,Bengaluru Urban,apparel,16.88
+2025-05,Karnataka,Bengaluru Urban,electronics,28.71
+2025-05,Karnataka,Bengaluru Urban,home and kitchen,10.89
+2025-06,Karnataka,Bangalore Urban,grocery,37.75
+2025-06,Karnataka,Bangalore Urban,apparel,14.85
+2025-06,Karnataka,Bangalore Urban,electronics,24.43
+2025-06,Karnataka,Bengaluru Urban,home and kitchen,11.78
+2025-07,karnataka,Bangalore Urban,grocery,41.05
+2025-07,Karnataka,Bengaluru Urban,apparel,14.02
+2025-07,karnataka,Bengaluru Urban,electronics,22.55
+2025-07,karnataka,Bengaluru Urban,home and kitchen,11.48
+2025-08,karnataka,Bangalore Urban,grocery,40.44
+2025-08,karnataka,Bangalore Urban,apparel,14.81
+2025-08,karnataka,Bengaluru Urban,electronics,23.29
+2025-08,karnataka,Bangalore Urban,home & kitchen,11.50
+2025-09,Karnataka,Bengaluru Urban,grocery,41.33
+2025-09,karnataka,Bangalore Urban,apparel,16.46
+2025-09,karnataka,Bangalore Urban,electronics,29.66
+2025-09,karnataka,Bengaluru Urban,home & kitchen,13.03
+2025-10,karnataka,Bengaluru Urban,grocery,44.54
+2025-10,Karnataka,Bangalore Urban,apparel,23.89
+2025-10,Karnataka,Bengaluru Urban,electronics,44.52
+2025-10,Karnataka,Bengaluru Urban,home & kitchen,17.39
+2025-11,Karnataka,Bangalore Urban,grocery,39.42
+2025-11,Karnataka,Bengaluru Urban,apparel,21.05
+2025-11,karnataka,Bengaluru Urban,electronics,29.96
+2025-11,karnataka,Bengaluru Urban,home & kitchen,14.26
+2025-12,karnataka,Bangalore Urban,grocery,42.91
+2025-12,Karnataka,Bangalore Urban,apparel,16.84
+2025-12,karnataka,Bengaluru Urban,electronics,29.94
+2025-12,Karnataka,Bangalore Urban,home & kitchen,10.41
+2025-01,karnataka,Mysuru,grocery,10.51
+2025-01,karnataka,Mysuru,apparel,4.49
+2025-01,karnataka,Mysuru,electronics,6.68
+2025-01,karnataka,Mysuru,home and kitchen,3.26
+2025-02,karnataka,Mysuru,grocery,10.27
+2025-02,Karnataka,Mysuru,apparel,3.57
+2025-02,karnataka,Mysuru,electronics,6.35
+2025-02,Karnataka,Mysuru,home and kitchen,2.72
+2025-03,karnataka,Mysuru,grocery,10.93
+2025-03,Karnataka,Mysuru,apparel,4.56
+2025-03,karnataka,Mysuru,electronics,6.72
+2025-03,karnataka,Mysuru,home and kitchen,3.29
+2025-04,karnataka,Mysuru,grocery,10.46
+2025-04,Karnataka,Mysuru,apparel,4.88
+2025-04,karnataka,Mysuru,electronics,8.68
+2025-04,karnataka,Mysuru,home & kitchen,2.92
+2025-05,Karnataka,Mysuru,grocery,11.04
+2025-05,karnataka,Mysuru,apparel,4.68
+2025-05,Karnataka,Mysuru,electronics,8.51
+2025-05,Karnataka,Mysuru,home & kitchen,3.12
+2025-06,Karnataka,Mysuru,grocery,11.39
+2025-06,karnataka,Mysuru,apparel,4.26
+2025-06,karnataka,Mysuru,electronics,7.21
+2025-06,karnataka,Mysuru,home and kitchen,3.17
+2025-07,karnataka,Mysuru,grocery,11.33
+2025-07,Karnataka,Mysuru,apparel,3.50
+2025-07,Karnataka,Mysuru,electronics,6.42
+2025-07,Karnataka,Mysuru,home and kitchen,2.96
+2025-08,Karnataka,Mysuru,grocery,11.33
+2025-08,Karnataka,Mysuru,apparel,4.56
+2025-08,karnataka,Mysuru,electronics,7.83
+2025-08,Karnataka,Mysuru,home & kitchen,3.36
+2025-09,karnataka,Mysuru,grocery,10.73
+2025-09,karnataka,Mysuru,apparel,5.35
+2025-09,Karnataka,Mysuru,electronics,8.04
+2025-09,karnataka,Mysuru,home & kitchen,3.62
+2025-10,karnataka,Mysuru,grocery,13.97
+2025-10,Karnataka,Mysuru,apparel,6.60
+2025-10,Karnataka,Mysuru,electronics,11.26
+2025-10,Karnataka,Mysuru,home & kitchen,4.90
+2025-11,Karnataka,Mysuru,grocery,12.53
+2025-11,Karnataka,Mysuru,apparel,5.81
+2025-11,karnataka,Mysuru,electronics,7.93
+2025-11,Karnataka,Mysuru,home and kitchen,3.80
+2025-12,karnataka,Mysuru,grocery,12.91
+2025-12,karnataka,Mysuru,apparel,5.15
+2025-12,karnataka,Mysuru,electronics,7.47
+2025-12,karnataka,Mysuru,home and kitchen,3.26
+2025-12,Tamilnadu,Chennai,apparel,16.73
+2025-09,Tamil Nadu,Coimbatore,home & kitchen,6.24
+2025-12,Tamil Nadu,Coimbatore,apparel,8.55
+2025-03,Tamilnadu,Madurai,home and kitchen,3.36
+2025-04,Tamil Nadu,Madurai,grocery,11.50
+2025-09,TN,Madurai,apparel,5.65
+2025-06,Karnataka,Bangalore Urban,grocery,37.75
+2025-06,Karnataka,Bengaluru Urban,home and kitchen,11.78
+2025-10,Karnataka,Bangalore Urban,apparel,23.89
+2025-11,Karnataka,Bangalore Urban,grocery,39.42
+2025-06,karnataka,Mysuru,home and kitchen,3.17
+2025-11,Karnataka,Mysuru,home and kitchen,3.80

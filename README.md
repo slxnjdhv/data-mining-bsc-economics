@@ -17,6 +17,10 @@ Teaching material for a 3-credit, 45-hour course: 15 weeks of three 1-hour sessi
 | Week | Topic | Website | Notes |
 | --- | --- | --- | --- |
 | 1 | Databases, keys and SQL (SELECT, WHERE, GROUP BY, HAVING, JOIN) | `web/week01_databases_sql.html` | `notes/week01_notes.md` |
+| 2 | Data warehouses, ETL, star schemas, OLAP; data mining, KDD and CRISP-DM | `web/week02_warehouses_olap.html` | `notes/week02_notes.md` |
+| 3 | Data cleaning and feature engineering; Quiz 1; project studio P1 | `web/week03_data_cleaning.html` | `notes/week03_notes.md` |
+
+Each week's labs live in `labs/weekNN/<lab>/` with `code/`, `data/`, `outputs/`, a student `manual.md` and a `report.md` with real outputs, both also as SSE-branded PDFs. How weeks are built: `tools/WEEK_BUILD_BRIEF.md`.
 
 ## Rebuilding Week 1
 

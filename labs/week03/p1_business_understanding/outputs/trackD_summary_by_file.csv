@@ -1,0 +1,6 @@
+file,firms,bankrupt,bankrupt_share,rows_with_any_missing
+1year,7027,271,0.039,3833
+2year,10173,400,0.039,6085
+3year,10503,495,0.047,5618
+4year,9792,515,0.053,5023
+5year,5910,410,0.069,2879

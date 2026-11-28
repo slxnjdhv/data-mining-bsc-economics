@@ -6,3 +6,5 @@ Thumbs.db
 notes/*.fragment.html
 OBE_*.xlsx
 *_Marks*.xlsx
+data/uci/*.zip
+data/uci/*/

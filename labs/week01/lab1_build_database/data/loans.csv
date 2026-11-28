@@ -1,0 +1,17 @@
+loan_id,borrower_id,amount,purpose,rate,status
+L101,B01,150,Agriculture,7.0,Repaid
+L102,B01,220,Agriculture,7.5,Active
+L103,B02,80,MSME,12.5,Default
+L104,B03,400,Housing,8.6,Active
+L105,B04,260,MSME,11.0,Active
+L106,B04,120,MSME,11.5,Repaid
+L107,B05,180,Agriculture,7.2,Active
+L108,B06,650,Agriculture,6.8,Repaid
+L109,B07,60,MSME,13.0,Default
+L110,B08,300,Vehicle,9.8,Active
+L111,B09,90,MSME,12.0,Active
+L112,B10,520,Housing,8.4,Active
+L113,B10,140,Vehicle,9.5,Repaid
+L114,B11,350,Education,9.9,Active
+L115,B08,110,Education,10.5,Default
+L116,B05,95,Agriculture,7.4,Default

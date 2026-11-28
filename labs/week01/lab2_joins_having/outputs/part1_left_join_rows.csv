@@ -1,0 +1,18 @@
+borrower_id,name,loan_id,amount
+B01,Asha Patil,L101,150
+B01,Asha Patil,L102,220
+B02,Ravi Kumar,L103,80
+B03,Meena Iyer,L104,400
+B04,Imran Shaikh,L105,260
+B04,Imran Shaikh,L106,120
+B05,Lakshmi Reddy,L107,180
+B05,Lakshmi Reddy,L116,95
+B06,Gurpreet Singh,L108,650
+B07,Anita Das,L109,60
+B08,Suresh Yadav,L110,300
+B08,Suresh Yadav,L115,110
+B09,Fatima Khan,L111,90
+B10,Kiran Joshi,L112,520
+B10,Kiran Joshi,L113,140
+B11,Deepak Nair,L114,350
+B12,Pooja Sharma,,

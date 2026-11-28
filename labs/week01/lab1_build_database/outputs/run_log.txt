@@ -1,0 +1,29 @@
+SQLite version 3.42.0 | foreign_keys = 1
+Step  1 Create borrowers: done. Rows now: {'borrowers': 0, 'loans': None, 'states': None}
+Step  2 Create loans, linked to borrowers: done. Rows now: {'borrowers': 0, 'loans': 0, 'states': None}
+Step  3 Create states: done. Rows now: {'borrowers': 0, 'loans': 0, 'states': 0}
+Step  4 Insert the 12 borrowers: done. Rows now: {'borrowers': 12, 'loans': 0, 'states': 0}
+Step  5 Insert the 16 loans: done. Rows now: {'borrowers': 12, 'loans': 16, 'states': 0}
+Step  6 Insert the 10 states: done. Rows now: {'borrowers': 12, 'loans': 16, 'states': 10}
+Total rows: 38
+Step  7 Reuse loan ID L101: Rejected | IntegrityError: UNIQUE constraint failed: loans.loan_id | loans 16 -> 16
+Step  8 A loan for borrower B99: Rejected | IntegrityError: FOREIGN KEY constraint failed | loans 16 -> 16
+Step  9 A negative amount: Rejected | IntegrityError: CHECK constraint failed: amount > 0 | loans 16 -> 16
+Step 10 Pooja's first loan: Accepted | loans 16 -> 17
+From here on the loans table has 17 rows (16 + Pooja's L119).
+Step 11 See every borrower: 12 rows -> step11_all_borrowers.csv
+Step 12 Filter and sort: 6 rows -> step12_income_above_6.csv
+Step 13 Your turn: borrowers over 40: 4 rows -> step13_over_40.csv
+Step 14 Loans per purpose: 5 rows -> step14_loans_per_purpose.csv
+Step 15 Your turn: average income by state: 10 rows -> step15_avg_income_by_state.csv
+Step 16 The manager's question: average loan size by state: 10 rows -> step16_avg_loan_by_state.csv
+Chart -> avg_loan_by_state.png
+Step 17a Change one thing: Active loans only: 7 rows
+Step 17b Change one thing: MAX instead of AVG: 10 rows
+Step 17c Change one thing: group by purpose: 5 rows
+Common error | Insert the loans before the borrowers | error | FOREIGN KEY constraint failed | loans rows: 0
+Common error | Borrower B10 missing when the 16 loans go in (L101-L111 succeed, then L112 fails) | error | FOREIGN KEY constraint failed | loans rows: 0
+Common error | Forget PRAGMA foreign_keys = ON, then insert a loan for B99 | ran without error | (no error) | loans rows: 1
+Common error | Run Step 1 twice | error | table borrowers already exists | loans rows: None
+Common error | Run Step 4 twice | error | UNIQUE constraint failed: borrowers.borrower_id | loans rows: None
+Common error | Misspell a table name (loan instead of loans) | error | no such table: loan | loans rows: 0

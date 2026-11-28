@@ -1,0 +1,5 @@
+,n,mean,median,sd
+Drop missing rows,280.0,23493.0,17215.0,32404.0
+Mean imputation,300.0,23493.0,18510.0,31301.0
+Median imputation,300.0,23074.0,17215.0,31341.0
+Group-median imputation,300.0,23537.0,17405.0,31400.0

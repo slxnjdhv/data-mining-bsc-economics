@@ -1,0 +1,673 @@
+txn_date,State,District,Category,Sales (Rs '000)
+01/01/2025,Maharastra,Mumbai Suburban,Grocery,3676
+01/01/2025,Maharastra,Mumbai Suburban,Apparel,1502
+01/01/2025,Maharashtra,Mumbai Suburban,Electronics,2013
+01/01/2025,Maharastra,Mumbai Suburban,Home & Kitchen,1060
+01/02/2025,Maharastra,Mumbai Suburban,Grocery,3500
+01/02/2025,Maharashtra,Mumbai Suburban,Apparel,1485
+01/02/2025,MAHARASHTRA,Mumbai Suburban,Electronics,1885
+01/02/2025,Maharashtra,Mumbai Suburban,Home & Kitchen,1158
+01/03/2025,Maharastra,Mumbai Suburban,Grocery,4513
+01/03/2025,MAHARASHTRA,Mumbai Suburban,Apparel,1722
+01/03/2025,Maharashtra,Mumbai Suburban,Electronics,2190
+01/03/2025,MAHARASHTRA,Mumbai Suburban,Home & Kitchen,1258
+01/04/2025,Maharastra,Mumbai Suburban,Grocery,4310
+01/04/2025,MAHARASHTRA,Mumbai Suburban,Apparel,1856
+01/04/2025,MAHARASHTRA,Mumbai Suburban,Electronics,2336
+01/04/2025,MAHARASHTRA,Mumbai Suburban,Home & Kitchen,1187
+01/05/2025,MAHARASHTRA,Mumbai Suburban,Grocery,4113
+01/05/2025,Maharastra,Mumbai Suburban,Apparel,2253
+01/05/2025,Maharastra,Mumbai Suburban,Electronics,2604
+01/05/2025,Maharashtra,Mumbai Suburban,Home & Kitchen,1386
+01/06/2025,MAHARASHTRA,Mumbai Suburban,Grocery,3775
+01/06/2025,Maharastra,Mumbai Suburban,Apparel,1589
+01/06/2025,Maharashtra,Mumbai Suburban,Electronics,2173
+01/06/2025,MAHARASHTRA,Mumbai Suburban,Home & Kitchen,1241
+01/07/2025,MAHARASHTRA,Mumbai Suburban,Grocery,4775
+01/07/2025,Maharastra,Mumbai Suburban,Apparel,1464
+01/07/2025,Maharashtra,Mumbai Suburban,Electronics,2245
+01/07/2025,MAHARASHTRA,Mumbai Suburban,Home & Kitchen,1292
+01/08/2025,MAHARASHTRA,Mumbai Suburban,Grocery,4562
+01/08/2025,Maharashtra,Mumbai Suburban,Apparel,1711
+01/08/2025,MAHARASHTRA,Mumbai Suburban,Electronics,2250
+01/08/2025,Maharashtra,Mumbai Suburban,Home & Kitchen,1315
+01/09/2025,Maharashtra,Mumbai Suburban,Grocery,4555
+01/09/2025,Maharashtra,Mumbai Suburban,Apparel,1944
+01/09/2025,Maharashtra,Mumbai Suburban,Electronics,2769
+01/09/2025,Maharashtra,Mumbai Suburban,Home & Kitchen,1366
+01/10/2025,Maharastra,Mumbai Suburban,Grocery,5080
+01/10/2025,Maharashtra,Mumbai Suburban,Apparel,2722
+01/10/2025,MAHARASHTRA,Mumbai Suburban,Electronics,3611
+01/10/2025,MAHARASHTRA,Mumbai Suburban,Home & Kitchen,1745
+01/11/2025,MAHARASHTRA,Mumbai Suburban,Grocery,4836
+01/11/2025,Maharashtra,Mumbai Suburban,Apparel,2384
+01/11/2025,Maharastra,Mumbai Suburban,Electronics,2976
+01/11/2025,MAHARASHTRA,Mumbai Suburban,Home & Kitchen,1331
+01/12/2025,Maharastra,Mumbai Suburban,Grocery,4689
+01/12/2025,Maharashtra,Mumbai Suburban,Apparel,1771
+01/12/2025,Maharastra,Mumbai Suburban,Electronics,2429
+01/12/2025,Maharastra,Mumbai Suburban,Home & Kitchen,1145
+01/01/2025,Maharashtra,Pune,Grocery,3253
+01/01/2025,Maharastra,Pune,Apparel,1017
+01/01/2025,Maharastra,Pune,Electronics,1692
+01/01/2025,Maharashtra,Pune,Home & Kitchen,820
+01/02/2025,MAHARASHTRA,Pune,Grocery,3045
+01/02/2025,Maharashtra,Pune,Apparel,1049
+01/02/2025,Maharashtra,Pune,Electronics,1570
+01/02/2025,MAHARASHTRA,Pune,Home & Kitchen,813
+01/03/2025,Maharashtra,Pune,Grocery,2886
+01/03/2025,Maharashtra,Pune,Apparel,1126
+01/03/2025,Maharastra,Pune,Electronics,1498
+01/03/2025,MAHARASHTRA,Pune,Home & Kitchen,866
+01/04/2025,MAHARASHTRA,Pune,Grocery,3048
+01/04/2025,Maharastra,Pune,Apparel,1259
+01/04/2025,Maharastra,Pune,Electronics,1859
+01/04/2025,Maharastra,Pune,Home & Kitchen,953
+01/05/2025,Maharashtra,Pune,Grocery,2752
+01/05/2025,MAHARASHTRA,Pune,Apparel,1306
+01/05/2025,MAHARASHTRA,Pune,Electronics,2058
+01/05/2025,Maharashtra,Pune,Home & Kitchen,861
+01/06/2025,MAHARASHTRA,Pune,Grocery,3174
+01/06/2025,MAHARASHTRA,Pune,Apparel,1133
+01/06/2025,Maharastra,Pune,Electronics,1633
+01/06/2025,MAHARASHTRA,Pune,Home & Kitchen,866
+01/07/2025,Maharashtra,Pune,Grocery,3091
+01/07/2025,MAHARASHTRA,Pune,Apparel,1081
+01/07/2025,MAHARASHTRA,Pune,Electronics,1676
+01/07/2025,Maharashtra,Pune,Home & Kitchen,862
+01/08/2025,Maharastra,Pune,Grocery,3370
+01/08/2025,Maharashtra,Pune,Apparel,1323
+01/08/2025,MAHARASHTRA,Pune,Electronics,1603
+01/08/2025,MAHARASHTRA,Pune,Home & Kitchen,1013
+01/09/2025,MAHARASHTRA,Pune,Grocery,3590
+01/09/2025,MAHARASHTRA,Pune,Apparel,1431
+01/09/2025,MAHARASHTRA,Pune,Electronics,1991
+01/09/2025,MAHARASHTRA,Pune,Home & Kitchen,886
+01/10/2025,Maharastra,Pune,Grocery,3642
+01/10/2025,Maharastra,Pune,Apparel,2043
+01/10/2025,Maharastra,Pune,Electronics,3085
+01/10/2025,MAHARASHTRA,Pune,Home & Kitchen,1284
+01/11/2025,Maharastra,Pune,Grocery,3388
+01/11/2025,Maharastra,Pune,Apparel,1781
+01/11/2025,MAHARASHTRA,Pune,Electronics,1915
+01/11/2025,Maharastra,Pune,Home & Kitchen,1131
+01/12/2025,MAHARASHTRA,Pune,Grocery,2713
+01/12/2025,MAHARASHTRA,Pune,Apparel,1518
+01/12/2025,Maharashtra,Pune,Electronics,1581
+01/12/2025,MAHARASHTRA,Pune,Home & Kitchen,860
+01/01/2025,MAHARASHTRA,Nagpur,Grocery,1767
+01/01/2025,MAHARASHTRA,Nagpur,Apparel,624
+01/01/2025,Maharashtra,Nagpur,Electronics,891
+01/01/2025,Maharashtra,Nagpur,Home & Kitchen,418
+01/02/2025,MAHARASHTRA,Nagpur,Grocery,1628
+01/02/2025,Maharastra,Nagpur,Apparel,678
+01/02/2025,Maharastra,Nagpur,Electronics,846
+01/02/2025,MAHARASHTRA,Nagpur,Home & Kitchen,458
+01/03/2025,MAHARASHTRA,Nagpur,Grocery,1936
+01/03/2025,Maharashtra,Nagpur,Apparel,715
+01/03/2025,MAHARASHTRA,Nagpur,Electronics,996
+01/03/2025,MAHARASHTRA,Nagpur,Home & Kitchen,508
+01/04/2025,Maharastra,Nagpur,Grocery,2007
+01/04/2025,Maharastra,Nagpur,Apparel,776
+01/04/2025,Maharashtra,Nagpur,Electronics,1129
+01/04/2025,MAHARASHTRA,Nagpur,Home & Kitchen,467
+01/05/2025,Maharashtra,Nagpur,Grocery,1735
+01/05/2025,MAHARASHTRA,Nagpur,Apparel,862
+01/05/2025,Maharastra,Nagpur,Electronics,1104
+01/05/2025,Maharastra,Nagpur,Home & Kitchen,583
+01/06/2025,MAHARASHTRA,Nagpur,Grocery,1612
+01/06/2025,Maharashtra,Nagpur,Apparel,692
+01/06/2025,Maharastra,Nagpur,Electronics,1068
+01/06/2025,Maharastra,Nagpur,Home & Kitchen,529
+01/07/2025,Maharashtra,Nagpur,Grocery,1793
+01/07/2025,Maharastra,Nagpur,Apparel,698
+01/07/2025,Maharashtra,Nagpur,Electronics,1021
+01/07/2025,Maharastra,Nagpur,Home & Kitchen,544
+01/08/2025,Maharashtra,Nagpur,Grocery,2067
+01/08/2025,MAHARASHTRA,Nagpur,Apparel,789
+01/08/2025,MAHARASHTRA,Nagpur,Electronics,941
+01/08/2025,Maharastra,Nagpur,Home & Kitchen,568
+01/09/2025,Maharastra,Nagpur,Grocery,2110
+01/09/2025,MAHARASHTRA,Nagpur,Apparel,768
+01/09/2025,MAHARASHTRA,Nagpur,Electronics,1056
+01/09/2025,Maharastra,Nagpur,Home & Kitchen,570
+01/10/2025,Maharashtra,Nagpur,Grocery,1831
+01/10/2025,MAHARASHTRA,Nagpur,Apparel,1134
+01/10/2025,MAHARASHTRA,Nagpur,Electronics,1734
+01/10/2025,Maharashtra,Nagpur,Home & Kitchen,793
+01/11/2025,Maharastra,Nagpur,Grocery,1819
+01/11/2025,Maharastra,Nagpur,Apparel,867
+01/11/2025,Maharastra,Nagpur,Electronics,1211
+01/11/2025,Maharastra,Nagpur,Home & Kitchen,680
+01/12/2025,MAHARASHTRA,Nagpur,Grocery,2079
+01/12/2025,MAHARASHTRA,Nagpur,Apparel,863
+01/12/2025,Maharastra,Nagpur,Electronics,940
+01/12/2025,Maharastra,Nagpur,Home & Kitchen,576
+01/01/2025,Maharastra,Nashik,Grocery,1327
+01/01/2025,Maharastra,Nashik,Apparel,450
+01/01/2025,Maharastra,Nashik,Electronics,743
+01/01/2025,Maharastra,Nashik,Home & Kitchen,340
+01/02/2025,MAHARASHTRA,Nashik,Grocery,1426
+01/02/2025,MAHARASHTRA,Nashik,Apparel,443
+01/02/2025,Maharashtra,Nashik,Electronics,673
+01/02/2025,MAHARASHTRA,Nashik,Home & Kitchen,395
+01/03/2025,Maharastra,Nashik,Grocery,1501
+01/03/2025,Maharastra,Nashik,Apparel,546
+01/03/2025,Maharastra,Nashik,Electronics,772
+01/03/2025,Maharastra,Nashik,Home & Kitchen,362
+01/04/2025,Maharastra,Nashik,Grocery,1227
+01/04/2025,Maharastra,Nashik,Apparel,561
+01/04/2025,Maharashtra,Nashik,Electronics,890
+01/04/2025,MAHARASHTRA,Nashik,Home & Kitchen,414
+01/05/2025,MAHARASHTRA,Nashik,Grocery,1450
+01/05/2025,Maharashtra,Nashik,Apparel,642
+01/05/2025,MAHARASHTRA,Nashik,Electronics,849
+01/05/2025,MAHARASHTRA,Nashik,Home & Kitchen,444
+01/06/2025,Maharashtra,Nashik,Grocery,1307
+01/06/2025,MAHARASHTRA,Nashik,Apparel,499
+01/06/2025,MAHARASHTRA,Nashik,Electronics,800
+01/06/2025,Maharashtra,Nashik,Home & Kitchen,388
+01/07/2025,Maharashtra,Nashik,Grocery,1305
+01/07/2025,MAHARASHTRA,Nashik,Apparel,508
+01/07/2025,Maharashtra,Nashik,Electronics,737
+01/07/2025,Maharashtra,Nashik,Home & Kitchen,403
+01/08/2025,Maharastra,Nashik,Grocery,1378
+01/08/2025,Maharastra,Nashik,Apparel,576
+01/08/2025,Maharastra,Nashik,Electronics,817
+01/08/2025,Maharastra,Nashik,Home & Kitchen,411
+01/09/2025,Maharashtra,Nashik,Grocery,1532
+01/09/2025,MAHARASHTRA,Nashik,Apparel,611
+01/09/2025,Maharashtra,Nashik,Electronics,862
+01/09/2025,Maharastra,Nashik,Home & Kitchen,476
+01/10/2025,Maharashtra,Nashik,Grocery,1601
+01/10/2025,Maharastra,Nashik,Apparel,909
+01/10/2025,Maharastra,Nashik,Electronics,1282
+01/10/2025,Maharashtra,Nashik,Home & Kitchen,615
+01/11/2025,Maharastra,Nashik,Grocery,1612
+01/11/2025,Maharashtra,Nashik,Apparel,846
+01/11/2025,MAHARASHTRA,Nashik,Electronics,855
+01/11/2025,MAHARASHTRA,Nashik,Home & Kitchen,480
+01/12/2025,Maharastra,Nashik,Grocery,1536
+01/12/2025,Maharashtra,Nashik,Apparel,820
+01/12/2025,Maharashtra,Nashik,Electronics,844
+01/12/2025,MAHARASHTRA,Nashik,Home & Kitchen,494
+01/01/2025,Gujarat,Ahmedabad,Grocery,2571
+01/01/2025,Gujrat,Ahmedabad,Apparel,986
+01/01/2025,Gujrat,Ahmedabad,Electronics,1547
+01/01/2025,Gujarat,Ahmedabad,Home & Kitchen,834
+01/02/2025,Gujarat,Ahmedabad,Grocery,2714
+01/02/2025,Gujarat,Ahmedabad,Apparel,959
+01/02/2025,Gujrat,Ahmedabad,Electronics,1340
+01/02/2025,Gujarat,Ahmedabad,Home & Kitchen,809
+01/03/2025,Gujarat,Ahmedabad,Grocery,3012
+01/03/2025,Gujarat,Ahmedabad,Apparel,1149
+01/03/2025,Gujrat,Ahmedabad,Electronics,1573
+01/03/2025,Gujrat,Ahmedabad,Home & Kitchen,978
+01/04/2025,Gujrat,Ahmedabad,Grocery,2633
+01/04/2025,Gujrat,Ahmedabad,Apparel,1158
+01/04/2025,Gujrat,Ahmedabad,Electronics,1668
+01/04/2025,Gujrat,Ahmedabad,Home & Kitchen,809
+01/05/2025,Gujarat,Ahmedabad,Grocery,2777
+01/05/2025,Gujrat,Ahmedabad,Apparel,1102
+01/05/2025,Gujarat,Ahmedabad,Electronics,1864
+01/05/2025,Gujrat,Ahmedabad,Home & Kitchen,825
+01/06/2025,Gujarat,Ahmedabad,Grocery,2501
+01/06/2025,Gujarat,Ahmedabad,Apparel,1005
+01/06/2025,Gujarat,Ahmedabad,Electronics,1470
+01/06/2025,Gujrat,Ahmedabad,Home & Kitchen,754
+01/07/2025,Gujrat,Ahmedabad,Grocery,2778
+01/07/2025,Gujarat,Ahmedabad,Apparel,1105
+01/07/2025,Gujarat,Ahmedabad,Electronics,1459
+01/07/2025,Gujarat,Ahmedabad,Home & Kitchen,803
+01/08/2025,Gujrat,Ahmedabad,Grocery,3205
+01/08/2025,Gujrat,Ahmedabad,Apparel,1116
+01/08/2025,Gujarat,Ahmedabad,Electronics,1472
+01/08/2025,Gujarat,Ahmedabad,Home & Kitchen,826
+01/09/2025,Gujarat,Ahmedabad,Grocery,2959
+01/09/2025,Gujarat,Ahmedabad,Apparel,1328
+01/09/2025,Gujarat,Ahmedabad,Electronics,1607
+01/09/2025,Gujrat,Ahmedabad,Home & Kitchen,877
+01/10/2025,Gujrat,Ahmedabad,Grocery,3738
+01/10/2025,Gujrat,Ahmedabad,Apparel,1674
+01/10/2025,Gujarat,Ahmedabad,Electronics,2623
+01/10/2025,Gujarat,Ahmedabad,Home & Kitchen,1215
+01/11/2025,Gujrat,Ahmedabad,Grocery,3115
+01/11/2025,Gujarat,Ahmedabad,Apparel,1523
+01/11/2025,Gujrat,Ahmedabad,Electronics,1785
+01/11/2025,Gujarat,Ahmedabad,Home & Kitchen,1026
+01/12/2025,Gujarat,Ahmedabad,Grocery,3042
+01/12/2025,Gujrat,Ahmedabad,Apparel,1442
+01/12/2025,Gujrat,Ahmedabad,Electronics,1880
+01/12/2025,Gujrat,Ahmedabad,Home & Kitchen,870
+01/01/2025,Gujrat,Surat,Grocery,2642
+01/01/2025,Gujarat,Surat,Apparel,946
+01/01/2025,Gujarat,Surat,Electronics,1206
+01/01/2025,Gujarat,Surat,Home & Kitchen,605
+01/02/2025,Gujarat,Surat,Grocery,2340
+01/02/2025,Gujarat,Surat,Apparel,741
+01/02/2025,Gujrat,Surat,Electronics,1116
+01/02/2025,Gujarat,Surat,Home & Kitchen,620
+01/03/2025,Gujarat,Surat,Grocery,2590
+01/03/2025,Gujrat,Surat,Apparel,976
+01/03/2025,Gujrat,Surat,Electronics,1124
+01/03/2025,Gujrat,Surat,Home & Kitchen,710
+01/04/2025,Gujarat,Surat,Grocery,2523
+01/04/2025,Gujrat,Surat,Apparel,904
+01/04/2025,Gujrat,Surat,Electronics,1550
+01/04/2025,Gujarat,Surat,Home & Kitchen,608
+01/05/2025,Gujarat,Surat,Grocery,2356
+01/05/2025,Gujrat,Surat,Apparel,1074
+01/05/2025,Gujrat,Surat,Electronics,1565
+01/05/2025,Gujarat,Surat,Home & Kitchen,728
+01/06/2025,Gujarat,Surat,Grocery,2579
+01/06/2025,Gujarat,Surat,Apparel,977
+01/06/2025,Gujarat,Surat,Electronics,1363
+01/06/2025,Gujrat,Surat,Home & Kitchen,726
+01/07/2025,Gujrat,Surat,Grocery,2292
+01/07/2025,Gujarat,Surat,Apparel,880
+01/07/2025,Gujarat,Surat,Electronics,1199
+01/07/2025,Gujarat,Surat,Home & Kitchen,767
+01/08/2025,Gujarat,Surat,Grocery,2473
+01/08/2025,Gujrat,Surat,Apparel,1033
+01/08/2025,Gujrat,Surat,Electronics,1267
+01/08/2025,Gujarat,Surat,Home & Kitchen,687
+01/09/2025,Gujrat,Surat,Grocery,2651
+01/09/2025,Gujrat,Surat,Apparel,1136
+01/09/2025,Gujrat,Surat,Electronics,1486
+01/09/2025,Gujarat,Surat,Home & Kitchen,675
+01/10/2025,Gujrat,Surat,Grocery,2648
+01/10/2025,Gujarat,Surat,Apparel,1651
+01/10/2025,Gujrat,Surat,Electronics,2313
+01/10/2025,Gujarat,Surat,Home & Kitchen,1101
+01/11/2025,Gujrat,Surat,Grocery,2770
+01/11/2025,Gujarat,Surat,Apparel,1331
+01/11/2025,Gujrat,Surat,Electronics,1612
+01/11/2025,Gujarat,Surat,Home & Kitchen,939
+01/12/2025,Gujarat,Surat,Grocery,2438
+01/12/2025,Gujarat,Surat,Apparel,1264
+01/12/2025,Gujarat,Surat,Electronics,1440
+01/12/2025,Gujarat,Surat,Home & Kitchen,712
+01/01/2025,Gujarat,Vadodara,Grocery,1520
+01/01/2025,Gujrat,Vadodara,Apparel,552
+01/01/2025,Gujarat,Vadodara,Electronics,740
+01/01/2025,Gujrat,Vadodara,Home & Kitchen,390
+01/02/2025,Gujrat,Vadodara,Grocery,1337
+01/02/2025,Gujarat,Vadodara,Apparel,475
+01/02/2025,Gujarat,Vadodara,Electronics,689
+01/02/2025,Gujarat,Vadodara,Home & Kitchen,386
+01/03/2025,Gujrat,Vadodara,Grocery,1650
+01/03/2025,Gujrat,Vadodara,Apparel,611
+01/03/2025,Gujrat,Vadodara,Electronics,717
+01/03/2025,Gujrat,Vadodara,Home & Kitchen,445
+01/04/2025,Gujarat,Vadodara,Grocery,1524
+01/04/2025,Gujarat,Vadodara,Apparel,645
+01/04/2025,Gujarat,Vadodara,Electronics,945
+01/04/2025,Gujarat,Vadodara,Home & Kitchen,454
+01/05/2025,Gujarat,Vadodara,Grocery,1598
+01/05/2025,Gujarat,Vadodara,Apparel,714
+01/05/2025,Gujarat,Vadodara,Electronics,1018
+01/05/2025,Gujarat,Vadodara,Home & Kitchen,479
+01/06/2025,Gujrat,Vadodara,Grocery,1538
+01/06/2025,Gujrat,Vadodara,Apparel,569
+01/06/2025,Gujarat,Vadodara,Electronics,864
+01/06/2025,Gujrat,Vadodara,Home & Kitchen,447
+01/07/2025,Gujrat,Vadodara,Grocery,1398
+01/07/2025,Gujarat,Vadodara,Apparel,519
+01/07/2025,Gujrat,Vadodara,Electronics,700
+01/07/2025,Gujrat,Vadodara,Home & Kitchen,421
+01/08/2025,Gujrat,Vadodara,Grocery,1642
+01/08/2025,Gujrat,Vadodara,Apparel,630
+01/08/2025,Gujrat,Vadodara,Electronics,772
+01/08/2025,Gujarat,Vadodara,Home & Kitchen,465
+01/09/2025,Gujarat,Vadodara,Grocery,1603
+01/09/2025,Gujarat,Vadodara,Apparel,670
+01/09/2025,Gujrat,Vadodara,Electronics,899
+01/09/2025,Gujrat,Vadodara,Home & Kitchen,486
+01/10/2025,Gujrat,Vadodara,Grocery,1814
+01/10/2025,Gujrat,Vadodara,Apparel,957
+01/10/2025,Gujarat,Vadodara,Electronics,1428
+01/10/2025,Gujrat,Vadodara,Home & Kitchen,725
+01/11/2025,Gujarat,Vadodara,Grocery,1757
+01/11/2025,Gujarat,Vadodara,Apparel,876
+01/11/2025,Gujrat,Vadodara,Electronics,959
+01/11/2025,Gujarat,Vadodara,Home & Kitchen,600
+01/12/2025,Gujarat,Vadodara,Grocery,1617
+01/12/2025,Gujrat,Vadodara,Apparel,745
+01/12/2025,Gujrat,Vadodara,Electronics,755
+01/12/2025,Gujarat,Vadodara,Home & Kitchen,456
+01/01/2025,Punjab ,Ludhiana,Grocery,1617
+01/01/2025,Punjab ,Ludhiana,Apparel,623
+01/01/2025,Punjab,Ludhiana,Electronics,773
+01/01/2025,Punjab ,Ludhiana,Home & Kitchen,418
+01/02/2025,Punjab ,Ludhiana,Grocery,1690
+01/02/2025,Punjab ,Ludhiana,Apparel,604
+01/02/2025,Punjab ,Ludhiana,Electronics,709
+01/02/2025,Punjab ,Ludhiana,Home & Kitchen,444
+01/03/2025,Punjab ,Ludhiana,Grocery,1563
+01/03/2025,Punjab ,Ludhiana,Apparel,791
+01/03/2025,Punjab ,Ludhiana,Electronics,795
+01/03/2025,Punjab ,Ludhiana,Home & Kitchen,467
+01/04/2025,Punjab ,Ludhiana,Grocery,1516
+01/04/2025,Punjab,Ludhiana,Apparel,792
+01/04/2025,Punjab ,Ludhiana,Electronics,1037
+01/04/2025,Punjab,Ludhiana,Home & Kitchen,450
+01/05/2025,Punjab ,Ludhiana,Grocery,1782
+01/05/2025,Punjab,Ludhiana,Apparel,906
+01/05/2025,Punjab,Ludhiana,Electronics,1027
+01/05/2025,Punjab ,Ludhiana,Home & Kitchen,498
+01/06/2025,Punjab,Ludhiana,Grocery,1519
+01/06/2025,Punjab ,Ludhiana,Apparel,796
+01/06/2025,Punjab,Ludhiana,Electronics,1012
+01/06/2025,Punjab,Ludhiana,Home & Kitchen,488
+01/07/2025,Punjab,Ludhiana,Grocery,1782
+01/07/2025,Punjab,Ludhiana,Apparel,689
+01/07/2025,Punjab ,Ludhiana,Electronics,801
+01/07/2025,Punjab,Ludhiana,Home & Kitchen,503
+01/08/2025,Punjab ,Ludhiana,Grocery,1506
+01/08/2025,Punjab ,Ludhiana,Apparel,730
+01/08/2025,Punjab,Ludhiana,Electronics,862
+01/08/2025,Punjab,Ludhiana,Home & Kitchen,441
+01/09/2025,Punjab ,Ludhiana,Grocery,1789
+01/09/2025,Punjab ,Ludhiana,Apparel,881
+01/09/2025,Punjab,Ludhiana,Electronics,992
+01/09/2025,Punjab,Ludhiana,Home & Kitchen,520
+01/10/2025,Punjab,Ludhiana,Grocery,1792
+01/10/2025,Punjab ,Ludhiana,Apparel,1172
+01/10/2025,Punjab ,Ludhiana,Electronics,1430
+01/10/2025,Punjab,Ludhiana,Home & Kitchen,734
+01/11/2025,Punjab ,Ludhiana,Grocery,1760
+01/11/2025,Punjab,Ludhiana,Apparel,1070
+01/11/2025,Punjab,Ludhiana,Electronics,907
+01/11/2025,Punjab,Ludhiana,Home & Kitchen,538
+01/12/2025,Punjab ,Ludhiana,Grocery,1705
+01/12/2025,Punjab ,Ludhiana,Apparel,1076
+01/12/2025,Punjab,Ludhiana,Electronics,857
+01/12/2025,Punjab,Ludhiana,Home & Kitchen,576
+01/01/2025,Punjab,Amritsar,Grocery,1233
+01/01/2025,Punjab ,Amritsar,Apparel,534
+01/01/2025,Punjab ,Amritsar,Electronics,575
+01/01/2025,Punjab,Amritsar,Home & Kitchen,334
+01/02/2025,Punjab,Amritsar,Grocery,1165
+01/02/2025,Punjab,Amritsar,Apparel,451
+01/02/2025,Punjab ,Amritsar,Electronics,550
+01/02/2025,Punjab,Amritsar,Home & Kitchen,326
+01/03/2025,Punjab ,Amritsar,Grocery,1275
+01/03/2025,Punjab ,Amritsar,Apparel,571
+01/03/2025,Punjab ,Amritsar,Electronics,600
+01/03/2025,Punjab,Amritsar,Home & Kitchen,353
+01/04/2025,Punjab ,Amritsar,Grocery,1185
+01/04/2025,Punjab ,Amritsar,Apparel,530
+01/04/2025,Punjab ,Amritsar,Electronics,804
+01/04/2025,Punjab,Amritsar,Home & Kitchen,355
+01/05/2025,Punjab,Amritsar,Grocery,1257
+01/05/2025,Punjab,Amritsar,Apparel,648
+01/05/2025,Punjab,Amritsar,Electronics,766
+01/05/2025,Punjab,Amritsar,Home & Kitchen,350
+01/06/2025,Punjab,Amritsar,Grocery,1200
+01/06/2025,Punjab ,Amritsar,Apparel,520
+01/06/2025,Punjab,Amritsar,Electronics,709
+01/06/2025,Punjab,Amritsar,Home & Kitchen,336
+01/07/2025,Punjab,Amritsar,Grocery,1302
+01/07/2025,Punjab ,Amritsar,Apparel,463
+01/07/2025,Punjab ,Amritsar,Electronics,633
+01/07/2025,Punjab ,Amritsar,Home & Kitchen,351
+01/08/2025,Punjab,Amritsar,Grocery,1313
+01/08/2025,Punjab,Amritsar,Apparel,599
+01/08/2025,Punjab,Amritsar,Electronics,646
+01/08/2025,Punjab ,Amritsar,Home & Kitchen,388
+01/09/2025,Punjab ,Amritsar,Grocery,1307
+01/09/2025,Punjab,Amritsar,Apparel,716
+01/09/2025,Punjab,Amritsar,Electronics,737
+01/09/2025,Punjab,Amritsar,Home & Kitchen,392
+01/10/2025,Punjab ,Amritsar,Grocery,1460
+01/10/2025,Punjab ,Amritsar,Apparel,927
+01/10/2025,Punjab ,Amritsar,Electronics,1033
+01/10/2025,Punjab,Amritsar,Home & Kitchen,482
+01/11/2025,Punjab ,Amritsar,Grocery,1439
+01/11/2025,Punjab ,Amritsar,Apparel,740
+01/11/2025,Punjab ,Amritsar,Electronics,768
+01/11/2025,Punjab ,Amritsar,Home & Kitchen,431
+01/12/2025,Punjab,Amritsar,Grocery,1229
+01/12/2025,Punjab ,Amritsar,Apparel,633
+01/12/2025,Punjab ,Amritsar,Electronics,726
+01/12/2025,Punjab,Amritsar,Home & Kitchen,368
+01/01/2025,Punjab ,Jalandhar,Grocery,1002
+01/01/2025,Punjab,Jalandhar,Apparel,379
+01/01/2025,Punjab ,Jalandhar,Electronics,483
+01/01/2025,Punjab,Jalandhar,Home & Kitchen,278
+01/02/2025,Punjab ,Jalandhar,Grocery,891
+01/02/2025,Punjab ,Jalandhar,Apparel,382
+01/02/2025,Punjab,Jalandhar,Electronics,464
+01/02/2025,Punjab ,Jalandhar,Home & Kitchen,282
+01/03/2025,Punjab ,Jalandhar,Grocery,1034
+01/03/2025,Punjab,Jalandhar,Apparel,444
+01/03/2025,Punjab ,Jalandhar,Electronics,562
+01/03/2025,Punjab,Jalandhar,Home & Kitchen,279
+01/04/2025,Punjab,Jalandhar,Grocery,902
+01/04/2025,Punjab ,Jalandhar,Apparel,490
+01/04/2025,Punjab ,Jalandhar,Electronics,602
+01/04/2025,Punjab ,Jalandhar,Home & Kitchen,297
+01/05/2025,Punjab,Jalandhar,Grocery,1008
+01/05/2025,Punjab,Jalandhar,Apparel,529
+01/05/2025,Punjab,Jalandhar,Electronics,588
+01/05/2025,Punjab ,Jalandhar,Home & Kitchen,299
+01/06/2025,Punjab,Jalandhar,Grocery,1012
+01/06/2025,Punjab,Jalandhar,Apparel,428
+01/06/2025,Punjab ,Jalandhar,Electronics,595
+01/06/2025,Punjab,Jalandhar,Home & Kitchen,267
+01/07/2025,Punjab,Jalandhar,Grocery,1035
+01/07/2025,Punjab ,Jalandhar,Apparel,414
+01/07/2025,Punjab,Jalandhar,Electronics,494
+01/07/2025,Punjab,Jalandhar,Home & Kitchen,300
+01/08/2025,Punjab,Jalandhar,Grocery,1031
+01/08/2025,Punjab ,Jalandhar,Apparel,466
+01/08/2025,Punjab,Jalandhar,Electronics,585
+01/08/2025,Punjab ,Jalandhar,Home & Kitchen,340
+01/09/2025,Punjab,Jalandhar,Grocery,1018
+01/09/2025,Punjab ,Jalandhar,Apparel,521
+01/09/2025,Punjab ,Jalandhar,Electronics,592
+01/09/2025,Punjab,Jalandhar,Home & Kitchen,306
+01/10/2025,Punjab,Jalandhar,Grocery,1211
+01/10/2025,Punjab,Jalandhar,Apparel,733
+01/10/2025,Punjab,Jalandhar,Electronics,955
+01/10/2025,Punjab ,Jalandhar,Home & Kitchen,417
+01/11/2025,Punjab,Jalandhar,Grocery,1168
+01/11/2025,Punjab,Jalandhar,Apparel,636
+01/11/2025,Punjab ,Jalandhar,Electronics,625
+01/11/2025,Punjab ,Jalandhar,Home & Kitchen,350
+01/12/2025,Punjab,Jalandhar,Grocery,1200
+01/12/2025,Punjab ,Jalandhar,Apparel,575
+01/12/2025,Punjab ,Jalandhar,Electronics,618
+01/12/2025,Punjab,Jalandhar,Home & Kitchen,315
+01/01/2025,Uttar Pradesh,Lucknow,Grocery,1854
+01/01/2025,Uttar Pradesh,Lucknow,Apparel,882
+01/01/2025,U.P.,Lucknow,Electronics,1024
+01/01/2025,UP,Lucknow,Home & Kitchen,558
+01/02/2025,Uttar Pradesh,Lucknow,Grocery,1954
+01/02/2025,Uttar Pradesh,Lucknow,Apparel,795
+01/02/2025,Uttar Pradesh,Lucknow,Electronics,969
+01/02/2025,UP,Lucknow,Home & Kitchen,489
+01/03/2025,UP,Lucknow,Grocery,2284
+01/03/2025,UP,Lucknow,Apparel,981
+01/03/2025,UP,Lucknow,Electronics,1015
+01/03/2025,UP,Lucknow,Home & Kitchen,578
+01/04/2025,U.P.,Lucknow,Grocery,1812
+01/04/2025,U.P.,Lucknow,Apparel,983
+01/04/2025,Uttar Pradesh,Lucknow,Electronics,1258
+01/04/2025,U.P.,Lucknow,Home & Kitchen,618
+01/05/2025,U.P.,Lucknow,Grocery,2046
+01/05/2025,UP,Lucknow,Apparel,1022
+01/05/2025,Uttar Pradesh,Lucknow,Electronics,1267
+01/05/2025,Uttar Pradesh,Lucknow,Home & Kitchen,613
+01/06/2025,UP,Lucknow,Grocery,1955
+01/06/2025,UP,Lucknow,Apparel,923
+01/06/2025,U.P.,Lucknow,Electronics,1150
+01/06/2025,U.P.,Lucknow,Home & Kitchen,592
+01/07/2025,Uttar Pradesh,Lucknow,Grocery,2058
+01/07/2025,UP,Lucknow,Apparel,949
+01/07/2025,UP,Lucknow,Electronics,956
+01/07/2025,Uttar Pradesh,Lucknow,Home & Kitchen,624
+01/08/2025,UP,Lucknow,Grocery,1937
+01/08/2025,Uttar Pradesh,Lucknow,Apparel,1152
+01/08/2025,UP,Lucknow,Electronics,1056
+01/08/2025,U.P.,Lucknow,Home & Kitchen,621
+01/09/2025,U.P.,Lucknow,Grocery,2176
+01/09/2025,UP,Lucknow,Apparel,1091
+01/09/2025,Uttar Pradesh,Lucknow,Electronics,1185
+01/09/2025,U.P.,Lucknow,Home & Kitchen,725
+01/10/2025,UP,Lucknow,Grocery,2325
+01/10/2025,Uttar Pradesh,Lucknow,Apparel,1508
+01/10/2025,U.P.,Lucknow,Electronics,2067
+01/10/2025,Uttar Pradesh,Lucknow,Home & Kitchen,839
+01/11/2025,UP,Lucknow,Grocery,2410
+01/11/2025,U.P.,Lucknow,Apparel,1410
+01/11/2025,UP,Lucknow,Electronics,1379
+01/11/2025,UP,Lucknow,Home & Kitchen,706
+01/12/2025,Uttar Pradesh,Lucknow,Grocery,2463
+01/12/2025,UP,Lucknow,Apparel,1217
+01/12/2025,U.P.,Lucknow,Electronics,1134
+01/12/2025,UP,Lucknow,Home & Kitchen,636
+01/01/2025,Uttar Pradesh,Kanpur Nagar,Grocery,1592
+01/01/2025,UP,Kanpur Nagar,Apparel,642
+01/01/2025,U.P.,Kanpur Nagar,Electronics,718
+01/01/2025,U.P.,Kanpur Nagar,Home & Kitchen,401
+01/02/2025,Uttar Pradesh,Kanpur Nagar,Grocery,1566
+01/02/2025,UP,Kanpur Nagar,Apparel,609
+01/02/2025,Uttar Pradesh,Kanpur Nagar,Electronics,620
+01/02/2025,Uttar Pradesh,Kanpur Nagar,Home & Kitchen,478
+01/03/2025,U.P.,Kanpur Nagar,Grocery,1582
+01/03/2025,Uttar Pradesh,Kanpur Nagar,Apparel,687
+01/03/2025,Uttar Pradesh,Kanpur Nagar,Electronics,791
+01/03/2025,U.P.,Kanpur Nagar,Home & Kitchen,452
+01/04/2025,Uttar Pradesh,Kanpur Nagar,Grocery,1428
+01/04/2025,U.P.,Kanpur Nagar,Apparel,738
+01/04/2025,Uttar Pradesh,Kanpur Nagar,Electronics,976
+01/04/2025,UP,Kanpur Nagar,Home & Kitchen,461
+01/05/2025,Uttar Pradesh,Kanpur Nagar,Grocery,1481
+01/05/2025,Uttar Pradesh,Kanpur Nagar,Apparel,792
+01/05/2025,Uttar Pradesh,Kanpur Nagar,Electronics,1022
+01/05/2025,UP,Kanpur Nagar,Home & Kitchen,457
+01/06/2025,Uttar Pradesh,Kanpur Nagar,Grocery,1687
+01/06/2025,U.P.,Kanpur Nagar,Apparel,722
+01/06/2025,U.P.,Kanpur Nagar,Electronics,813
+01/06/2025,U.P.,Kanpur Nagar,Home & Kitchen,432
+01/07/2025,UP,Kanpur Nagar,Grocery,1461
+01/07/2025,Uttar Pradesh,Kanpur Nagar,Apparel,647
+01/07/2025,UP,Kanpur Nagar,Electronics,779
+01/07/2025,U.P.,Kanpur Nagar,Home & Kitchen,445
+01/08/2025,Uttar Pradesh,Kanpur Nagar,Grocery,1585
+01/08/2025,U.P.,Kanpur Nagar,Apparel,727
+01/08/2025,Uttar Pradesh,Kanpur Nagar,Electronics,761
+01/08/2025,Uttar Pradesh,Kanpur Nagar,Home & Kitchen,532
+01/09/2025,U.P.,Kanpur Nagar,Grocery,1560
+01/09/2025,UP,Kanpur Nagar,Apparel,812
+01/09/2025,UP,Kanpur Nagar,Electronics,878
+01/09/2025,UP,Kanpur Nagar,Home & Kitchen,516
+01/10/2025,Uttar Pradesh,Kanpur Nagar,Grocery,1721
+01/10/2025,Uttar Pradesh,Kanpur Nagar,Apparel,1105
+01/10/2025,Uttar Pradesh,Kanpur Nagar,Electronics,1453
+01/10/2025,UP,Kanpur Nagar,Home & Kitchen,655
+01/11/2025,U.P.,Kanpur Nagar,Grocery,1797
+01/11/2025,UP,Kanpur Nagar,Apparel,1002
+01/11/2025,U.P.,Kanpur Nagar,Electronics,1050
+01/11/2025,Uttar Pradesh,Kanpur Nagar,Home & Kitchen,562
+01/12/2025,U.P.,Kanpur Nagar,Grocery,1766
+01/12/2025,Uttar Pradesh,Kanpur Nagar,Apparel,826
+01/12/2025,U.P.,Kanpur Nagar,Electronics,925
+01/12/2025,UP,Kanpur Nagar,Home & Kitchen,436
+01/01/2025,UP,Varanasi,Grocery,1206
+01/01/2025,U.P.,Varanasi,Apparel,480
+01/01/2025,U.P.,Varanasi,Electronics,517
+01/01/2025,UP,Varanasi,Home & Kitchen,303
+01/02/2025,U.P.,Varanasi,Grocery,1113
+01/02/2025,U.P.,Varanasi,Apparel,440
+01/02/2025,Uttar Pradesh,Varanasi,Electronics,509
+01/02/2025,Uttar Pradesh,Varanasi,Home & Kitchen,298
+01/03/2025,Uttar Pradesh,Varanasi,Grocery,1194
+01/03/2025,Uttar Pradesh,Varanasi,Apparel,504
+01/03/2025,Uttar Pradesh,Varanasi,Electronics,588
+01/03/2025,Uttar Pradesh,Varanasi,Home & Kitchen,331
+01/04/2025,Uttar Pradesh,Varanasi,Grocery,1053
+01/04/2025,UP,Varanasi,Apparel,530
+01/04/2025,U.P.,Varanasi,Electronics,593
+01/04/2025,U.P.,Varanasi,Home & Kitchen,303
+01/05/2025,Uttar Pradesh,Varanasi,Grocery,988
+01/05/2025,U.P.,Varanasi,Apparel,585
+01/05/2025,UP,Varanasi,Electronics,766
+01/05/2025,Uttar Pradesh,Varanasi,Home & Kitchen,324
+01/06/2025,Uttar Pradesh,Varanasi,Grocery,1062
+01/06/2025,Uttar Pradesh,Varanasi,Apparel,430
+01/06/2025,Uttar Pradesh,Varanasi,Electronics,637
+01/06/2025,Uttar Pradesh,Varanasi,Home & Kitchen,310
+01/07/2025,U.P.,Varanasi,Grocery,1084
+01/07/2025,U.P.,Varanasi,Apparel,468
+01/07/2025,U.P.,Varanasi,Electronics,542
+01/07/2025,Uttar Pradesh,Varanasi,Home & Kitchen,331
+01/08/2025,UP,Varanasi,Grocery,1159
+01/08/2025,U.P.,Varanasi,Apparel,521
+01/08/2025,U.P.,Varanasi,Electronics,628
+01/08/2025,U.P.,Varanasi,Home & Kitchen,342
+01/09/2025,UP,Varanasi,Grocery,1086
+01/09/2025,U.P.,Varanasi,Apparel,622
+01/09/2025,Uttar Pradesh,Varanasi,Electronics,722
+01/09/2025,UP,Varanasi,Home & Kitchen,367
+01/10/2025,UP,Varanasi,Grocery,1215
+01/10/2025,Uttar Pradesh,Varanasi,Apparel,770
+01/10/2025,Uttar Pradesh,Varanasi,Electronics,1016
+01/10/2025,U.P.,Varanasi,Home & Kitchen,500
+01/11/2025,UP,Varanasi,Grocery,1122
+01/11/2025,UP,Varanasi,Apparel,796
+01/11/2025,UP,Varanasi,Electronics,704
+01/11/2025,U.P.,Varanasi,Home & Kitchen,411
+01/12/2025,UP,Varanasi,Grocery,1200
+01/12/2025,U.P.,Varanasi,Apparel,679
+01/12/2025,Uttar Pradesh,Varanasi,Electronics,613
+01/12/2025,Uttar Pradesh,Varanasi,Home & Kitchen,330
+01/01/2025,UP,Agra,Grocery,1164
+01/01/2025,U.P.,Agra,Apparel,451
+01/01/2025,UP,Agra,Electronics,651
+01/01/2025,Uttar Pradesh,Agra,Home & Kitchen,343
+01/02/2025,UP,Agra,Grocery,1154
+01/02/2025,UP,Agra,Apparel,451
+01/02/2025,UP,Agra,Electronics,612
+01/02/2025,UP,Agra,Home & Kitchen,350
+01/03/2025,U.P.,Agra,Grocery,1178
+01/03/2025,U.P.,Agra,Apparel,579
+01/03/2025,UP,Agra,Electronics,640
+01/03/2025,UP,Agra,Home & Kitchen,327
+01/04/2025,UP,Agra,Grocery,1195
+01/04/2025,UP,Agra,Apparel,593
+01/04/2025,Uttar Pradesh,Agra,Electronics,783
+01/04/2025,Uttar Pradesh,Agra,Home & Kitchen,357
+01/05/2025,Uttar Pradesh,Agra,Grocery,1125
+01/05/2025,UP,Agra,Apparel,596
+01/05/2025,Uttar Pradesh,Agra,Electronics,784
+01/05/2025,UP,Agra,Home & Kitchen,339
+01/06/2025,U.P.,Agra,Grocery,1273
+01/06/2025,U.P.,Agra,Apparel,510
+01/06/2025,UP,Agra,Electronics,644
+01/06/2025,U.P.,Agra,Home & Kitchen,344
+01/07/2025,UP,Agra,Grocery,1151
+01/07/2025,UP,Agra,Apparel,481
+01/07/2025,U.P.,Agra,Electronics,686
+01/07/2025,UP,Agra,Home & Kitchen,361
+01/08/2025,Uttar Pradesh,Agra,Grocery,1311
+01/08/2025,U.P.,Agra,Apparel,549
+01/08/2025,U.P.,Agra,Electronics,623
+01/08/2025,U.P.,Agra,Home & Kitchen,345
+01/09/2025,UP,Agra,Grocery,1258
+01/09/2025,U.P.,Agra,Apparel,661
+01/09/2025,U.P.,Agra,Electronics,819
+01/09/2025,UP,Agra,Home & Kitchen,359
+01/10/2025,U.P.,Agra,Grocery,1229
+01/10/2025,U.P.,Agra,Apparel,926
+01/10/2025,U.P.,Agra,Electronics,1060
+01/10/2025,U.P.,Agra,Home & Kitchen,540
+01/11/2025,UP,Agra,Grocery,1391
+01/11/2025,U.P.,Agra,Apparel,815
+01/11/2025,UP,Agra,Electronics,786
+01/11/2025,U.P.,Agra,Home & Kitchen,439
+01/12/2025,U.P.,Agra,Grocery,1220
+01/12/2025,U.P.,Agra,Apparel,637
+01/12/2025,UP,Agra,Electronics,686
+01/12/2025,U.P.,Agra,Home & Kitchen,346

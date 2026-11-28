@@ -1,0 +1,427 @@
+<div class="bar">
+  <div class="wrap">
+    <div class="days" role="tablist" aria-label="Day">
+      <a href="#mon" data-day="mon" role="tab">Mon · Theory</a>
+      <a href="#tue" data-day="tue" role="tab">Tue · Lab</a>
+      <a href="#wed" data-day="wed" role="tab">Wed · Theory</a>
+      <a href="#notes" data-day="notes" role="tab">Notes</a>
+    </div>
+    <nav id="nav" aria-label="Stations"></nav>
+    <div class="timer" aria-live="polite">
+      <span class="lbl note">Class</span><output id="clock">00:00</output>
+      <button class="btn small" id="tStart">Start</button>
+      <button class="btn small" id="tReset" title="Reset timer">Reset</button>
+      <button class="btn small teachbtn" id="teachBtn" aria-pressed="false" title="Projector view: large text, points one by one, teacher notes. Keys: right arrow next, left arrow back, A answer">Teach mode</button>
+    </div>
+  </div>
+</div>
+
+<header class="wrap hero" id="top">
+  <div>
+    <div class="eyebrow">Data Mining · B.Sc. Economics · Week 2 · 3 sessions of 1 hour</div>
+    <h1>From the till to the data cube</h1>
+    <p class="lede">A retail chain's tills record every sale. Head office wants totals by region, month and category. This week you see how a <b>data warehouse</b> is built for that job (ETL, star schemas, OLAP), build one yourself, and then step back to ask what <b>data mining</b> is and how a data mining project runs, from the first question to deployment.</p>
+    <div class="meta">
+      <span class="chip">Module 1 ends · CO1: SQL, warehouses, OLAP</span>
+      <span class="chip">Module 2 starts · CO2: clean, explore, visualise</span>
+      <span class="chip">Data: Saathi Bazaar (fictional) and German Credit (UCI)</span>
+    </div>
+  </div>
+  <div class="term" aria-label="OLAP queries on the Saathi Bazaar star schema">
+    <div class="q" id="heroQ"></div>
+    <table><thead id="heroH"></thead><tbody id="heroB"></tbody></table>
+  </div>
+  <div class="daycards" style="grid-column:1/-1;margin-top:4px">
+    <a class="daycard" href="#mon" data-day="mon"><b>Monday · Theory</b><span>OLTP vs OLAP, warehouse properties, ETL, star and snowflake schemas, the OLAP cube</span></a>
+    <a class="daycard" href="#tue" data-day="tue"><b>Tuesday · Lab L1</b><span>Pivot tables in LibreOffice Calc, an ETL script in Python, OLAP in SQL</span></a>
+    <a class="daycard" href="#wed" data-day="wed"><b>Wednesday · Theory</b><span>What data mining is, its history in economics, KDD and CRISP-DM, a credit-scoring case</span></a>
+    <a class="daycard" href="#notes" data-day="notes"><b>Notes</b><span>Detailed notes for the week, real outputs, glossary, practice questions</span></a>
+  </div>
+</header>
+
+<main>
+<!-- ======================= MONDAY ======================= -->
+<div class="day" data-day="mon" id="mon">
+<div class="wrap dayhead"><div class="eyebrow">Monday · theory · 60 minutes · Module 1, CO1</div><h2>Data warehouses, ETL and OLAP</h2><p>Seven timed stations. Start the class timer in the bar: the station you should be on lights up. Press Teach mode to project: key points appear one at a time and teacher notes show.</p>
+<details class="lessonplan" open><summary class="lab-title">60-minute lesson plan</summary><div class="tbl-wrap"><table class="dt"><thead><tr><th>Minutes</th><th>Station</th><th>Faculty does</th><th>Students do</th></tr></thead><tbody>
+<tr data-from="0"><td>00–08</td><td>1 OLTP and OLAP</td><td>UPI hook; ring up sales, then run the head-office query</td><td>Sort six systems into OLTP or OLAP</td></tr>
+<tr data-from="8"><td>08–15</td><td>2 What makes a warehouse</td><td>Play the four property animations; RBI DBIE example</td><td>Answer: which property does a till lack?</td></tr>
+<tr data-from="15"><td>15–25</td><td>3 ETL</td><td>Run the pipeline one transform at a time</td><td>Spot each problem in the yellow cells before the click</td></tr>
+<tr data-from="25"><td>25–35</td><td>4 Star and snowflake schemas</td><td>Schema builder; grain question; show as snowflake</td><td>Call out fact or dimension for each column</td></tr>
+<tr data-from="35"><td>35–48</td><td>5 OLAP operations and the cube</td><td>Roll-up, drill-down, slice, dice, pivot in sequence</td><td>Name each operation before it is clicked; read the SQL line</td></tr>
+<tr data-from="48"><td>48–53</td><td>6 Warehouses in India</td><td>Retail chain, RBI DBIE, GSTN cards</td><td>Five-question matching quiz</td></tr>
+<tr data-from="53"><td>53–60</td><td>7 Exit ticket</td><td>Show of hands on scores; preview Tuesday</td><td>Six-question exit ticket</td></tr>
+</tbody></table></div></details><p class="keys">Keys: right arrow shows the next point or station, left arrow goes back, A shows the answer to "Ask the class".</p></div>
+
+<section class="station wrap" id="s1" data-min="8">
+  <div class="st-head"><span class="st-num">Station 1 · 8 min</span><h2>Two jobs for a database: OLTP and OLAP</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>A store till writes one bill at a time: <b>OLTP</b> (online transaction processing). Head office reads a whole year of bills and adds them up: <b>OLAP</b> (online analytical processing). The two jobs need different designs, so firms keep them in different systems.</p>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th></th><th>OLTP (operational database)</th><th>OLAP (data warehouse)</th></tr></thead><tbody>
+      <tr><td>Purpose</td><td>Run the business: record each sale, payment, loan</td><td>Study the business: totals, trends, comparisons</td></tr>
+      <tr><td>Users</td><td>Cashiers, clerks, apps, thousands at once</td><td>Analysts, managers, economists, a few at a time</td></tr>
+      <tr><td>Typical query</td><td>Insert one bill; look up one customer</td><td>Sum sales by state and month for 2025</td></tr>
+      <tr><td>Rows touched</td><td>A few</td><td>Lakhs or crores</td></tr>
+      <tr><td>Data kept</td><td>Current values, kept up to date</td><td>History, loaded on a schedule, not edited</td></tr>
+      <tr><td>Design</td><td>Normalised (Week 1): one fact, one place</td><td>Dimensional: a fact table and dimension tables</td></tr>
+    </tbody></table></div>
+    <div class="econ"><b>Economics link:</b> every UPI payment is an OLTP transaction. The monthly UPI statistics that NPCI publishes, and that economists use to track consumption, are OLAP summaries of those transactions.</div>
+  </div>
+  <div class="lab">
+    <div class="grid2">
+      <div><div class="lab-title">OLTP: the till at a Pune store</div>
+        <div class="row"><button class="btn primary" id="oltpGo">Ring up a sale</button><span class="note" id="oltpMsg">Each click writes one row.</span></div>
+        <div class="tbl-wrap" id="oltpT" style="margin-top:8px"></div></div>
+      <div><div class="lab-title">OLAP: head office's question</div>
+        <div class="row"><button class="btn primary" id="olapGo">Run: 2025 sales by region</button><span class="note" id="olapMsg">One query reads every fact row.</span></div>
+        <div class="dots" id="olapDots" aria-hidden="true"></div>
+        <div class="tbl-wrap" id="olapOut"></div></div>
+    </div>
+    <div class="lab-title">OLTP or OLAP? Click your answer</div>
+    <div id="wlQuiz" class="cards3"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s2" data-min="7">
+  <div class="st-head"><span class="st-num">Station 2 · 7 min</span><h2>What makes a data warehouse</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>Bill Inmon's definition (1992): a data warehouse is a <b>subject-oriented</b>, <b>integrated</b>, <b>time-variant</b> and <b>non-volatile</b> collection of data that supports management's decisions. Click each property to see what it does to the data.</p>
+  </div>
+  <div class="lab">
+    <div class="row" role="group" aria-label="Warehouse property">
+      <button class="btn" data-prop="subject" aria-pressed="true">Subject-oriented</button>
+      <button class="btn" data-prop="integrated" aria-pressed="false">Integrated</button>
+      <button class="btn" data-prop="time" aria-pressed="false">Time-variant</button>
+      <button class="btn" data-prop="nonvol" aria-pressed="false">Non-volatile</button>
+    </div>
+    <div class="msg info" id="propText"></div>
+    <div class="propflow">
+      <div><div class="lab-title">Operational systems (OLTP)</div><div class="propbox" id="propL"></div></div>
+      <div class="proparrow" aria-hidden="true">→</div>
+      <div><div class="lab-title">Data warehouse</div><div class="propbox" id="propR"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s3" data-min="10">
+  <div class="st-head"><span class="st-num">Station 3 · 10 min</span><h2>ETL: from messy sources to a clean fact table</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>Saathi Bazaar runs three regional systems. Each exports its sales differently. <b>Extract</b> copies the rows as they are, <b>Transform</b> fixes them one rule at a time, and <b>Load</b> writes them into the warehouse's fact table. These are real rows from Tuesday's raw files.</p>
+    <div class="econ"><b>Economics link:</b> the same problems appear in official data: state names spelt differently across ministries (Orissa and Odisha), values in rupees, lakh or crore in different tables, and financial years against calendar years. Cleaning them is the first job of any empirical paper.</div>
+  </div>
+  <div class="lab">
+    <div class="pipe" id="etlPipe" aria-hidden="true"><span data-ph="e">Extract</span><span data-ph="t">Transform</span><span data-ph="l">Load</span></div>
+    <div class="lab-title">1 · Sources</div>
+    <div class="srcs" id="etlSrc"></div>
+    <div class="row">
+      <button class="btn primary" id="etlNext">Extract</button>
+      <button class="btn" id="etlPlay">Play all</button>
+      <button class="btn" id="etlReset">Reset</button>
+      <span class="steps" id="etlSteps"></span>
+    </div>
+    <div class="msg info" id="etlMsg">Press Extract to copy the rows into the staging area.</div>
+    <div class="lab-title">2 · Staging area (transform happens here)</div>
+    <div class="tbl-wrap" id="etlStage"></div>
+    <div class="grid2">
+      <div><div class="lab-title">3 · fact_sales (loaded)</div><div class="tbl-wrap" id="etlFact"></div></div>
+      <div><div class="lab-title">Data-quality log from Tuesday's full run</div><div class="tbl-wrap" id="etlLog"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s4" data-min="10">
+  <div class="st-head"><span class="st-num">Station 4 · 10 min</span><h2>Star and snowflake schemas</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>A warehouse stores <b>facts</b> (numbers you add up) in one central table and <b>dimensions</b> (the when, what and where you group by) in tables around it. Build Saathi Bazaar's schema: click a column, then click the table it belongs to. You can also drag.</p>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Columns to place</div>
+    <div class="pool" id="sbPool"></div>
+    <div class="sbgrid" id="sbBoxes">
+      <div class="sbox" data-box="dim_date"><h4>dim_date</h4><div class="note">When</div><div class="sbin"></div></div>
+      <div class="sbox fact" data-box="fact_sales"><h4>fact_sales</h4><div class="note">Measures</div><div class="sbin"></div></div>
+      <div class="sbox" data-box="dim_product"><h4>dim_product</h4><div class="note">What</div><div class="sbin"></div></div>
+      <div class="sbox" data-box="dim_geography"><h4>dim_geography</h4><div class="note">Where</div><div class="sbin"></div></div>
+    </div>
+    <div class="row"><button class="btn primary" id="sbCheck">Check</button><button class="btn" id="sbShow">Show the answer</button><button class="btn" id="sbReset">Reset</button><span class="count" id="sbScore"></span></div>
+    <div class="msg info" id="sbMsg">Pick a column chip, then a table.</div>
+    <div class="row"><button class="btn" id="snowBtn" aria-pressed="false">Show as snowflake</button><span class="note" id="snowNote">Star schema: each dimension is one flat table joined to the fact table by a surrogate key.</span></div>
+    <svg id="schemaSvg" class="schemasvg" viewBox="0 0 720 300" role="img" aria-label="Star schema diagram"></svg>
+    <div class="lab-title">The grain: what does one row of fact_sales mean?</div>
+    <div id="grainQ"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s5" data-min="13">
+  <div class="st-head"><span class="st-num">Station 5 · 13 min</span><h2>OLAP operations on the data cube</h2><span class="level lv-adv">Advanced</span></div>
+  <div class="explain">
+    <p>Picture the fact table as a cube: geography × product × time, one total in each cell. <b>Roll-up</b> and <b>drill-down</b> move up and down a hierarchy, <b>slice</b> fixes one value, <b>dice</b> keeps a sub-block, and <b>pivot</b> turns the table. Every view below is computed from the @@fact_rows@@ fact rows of Saathi Bazaar (fictional; Rs lakh, 2025).</p>
+  </div>
+  <div class="lab">
+    <div class="cubegrid">
+      <div class="cubectl">
+        <div class="dimrow"><b>Geography</b><span class="lvl-path" id="lvl-geo"></span><button class="btn small" data-dim="geo" data-op="up">Roll up</button><button class="btn small" data-dim="geo" data-op="down">Drill down</button></div>
+        <div class="dimrow"><b>Time</b><span class="lvl-path" id="lvl-time"></span><button class="btn small" data-dim="time" data-op="up">Roll up</button><button class="btn small" data-dim="time" data-op="down">Drill down</button></div>
+        <div class="dimrow"><b>Product</b><span class="lvl-path" id="lvl-prod"></span><button class="btn small" data-dim="prod" data-op="up">Roll up</button><button class="btn small" data-dim="prod" data-op="down">Drill down</button></div>
+        <div class="row">
+          <label class="f">Rows<select id="rowsSel"><option value="geo">Geography</option><option value="prod">Product</option><option value="time">Time</option></select></label>
+          <label class="f">Columns<select id="colsSel"><option value="prod">Product</option><option value="geo">Geography</option><option value="time">Time</option></select></label>
+          <button class="btn" id="pivotBtn">Pivot (swap)</button>
+        </div>
+        <div class="row">
+          <label class="f">Slice: time =<select id="sliceSel"></select></label>
+          <button class="btn" id="cubeReset">Reset the cube</button>
+        </div>
+        <div class="lab-title">Dice: keep only these states and categories</div>
+        <div class="row" id="diceStates"></div>
+        <div class="row" id="diceCats"></div>
+      </div>
+      <div class="cubeviz"><svg id="cubeSvg" viewBox="0 0 300 280" role="img" aria-label="Data cube: region by category by quarter; highlighted cells are in the current view"></svg>
+        <div class="note" style="text-align:center">Cube drawn as 4 regions × 4 categories × 4 quarters. Blue cells are in the current view.</div></div>
+    </div>
+    <div class="msg info" id="cubeMsg">Start: geography at region level on the rows, product categories on the columns, all of 2025.</div>
+    <div class="sql" id="cubeSql"></div>
+    <div class="tbl-wrap" id="cubeT"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s6" data-min="5">
+  <div class="st-head"><span class="st-num">Station 6 · 5 min</span><h2>Warehouses in the Indian economy</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain"><p>Three places where you will meet warehouse-shaped data. Click a card to see its facts, dimensions and a typical OLAP question.</p></div>
+  <div class="lab">
+    <div class="row" id="indiaCards"></div>
+    <div class="msg info" id="indiaText"></div>
+    <div class="lab-title">Which operation? Match each question</div>
+    <div id="opQuiz" class="cards3"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s7" data-min="7">
+  <div class="st-head"><span class="st-num">Station 7 · 7 min</span><h2>Exit ticket</h2></div>
+  <div class="explain"><p>Six questions on today's ideas. Answer all six; you need five to be ready for Tuesday's lab.</p></div>
+  <div class="lab"><div class="lab-title">Exit ticket · 6 questions</div><div id="exitQ" style="display:grid;gap:10px"></div><div class="msg info" id="exitScore">Answer all six.</div></div>
+</section>
+</div>
+
+<!-- ======================= TUESDAY ======================= -->
+<div class="day" data-day="tue" id="tue" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 (guided) · 60 minutes · CO1</div><h2>OLAP three ways: Calc pivot tables, Python ETL, SQL</h2><p>You build Monday's OLAP views as pivot tables in LibreOffice Calc, rebuild the warehouse from three messy files with a Python ETL script, and ask the same questions in SQL. Every pivot has a pandas line that reproduces it, so you can check your Calc answer. All data is fictional.</p>
+<div class="docs"><span class="lab-title">Lab documents</span> <a href="labs/tue_olap_etl/manual_SSE.pdf">Student lab manual (PDF)</a> · <a href="labs/tue_olap_etl/report_SSE.pdf">Lab report with real outputs (PDF)</a></div>
+<details class="lessonplan" open><summary class="lab-title">60-minute lesson plan</summary><div class="tbl-wrap"><table class="dt"><thead><tr><th>Minutes</th><th>Part</th><th>Faculty does</th><th>Students do</th></tr></thead><tbody>
+<tr data-from="0"><td>00–05</td><td>1 Set up</td><td>Check LibreOffice and Python on every PC</td><td>Open the lab folder; run make_data.py</td></tr>
+<tr data-from="5"><td>05–17</td><td>2 Calc: roll-up and drill-down</td><td>Demonstrate the first pivot on the projector</td><td>Pivots P1 to P4; check totals with pandas</td></tr>
+<tr data-from="17"><td>17–27</td><td>3 Calc: slice, dice, pivot</td><td>Walk round; fix Count-instead-of-Sum</td><td>Pivots P5 to P7</td></tr>
+<tr data-from="27"><td>27–42</td><td>4 ETL in Python</td><td>Explain each transform as they run it</td><td>Run step2_etl.py block by block; read the log</td></tr>
+<tr data-from="42"><td>42–55</td><td>5 OLAP in SQL</td><td>Show UNION ALL subtotals</td><td>Run Q1 to Q6 here or in step3_olap_sql.py</td></tr>
+<tr data-from="55"><td>55–60</td><td>6 Save and hand in</td><td>Collect the checklist</td><td>Save the .ods file and outputs; push to GitHub</td></tr>
+</tbody></table></div></details></div>
+
+<section class="station wrap" id="t1" data-min="5">
+  <div class="st-head"><span class="st-num">Part 1 · 5 min</span><h2>Set up: tools, folder and data</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain">
+    <p>Everything is <b>open source</b>. You need LibreOffice Calc (from libreoffice.org) and Python 3 with pandas and matplotlib (Anaconda, or <code>pip install pandas matplotlib</code>). SQLite comes with Python.</p>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>File in labs/week02/tue_olap_etl</th><th>What it is</th></tr></thead><tbody>
+      <tr><td><code>data/make_data.py</code></td><td>Makes all the data (seeded, so everyone gets the same numbers)</td></tr>
+      <tr><td><code>data/district_sales_2025.csv</code></td><td>The clean extract: @@fact_rows@@ rows, one per district × month × category, sales in Rs lakh. For Calc.</td></tr>
+      <tr><td><code>data/raw/pos_*.csv</code></td><td>Three messy regional exports. For the ETL.</td></tr>
+      <tr><td><code>code/step1_pivots.py</code></td><td>The pandas version of every Calc pivot</td></tr>
+      <tr><td><code>code/step2_etl.py</code></td><td>Extract, transform, load into <code>outputs/retail_star.db</code></td></tr>
+      <tr><td><code>code/step3_olap_sql.py</code></td><td>OLAP queries in SQL, checked against pandas</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="lab">
+    <div class="step-card"><div class="sh"><span class="n">Step 1</span><h3>Make the data</h3></div>
+      <p class="note">Open a terminal (Anaconda Prompt on Windows) in the folder <code>tue_olap_etl</code> and run:</p>
+      <pre class="code"><code>python data/make_data.py</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><pre class="out">@@make_data_out@@</pre><p>@@EXPLAIN:make@@</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="t2" data-min="12">
+  <div class="st-head"><span class="st-num">Part 2 · 12 min</span><h2>Calc pivot tables: roll-up and drill-down</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>Open the data: <b>File &gt; Open…</b>, choose <code>district_sales_2025.csv</code>. In the <b>Text Import</b> dialog set Character set = Unicode (UTF-8), Separator options = <b>Separated by Comma</b>, and check that the preview shows sales_lakh as numbers. Click OK. Save straight away as <code>week02_pivots.ods</code> (File &gt; Save As…, type ODF Spreadsheet).</p></div>
+  <div class="lab">
+    <div class="step-card"><div class="sh"><span class="n">P1</span><h3>A first pivot: sales by state and district</h3></div>
+      <ol class="calc"><li>Click any cell inside the data (for example A2).</li><li><b>Insert &gt; Pivot Table…</b> In the Select Source dialog choose <b>Current selection</b> and click OK. Calc selects the whole data block for you.</li><li>In the Pivot Table Layout dialog drag <b>state</b> and then <b>district</b> from Available Fields to <b>Row Fields</b>.</li><li>Drag <b>sales_lakh</b> to <b>Data Fields</b>. It must read <b>Sum - sales_lakh</b>; if it says Count, double-click it and choose Sum.</li><li>Open <b>Options</b> and make sure "Total columns" and "Total rows" are ticked. Under <b>Source and Destination</b>, choose Destination: New sheet. Click OK.</li></ol>
+      <p class="note">pandas, to check:</p><pre class="code"><code>@@CODE:p1@@</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p1_district.csv@--><p>@@EXPLAIN:p1@@</p></details>
+    </div>
+    <div class="step-card"><div class="sh"><span class="n">P2</span><h3>Roll-up: district → state</h3></div>
+      <ol class="calc"><li>Right-click any cell of the pivot table and choose <b>Properties…</b> (called <b>Edit Layout…</b> in newer versions). The layout dialog opens again.</li><li>Drag <b>district</b> out of Row Fields back to Available Fields. Click OK.</li></ol>
+      <pre class="code"><code>@@CODE:p2@@</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p2_rollup_state.csv@--><p>@@EXPLAIN:p2@@</p></details>
+    </div>
+    <div class="step-card"><div class="sh"><span class="n">P3</span><h3>Roll-up: state → region</h3></div>
+      <ol class="calc"><li>Open the layout again. Drag <b>state</b> out of Row Fields and drag <b>region</b> in. Click OK.</li></ol>
+      <pre class="code"><code>@@CODE:p3@@</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p3_rollup_region.csv@--><p>@@EXPLAIN:p3@@</p></details>
+    </div>
+    <div class="step-card"><div class="sh"><span class="n">P4</span><h3>Drill-down: West → state → district, by quarter</h3></div>
+      <ol class="calc"><li>Open the layout. Row Fields: <b>state</b>, then <b>district</b>. Column Fields: <b>quarter</b>. Drag <b>region</b> to <b>Filters</b>. Click OK.</li><li>Above the table, the region filter shows "- all -". Click its arrow, untick everything except <b>West</b>, click OK.</li><li>Tip: in recent versions, double-clicking a total cell opens a new sheet with the rows behind it. That is a drill-down to the raw data.</li></ol>
+      <pre class="code"><code>@@CODE:p4@@</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p4_drilldown_west.csv@--><p>@@EXPLAIN:p4@@</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="t3" data-min="10">
+  <div class="st-head"><span class="st-num">Part 3 · 10 min</span><h2>Calc pivot tables: slice, dice and pivot</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab">
+    <div class="step-card"><div class="sh"><span class="n">P5</span><h3>Slice: October 2025 only</h3></div>
+      <ol class="calc"><li>Click inside the data sheet, <b>Insert &gt; Pivot Table…</b>, Current selection, OK.</li><li>Row Fields: <b>state</b>. Column Fields: <b>category</b>. Data Fields: <b>Sum - sales_lakh</b>. Filters: <b>month</b>. Destination: New sheet. OK.</li><li>Click the arrow of the month filter above the table, untick all, tick only <b>2025-10</b>, OK.</li></ol>
+      <pre class="code"><code>@@CODE:p5@@</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p5_slice_oct2025.csv@--><p>@@EXPLAIN:p5@@</p></details>
+    </div>
+    <div class="step-card"><div class="sh"><span class="n">P6</span><h3>Dice: two states × two categories</h3></div>
+      <ol class="calc"><li>New pivot: Row Fields <b>state</b> then <b>category</b>; Column Fields <b>quarter</b>; Data Fields Sum - sales_lakh. OK.</li><li>Click the arrow on the <b>state</b> field button in the table, untick all, tick <b>Maharashtra</b> and <b>Tamil Nadu</b>, OK.</li><li>Click the arrow on <b>category</b>, keep only <b>Apparel</b> and <b>Electronics</b>, OK.</li></ol>
+      <pre class="code"><code>@@CODE:p6@@</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p6_dice.csv@--><p>@@EXPLAIN:p6@@</p></details>
+    </div>
+    <div class="step-card"><div class="sh"><span class="n">P7</span><h3>Pivot: swap rows and columns</h3></div>
+      <ol class="calc"><li>New pivot: Row Fields <b>region</b>, Column Fields <b>category</b>, Data Fields Sum - sales_lakh. OK.</li><li>Open the layout again and swap: drag <b>region</b> to Column Fields and <b>category</b> to Row Fields. OK.</li></ol>
+      <pre class="code"><code>@@CODE:p7@@</code></pre>
+      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p7a_region_by_category.csv@--><!--@CSV:tue_olap_etl/outputs/p7b_category_by_region.csv@--><p>@@EXPLAIN:p7@@</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="t4" data-min="15">
+  <div class="st-head"><span class="st-num">Part 4 · 15 min</span><h2>ETL in Python: rebuild the warehouse from three messy files</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>The clean file you used in Calc came from somewhere. Here you make it yourself from the three regional exports, load it into a <b>star schema</b> in SQLite, and prove that your warehouse gives the same numbers. Open <code>code/step2_etl.py</code> in Jupyter, Spyder or any editor and run it block by block, or run the whole script with <code>python code/step2_etl.py</code>.</p></div>
+  <div class="lab" id="etlSteps2"><!--@ETLSTEPS@--></div>
+</section>
+
+<section class="station wrap" id="t5" data-min="13">
+  <div class="st-head"><span class="st-num">Part 5 · 13 min</span><h2>The same OLAP questions in SQL</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>The star schema from Part 4 is loaded in this page (real SQLite, running in your browser). Run each query, then open the expected output to compare. On a lab PC, <code>python code/step3_olap_sql.py</code> runs the same queries on <code>outputs/retail_star.db</code>.</p>
+    <div class="econ"><b>Why UNION ALL?</b> Big warehouse databases (PostgreSQL, Oracle, SQL Server) have <code>GROUP BY ROLLUP</code>, which adds subtotal rows for you. SQLite does not, so Q2 stacks three GROUP BY queries, one per level, with UNION ALL.</div></div>
+  <div class="lab"><div class="row"><span class="status" id="sqlStatus">Loading SQLite…</span></div><div id="sqlSteps" style="display:grid;gap:14px"></div></div>
+</section>
+
+<section class="station wrap" id="t6" data-min="5">
+  <div class="st-head"><span class="st-num">Part 6 · 5 min</span><h2>Save and hand in</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab"><div class="lab-title">Before you leave</div>
+    <ul class="checklist" id="tueDone">
+      <li><input type="checkbox" id="td1"> <label for="td1">Saved <code>week02_pivots.ods</code> with pivots P1 to P7, one per sheet</label></li>
+      <li><input type="checkbox" id="td2"> <label for="td2">Ran all three scripts; <code>outputs/</code> has the CSVs, both charts and <code>retail_star.db</code></label></li>
+      <li><input type="checkbox" id="td3"> <label for="td3">Answered the checkpoint questions in the manual</label></li>
+      <li><input type="checkbox" id="td4"> <label for="td4">Pushed the .ods file, the outputs and your answers to GitHub, folder <code>week02/</code></label></li>
+    </ul>
+    <div class="msg info">Wednesday: what data mining is, where it came from, and the CRISP-DM process. No computer needed; bring a pen.</div>
+  </div>
+</section>
+</div>
+
+<!-- ======================= WEDNESDAY ======================= -->
+<div class="day" data-day="wed" id="wed" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Wednesday · theory · 60 minutes · Module 2 begins, CO2</div><h2>The data mining process: from KDD to CRISP-DM</h2><p>Module 2 is about cleaning, exploring and visualising data. It starts with the big picture: what data mining is, why economists once used the phrase as an insult, and the process that every project in this course follows. The in-class activity sheet goes with Stations 5 and 6.</p>
+<div class="docs"><span class="lab-title">Activity documents</span> <a href="labs/wed_crispdm_activity/manual_SSE.pdf">In-class activity sheet (PDF)</a> · <a href="labs/wed_crispdm_activity/report_SSE.pdf">Model answers (PDF)</a></div>
+<details class="lessonplan" open><summary class="lab-title">60-minute lesson plan</summary><div class="tbl-wrap"><table class="dt"><thead><tr><th>Minutes</th><th>Station</th><th>Faculty does</th><th>Students do</th></tr></thead><tbody>
+<tr data-from="0"><td>00–07</td><td>1 What data mining is</td><td>Definition; the five tasks</td><td>Six "which task?" cards</td></tr>
+<tr data-from="7"><td>07–17</td><td>2 A short history</td><td>Play the timeline; Tukey to Athey</td><td>Note the three turning points on the sheet</td></tr>
+<tr data-from="17"><td>17–27</td><td>3 Insult or discipline?</td><td>Run the specification-search simulator at k = 1 and 20</td><td>Predict the hit rate; activity Task 1</td></tr>
+<tr data-from="27"><td>27–36</td><td>4 KDD and CRISP-DM</td><td>Run the wheel; map KDD steps</td><td>Fill the mapping table (Task 3)</td></tr>
+<tr data-from="36"><td>36–46</td><td>5 Sorting activity</td><td>One pair places cards on the projector</td><td>Sort 18 cards into six phases (Task 2)</td></tr>
+<tr data-from="46"><td>46–55</td><td>6 Credit scoring through CRISP-DM</td><td>Step through the six phases with real numbers</td><td>Complete the case worksheet (Task 4)</td></tr>
+<tr data-from="55"><td>55–60</td><td>7 Exit ticket</td><td>Collect sheets</td><td>Five questions</td></tr>
+</tbody></table></div></details></div>
+
+<section class="station wrap" id="w1" data-min="7">
+  <div class="st-head"><span class="st-num">Station 1 · 7 min</span><h2>What data mining is</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p><b>Data mining</b> is the search for useful patterns in large datasets. The patterns are of a few kinds, and each kind is a <b>task</b>. Each task has an economics use you will meet in this course.</p>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Task</th><th>Question</th><th>Indian economics example</th><th>Week</th></tr></thead><tbody>
+      <tr><td>Classification</td><td>Which group will this case fall in?</td><td>Will an MSME borrower default?</td><td>7–9</td></tr>
+      <tr><td>Regression / prediction</td><td>What number will this be?</td><td>Next quarter's GST collections in a state</td><td>6, 10</td></tr>
+      <tr><td>Clustering</td><td>Which cases are alike?</td><td>Groups of districts by NFHS-5 health indicators</td><td>11</td></tr>
+      <tr><td>Association rules</td><td>What goes together?</td><td>Items bought together in a kirana basket</td><td>12</td></tr>
+      <tr><td>Anomaly detection</td><td>What is unusual?</td><td>Fake GST invoices; unusual UPI transactions</td><td>13</td></tr>
+    </tbody></table></div>
+    <div class="econ"><b>Data-driven decision making:</b> a decision that uses evidence from data, checked on cases the evidence was not built from. The opposite is a decision by habit or by the most senior opinion in the room.</div>
+  </div>
+  <div class="lab"><div class="lab-title">Which task is it? Click your answer</div><div id="taskQuiz" class="cards3"></div></div>
+</section>
+
+<section class="station wrap" id="w2" data-min="10">
+  <div class="st-head"><span class="st-num">Station 2 · 10 min</span><h2>A short history of data mining in economics</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain"><p>Two stories run side by side: statisticians and econometricians worried about what searching through data does to evidence, while computer scientists built tools to search through data on purpose. Press Play.</p></div>
+  <div class="lab">
+    <div class="row"><button class="btn primary" id="tlPlay">Play the timeline</button><button class="btn" id="tlReset">Reset</button><span class="note">Blue cards: statistics and econometrics. Green cards: computer science. Orange cards: machine learning in economics.</span></div>
+    <ol class="timeline" id="tl"></ol>
+  </div>
+</section>
+
+<section class="station wrap" id="w3" data-min="10">
+  <div class="st-head"><span class="st-num">Station 3 · 10 min</span><h2>&ldquo;Data mining&rdquo;: an insult or a discipline?</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>In econometrics, "data mining" long meant a <b>specification search</b>: try many regressors, keep the ones with significant t-statistics, and report the result as if it had been planned. Below, y and every candidate x are <b>pure random noise</b>: there is nothing to find. Watch how often a search still "finds" something.</p>
+    <div class="econ"><b>The discipline's answer:</b> searching is allowed, but a pattern found by searching must be judged on <b>fresh data</b> that played no part in the search: a hold-out test set, another year, other districts. That is how data mining in this course works from Week 6 on.</div>
+  </div>
+  <div class="lab">
+    <div class="row"><label class="f">Candidate variables tried, k = <output id="ssKo">20</output><input type="range" id="ssK" min="1" max="50" value="20"></label>
+      <button class="btn primary" id="ssOne">One researcher searches</button><button class="btn" id="ssMany">500 researchers search</button><button class="btn" id="ssReset">Reset tally</button></div>
+    <div class="msg info" id="ssMsg">Each bar is the p-value of one noise variable in a regression on 50 observations. Bars below the red line look "significant at 5%".</div>
+    <svg id="ssBars" class="ssbars" viewBox="0 0 720 200" role="img" aria-label="p-values of the candidate variables"></svg>
+    <div class="grid2">
+      <div class="tally" id="ssTally"></div>
+      <div class="note">Python, 2,000 searches each (activity sheet, Step 2):<!--@CSV:wed_crispdm_activity/outputs/s2_spec_search.csv@--></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="w4" data-min="9">
+  <div class="st-head"><span class="st-num">Station 4 · 9 min</span><h2>Two process models: KDD and CRISP-DM</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain"><p><b>KDD</b> (Fayyad, Piatetsky-Shapiro and Smyth, 1996) describes the steps from raw data to knowledge. <b>CRISP-DM</b> (the CRoss-Industry Standard Process for Data Mining, version 1.0 in 2000) wraps those steps in a business project with six phases, arranged as a cycle. Click a phase for its tasks; hover a KDD step to see where it sits in CRISP-DM.</p></div>
+  <div class="lab">
+    <div class="wheelgrid">
+      <svg id="wheel" viewBox="0 0 360 360" role="img" aria-label="The CRISP-DM cycle"></svg>
+      <div style="display:grid;gap:10px;align-content:start">
+        <div class="row"><button class="btn primary" id="wheelPlay">Run one project round</button></div>
+        <div class="msg info" id="wheelText">Click a phase of the wheel.</div>
+        <div class="lab-title">KDD's five steps (Fayyad et al., 1996)</div>
+        <div class="kdd" id="kdd"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="w5" data-min="10">
+  <div class="st-head"><span class="st-num">Station 5 · 10 min</span><h2>Sorting activity: which phase does each task belong to?</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain"><p>Eighteen tasks from a bank's credit-scoring project. Sort them on your activity sheet first (Task 2). Then place them here: click a card, then a phase (or drag). Three cards belong in each phase.</p></div>
+  <div class="lab">
+    <div class="pool" id="sortPool"></div>
+    <div class="sortboard" id="sortBoard"></div>
+    <div class="row"><button class="btn primary" id="sortCheck">Check</button><button class="btn" id="sortShow">Show the answer</button><button class="btn" id="sortReset">Reset</button><span class="count" id="sortScore"></span></div>
+    <div class="msg info" id="sortMsg">Pick a card, then a phase.</div>
+  </div>
+</section>
+
+<section class="station wrap" id="w6" data-min="9">
+  <div class="st-head"><span class="st-num">Station 6 · 9 min</span><h2>A credit-scoring project through CRISP-DM</h2><span class="level lv-adv">Advanced</span></div>
+  <div class="explain"><p>A bank wants a score that helps decide which loan applications to approve. The numbers come from the <b>German Credit</b> dataset (Statlog, Hofmann 1994, UCI Machine Learning Repository, CC BY 4.0): 1,000 past applicants, each labelled good or bad, amounts in Deutsche Mark. Step through the phases and fill Task 4 of the activity sheet.</p></div>
+  <div class="lab">
+    <div class="steps" id="csSteps"></div>
+    <div class="cs" id="csText"></div>
+    <details class="expect"><summary>Expected output and explanation (activity sheet, Step 1)</summary><div class="grid2"><div><!--@CSV:wed_crispdm_activity/outputs/g1_outcome.csv@--><!--@CSV:wed_crispdm_activity/outputs/g4_naive_cost.csv@--></div><div><!--@CSV:wed_crispdm_activity/outputs/g2_bad_rate_by_checking.csv@--><!--@CSV:wed_crispdm_activity/outputs/g3_amount_duration.csv@--></div></div><p>30% of past loans went bad. The bad-loan rate falls from @@bad_A11@@% for applicants with an overdrawn checking account (A11) to @@bad_A14@@% for those with none (A14): a strong pattern found in data understanding, which modelling will use in Week 7. The cost table shows why the business goal must be written down first.</p></details>
+  </div>
+</section>
+
+<section class="station wrap" id="w7" data-min="5">
+  <div class="st-head"><span class="st-num">Station 7 · 5 min</span><h2>Exit ticket and hand-in</h2></div>
+  <div class="lab"><div class="lab-title">Exit ticket · 5 questions</div><div id="exitW" style="display:grid;gap:10px"></div><div class="msg info" id="exitWScore">Answer all five.</div>
+    <ul class="checklist" id="wedDone">
+      <li><input type="checkbox" id="wd1"> <label for="wd1">Activity sheet Tasks 1 to 4 done</label></li>
+      <li><input type="checkbox" id="wd2"> <label for="wd2">Photo or scan of the sheet uploaded to the LMS</label></li>
+      <li><input type="checkbox" id="wd3"> <label for="wd3">One line in the reflection log: which CRISP-DM phase will be hardest in my project?</label></li>
+    </ul>
+    <div class="msg info">Next week: data cleaning and feature engineering, and the semester project starts with its business understanding.</div>
+  </div>
+</section>
+</div>
+<!--notes-start--><!--notes-end-->
+</main>
+
+<footer class="wrap">
+  <p>Week 2 of Data Mining for B.Sc. Economics: Monday theory (warehouses, ETL, OLAP), Tuesday Lab L1 (pivot tables, ETL, SQL), Wednesday theory (the data mining process). Saathi Bazaar and all its figures are fictional and for teaching only. The German Credit data is from the UCI Machine Learning Repository (CC BY 4.0). The SQL engine is SQLite compiled to JavaScript (sql.js).</p>
+</footer>

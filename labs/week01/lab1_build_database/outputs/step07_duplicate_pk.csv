@@ -1,0 +1,2 @@
+statement,result,sqlite_error,python_exception,loans_before,loans_after
+"INSERT INTO loans VALUES('L101','B03',100,'MSME',10.0,'Active');",Rejected,UNIQUE constraint failed: loans.loan_id,IntegrityError,16,16

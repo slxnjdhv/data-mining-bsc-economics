@@ -1,0 +1,7 @@
+column_name,type,not_null,primary_key
+borrower_id,TEXT,0,1
+name,TEXT,1,0
+state,TEXT,1,0
+age,INTEGER,0,0
+income_lakh,REAL,0,0
+occupation,TEXT,0,0

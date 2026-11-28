@@ -1,0 +1,2 @@
+statement,result,sqlite_error,python_exception,loans_before,loans_after
+"INSERT INTO loans VALUES('L119','B12',75,'Education',10.0,'Active');",Accepted,(no error),(none),16,17

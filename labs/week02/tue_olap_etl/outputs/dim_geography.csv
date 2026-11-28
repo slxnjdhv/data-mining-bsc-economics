@@ -1,0 +1,25 @@
+geo_key,district,state,region
+1,Ahmedabad,Gujarat,West
+2,Surat,Gujarat,West
+3,Vadodara,Gujarat,West
+4,Bengaluru Urban,Karnataka,South
+5,Mysuru,Karnataka,South
+6,Mumbai Suburban,Maharashtra,West
+7,Nagpur,Maharashtra,West
+8,Nashik,Maharashtra,West
+9,Pune,Maharashtra,West
+10,Cuttack,Odisha,East
+11,Khordha,Odisha,East
+12,Amritsar,Punjab,North
+13,Jalandhar,Punjab,North
+14,Ludhiana,Punjab,North
+15,Chennai,Tamil Nadu,South
+16,Coimbatore,Tamil Nadu,South
+17,Madurai,Tamil Nadu,South
+18,Agra,Uttar Pradesh,North
+19,Kanpur Nagar,Uttar Pradesh,North
+20,Lucknow,Uttar Pradesh,North
+21,Varanasi,Uttar Pradesh,North
+22,Darjeeling,West Bengal,East
+23,Howrah,West Bengal,East
+24,Kolkata,West Bengal,East

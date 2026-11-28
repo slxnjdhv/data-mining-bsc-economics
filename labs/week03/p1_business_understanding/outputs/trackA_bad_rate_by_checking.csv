@@ -1,0 +1,5 @@
+checking_status,applicants,bad_rate
+< 0 DM,274,0.493
+0 to < 200 DM,269,0.39
+>= 200 DM or salary account,63,0.222
+no checking account,394,0.117

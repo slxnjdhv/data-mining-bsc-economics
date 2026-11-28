@@ -1,0 +1,15 @@
+source,fix,rows
+pos_east,Grand Total row removed,1
+pos_northwest,date converted to YYYYMM key,672
+pos_south,date converted to YYYYMM key,252
+pos_east,date converted to YYYYMM key,240
+pos_northwest,Rs thousand divided by 100,672
+pos_east,"Indian digit grouping removed; rupees divided by 1,00,000",240
+pos_northwest,spaces trimmed from state,72
+pos_east,spaces trimmed from district,240
+pos_east,state spelling standardised,150
+pos_northwest,state spelling standardised,336
+pos_south,state spelling standardised,169
+pos_south,district spelling standardised,25
+pos_south,category spelling standardised,252
+pos_south,duplicate row removed,12

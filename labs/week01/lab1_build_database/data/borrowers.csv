@@ -1,0 +1,13 @@
+borrower_id,name,state,age,income_lakh,occupation
+B01,Asha Patil,Maharashtra,34,4.8,Farmer
+B02,Ravi Kumar,Bihar,29,3.2,Shopkeeper
+B03,Meena Iyer,Tamil Nadu,41,9.5,Teacher
+B04,Imran Shaikh,Maharashtra,38,6.1,Tailoring unit
+B05,Lakshmi Reddy,Telangana,45,7.4,Dairy farmer
+B06,Gurpreet Singh,Punjab,52,12.0,Farmer
+B07,Anita Das,West Bengal,27,3.9,Weaver
+B08,Suresh Yadav,Uttar Pradesh,36,4.2,Driver
+B09,Fatima Khan,Uttar Pradesh,31,5.0,Beautician
+B10,Kiran Joshi,Gujarat,47,10.8,Trader
+B11,Deepak Nair,Kerala,33,8.6,Software tester
+B12,Pooja Sharma,Rajasthan,24,2.6,Student

@@ -1,0 +1,2 @@
+statement,result,sqlite_error,python_exception,loans_before,loans_after
+"INSERT INTO loans VALUES('L118','B03',-20,'MSME',10.0,'Active');",Rejected,CHECK constraint failed: amount > 0,IntegrityError,16,16

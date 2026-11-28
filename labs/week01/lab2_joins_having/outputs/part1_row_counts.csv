@@ -1,0 +1,5 @@
+question,join,sql,rows_returned
+1,INNER JOIN borrowers and loans,SELECT COUNT(*) AS n_rows FROM borrowers b JOIN loans l ON l.borrower_id = b.borrower_id;,16
+2,LEFT JOIN from borrowers to loans,SELECT COUNT(*) AS n_rows FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id;,17
+3,CROSS JOIN (the ON is forgotten),SELECT COUNT(*) AS n_rows FROM borrowers CROSS JOIN loans;,192
+4,"Anti-join: LEFT JOIN, then WHERE l.loan_id IS NULL",SELECT COUNT(*) AS n_rows FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id WHERE l.loan_id IS NULL;,1

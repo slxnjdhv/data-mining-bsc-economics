@@ -1,0 +1,5 @@
+join,rows_with_L119
+INNER JOIN borrowers and loans,17
+LEFT JOIN from borrowers to loans,17
+CROSS JOIN (the ON is forgotten),204
+"Anti-join: LEFT JOIN, then WHERE l.loan_id IS NULL",0

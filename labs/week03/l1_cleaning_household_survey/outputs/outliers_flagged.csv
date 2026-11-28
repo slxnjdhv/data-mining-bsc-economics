@@ -1,0 +1,3 @@
+hh_id,state,district,sector,hh_size,monthly_cons_rs,head_age,head_education,land_acres,survey_date,mpce,z
+HH1004,Bihar,Gaya,Rural,5,1180000.0,45.0,Illiterate,0.0,2023-07-08,236000.0,14.6
+HH1048,Maharashtra,Pune,Urban,4,485000.0,58.0,Graduate+,25.0,2023-06-18,121250.0,7.3

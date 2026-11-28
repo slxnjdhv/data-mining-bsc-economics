@@ -1,0 +1,26 @@
+SQLite 3.42.0 | database built: {'borrowers': 12, 'loans': 16, 'states': 10}
+Part 1 Q1 INNER JOIN borrowers and loans: 16 rows
+Part 1 Q2 LEFT JOIN from borrowers to loans: 17 rows
+Part 1 Q3 CROSS JOIN (the ON is forgotten): 192 rows
+Part 1 Q4 Anti-join: LEFT JOIN, then WHERE l.loan_id IS NULL: 1 rows
+Challenge  1 [Basic] Borrowers in Maharashtra: 2 rows -> ch01_borrowers_in_maharashtra.csv
+Challenge  2 [Basic] Loans above Rs 2 lakh: 7 rows -> ch02_loans_above_2_lakh.csv
+Challenge  3 [Basic] Count the defaults: 1 rows -> ch03_count_the_defaults.csv
+Challenge  4 [Intermediate] Average loan by purpose: 5 rows -> ch04_average_loan_by_purpose.csv
+Challenge  5 [Intermediate] Big lending purposes: 3 rows -> ch05_big_lending_purposes.csv
+Challenge  6 [Intermediate] Repeat borrowers: 5 rows -> ch06_repeat_borrowers.csv
+Challenge  7 [Intermediate] Loans with names: 16 rows -> ch07_loans_with_names.csv
+Challenge  8 [Advanced] Default rate by state: 9 rows -> ch08_default_rate_by_state.csv
+Challenge  9 [Advanced] Members with no loan: 1 rows -> ch09_members_with_no_loan.csv
+Challenge 10 [Advanced] States lending over Rs 4 lakh: 4 rows -> ch10_states_lending_over_4_lakh.csv
+Challenge 11 [Advanced] Risky purposes: 1 rows -> ch11_risky_purposes.csv
+Challenge 12 [Advanced] Lending by region: 5 rows -> ch12_lending_by_region.csv
+Challenge 12 mistake (states joined without ON): [{'n_rows': 160, 'total': 37250}]
+Chart -> lending_by_region.png
+Chart -> default_rate_by_state.png
+Part 3 example reflection query saved.
+Common error | Column name in both tables, no alias | error | ambiguous column name: borrower_id
+Common error | Aggregate inside WHERE | error | misuse of aggregate: SUM()
+Common error | Alias used but not defined | error | no such column: l.amount
+Common error | = NULL instead of IS NULL | ran: 0 rows | (no error)
+Part 1 with L119 kept: [17, 17, 204, 0]

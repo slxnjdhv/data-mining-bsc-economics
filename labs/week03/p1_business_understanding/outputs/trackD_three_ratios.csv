@@ -1,0 +1,4 @@
+,count,mean,std,min,1%,50%,99%,max
+Attr1 (net profit / total assets),43397.0,0.04,2.99,-463.89,-0.58,0.05,0.61,94.28
+Attr2 (total liabilities / total assets),43397.0,0.59,5.84,-430.87,0.02,0.47,2.06,480.96
+Attr10 (equity / total assets),43397.0,0.63,14.67,-479.91,-1.1,0.51,0.98,1099.5

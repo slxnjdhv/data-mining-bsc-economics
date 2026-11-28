@@ -1,0 +1,5 @@
+mistake,sql,result,sqlite_error
+"Column name in both tables, no alias","SELECT borrower_id, name FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id;",error,ambiguous column name: borrower_id
+Aggregate inside WHERE,"SELECT b.state, SUM(l.amount) FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id WHERE SUM(l.amount) > 400 GROUP BY b.state;",error,misuse of aggregate: SUM()
+Alias used but not defined,SELECT l.amount FROM loans;,error,no such column: l.amount
+= NULL instead of IS NULL,SELECT b.name FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id WHERE l.loan_id = NULL;,ran: 0 rows,(no error)

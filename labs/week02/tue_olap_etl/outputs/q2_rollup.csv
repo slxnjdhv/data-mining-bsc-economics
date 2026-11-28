@@ -1,0 +1,14 @@
+region,state,sales_lakh
+East,Odisha,670.53
+East,West Bengal,1312.05
+East,(all states),1982.58
+North,Punjab,1125.42
+North,Uttar Pradesh,1728.08
+North,(all states),2853.5
+South,Karnataka,1480.87
+South,Tamil Nadu,1849.77
+South,(all states),3330.64
+West,Gujarat,1930.41
+West,Maharashtra,2985.87
+West,(all states),4916.28
+(all regions),(all states),13083.0

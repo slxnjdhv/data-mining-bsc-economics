@@ -1,0 +1,12 @@
+,value
+invoice lines,541910
+invoices,25900
+customers (non-missing ID),4372
+lines with no Customer ID,135080
+cancellation lines (invoice starts with C),9288
+lines with quantity <= 0,10624
+lines with price <= 0,2517
+exact duplicate lines,5268
+countries,38
+first date,2010-12-01 08:26:00
+last date,2011-12-09 12:50:00

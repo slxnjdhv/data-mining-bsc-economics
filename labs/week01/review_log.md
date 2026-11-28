@@ -1,0 +1,54 @@
+# Week 1 labs: student-perspective review log
+
+Reviewed as a second-year B.Sc. Economics student with little coding experience: both lab manuals, both lab reports, and the Tue and Wed tabs of `web/week01_databases_sql.html`. This log records what was found and what was changed.
+
+## What was built
+
+| Item | Path |
+| --- | --- |
+| Tuesday lab (L1): code, data, outputs, manual, report, PDFs | `labs/week01/lab1_build_database/` |
+| Wednesday lab (L1): code, data, outputs, manual, report, PDFs | `labs/week01/lab2_joins_having/` |
+| Report template (placeholders filled from `outputs/` by `code/make_docs.py`) | `labs/week01/<lab>/code/solutions.src.md` |
+| Website patch (PDF links, lesson plans, explanation boxes) | `web/content/patch_labs_week01.py` |
+| Checks (brief section 6) | `labs/week01/check_week01_labs.py` |
+
+Rebuild order: lab script → `code/make_docs.py` (writes `report.md`, brands both PDFs) → `python web/content/patch_labs_week01.py` → `python labs/week01/check_week01_labs.py`.
+
+## Problems found and fixed
+
+| # | Where | Problem a student would hit | Fix |
+| --- | --- | --- | --- |
+| 1 | Tue lab, Step 10 onwards | Pooja's L119 is accepted in Step 10, so every later result uses 17 loans. Notes and Monday examples use 16, so Education shows 3 loans (not 2) and averages 178.3 (not 230), and Rajasthan appears in the state table. A student comparing with the notes would think they made a mistake. | The script runs the steps strictly in order; the report says at the top and at each affected step that results include L119, and explains each difference (Steps 14, 16, 17c; Checkpoints 11 and 13). The Tue tab's docs box says the same. |
+| 2 | Wed lab, Part 1 | The Wed tab said "the full database from Tuesday is loaded", but it loads the 16-loan database without L119. A student reusing Tuesday's `loans.db` in DB Browser would get 17, 17, 204 and 0 instead of 16, 17, 192 and 1. | Day header reworded ("Tuesday's database, as built by Steps 1–6 (12 borrowers, 16 loans, 10 states)"). The manual's "Get the database ready" section gives three routes, including `DELETE FROM loans WHERE loan_id = 'L119';`. The report shows the real counts with L119 kept (`part1_if_L119_kept.csv`), and the manual's troubleshooting table names the symptom. |
+| 3 | Tue and Wed tabs | No 60-minute lesson plan table on the lab days (the brief requires one per session), and the lesson-plan highlight followed the timer on Monday only. | Added Minutes · Station · Faculty does · Students do tables to both days (7 rows, 3 rows; they add up to 60 minutes and match the stations' `data-min`). The highlight now follows the timer on whichever day is open. |
+| 4 | Tue manual, Part 3 | 38 INSERT lines: typing them would take most of the hour. | The manual says not to type them and where to copy them from (PDF, website Step boxes, `week01_society.sql`, Copy-script button). |
+| 5 | Tue manual, Part 1 | Python's `sqlite3` does not enforce foreign keys unless `PRAGMA foreign_keys = ON` is run on every connection, so B99's loan would be silently accepted in Jupyter. | The Jupyter setup cell runs the PRAGMA, the manual's DB Browser route checks the Edit Pragmas tab, and the report's *Common errors* shows the real silent acceptance. |
+| 6 | Tue manual, DB Browser route | DB Browser wraps each Execute in its own transaction; a script with `BEGIN;` may stop with "cannot start a transaction within a transaction". | Troubleshooting note: delete `BEGIN;`/`COMMIT;` and let **Write Changes** act as COMMIT. (Not tested: DB Browser is not installed on this machine; see *Not verified*.) |
+| 7 | Tue lab, "your turn" steps 13 and 15 | The explanation box would show the answer table before the student tries. | On the website the box for Steps 13 and 15 appears only after a correct **Check** or **Show a solution**; for the four predict steps (7–10) it appears after **Run**, so predictions are made first. |
+| 8 | Wed challenges | Same spoiler issue. | `#chExpl` appears only after a correct Check or Show a solution, hides again when another challenge is opened, and reappears for challenges already marked done. |
+| 9 | Reports | Accepted inserts showed `NULL` in the error column, which reads like a database value. | The scripts write `(no error)` / `(none)`. |
+| 10 | Wed report, chart | The default-rate chart's axis ran to 1.2, a share that cannot exist. | Ticks stop at the largest value. |
+| 11 | Wed outputs | File names were mangled (`ch01_borrowein_maharashtra.csv`) by a replace of "rs ". | Regex on the whole word; outputs regenerated. |
+| 12 | Tue report, Step 15 | `5.449999999999999` in the CSV looks like a mistake to a beginner. | The report prints 5.45 and explains binary rounding and `ROUND(…, 2)`. |
+| 13 | Jargon | Words used before being explained. | Each is defined where first used: alias, aggregate, transaction, lookup table, orphan loan, anti-join, CROSS JOIN, NULL, PRAGMA, provisions. |
+| 14 | Common errors | The manuals' troubleshooting tables quoted error messages from memory. | Every message is now produced by the scripts (`outputs/common_errors.csv` in both labs) and the tables were checked against them: `ambiguous column name: borrower_id`, `misuse of aggregate: SUM()`, `no such column: l.amount`, `no such table: loan`, `table borrowers already exists`, `UNIQUE constraint failed: borrowers.borrower_id`. |
+
+## Numbers checked against the outputs
+
+- Tue: 38 rows (12 + 16 + 10); Steps 7–9 rejected with `UNIQUE constraint failed: loans.loan_id`, `FOREIGN KEY constraint failed`, `CHECK constraint failed: amount > 0`; loans 16 → 17 after Step 10; Step 16 has 10 states with Punjab 650 (n = 1) first; Step 17a drops Punjab, Bihar and West Bengal.
+- Wed: 16 / 17 / 192 / 1; Challenge 3 = 4; Challenge 5 = Agriculture 1295, Housing 920, MSME 610; Challenge 10 excludes Tamil Nadu (exactly 400); Challenge 12 West 1410 … East 140; missing ON on states gives 160 rows and 37,250 (10 × 3,725).
+- All report tables are filled from the CSVs by `make_docs.py`; the website boxes are cut from the same `report.md`, so the three cannot disagree.
+
+## Timing
+
+- Tuesday: 5 + 12 + 8 + 8 + 10 + 12 + 5 = 60 minutes; 17 steps, most are paste-and-run. The two "your turn" queries and Step 17 are the only writing tasks.
+- Wednesday: 8 + 40 + 12 = 60 minutes. Seven Basic/Intermediate challenges in 40 minutes is about 5 minutes each; the five Advanced challenges are optional in class and set as homework, as the page already says.
+
+## Browser test
+
+The patched page was driven in headless Edge (Playwright): all 17 Tuesday steps run in order (Steps 7–9 rejected with the messages above, Step 10 accepted, panel ends at 12 / 17 / 10), the explanation boxes behave as described in items 7 and 8, and there are no JavaScript errors. The only console messages are two "file not found" errors for chart images inside the explanation boxes: they point to `labs/week01/<lab>/outputs/*.png`, which exists once the owner copies `labs/` next to the page, and the images remove themselves if missing.
+
+## Not verified
+
+- DB Browser for SQLite is not installed on this machine, so the menu clicks and its handling of `BEGIN`/`COMMIT` follow the documented interface of version 3.12/3.13 and were not tried by hand. Worth a 5-minute check on one lab PC before class.
+- Re-running `web/build_week01.py` (tested on a copy) changes some Monday teaching blocks compared with the current page, probably because later patches edited them after the last build. This was already so before this work; the owner should rerun the later patches after any rebuild. The lab additions survive a rebuild (tested on a copy); run `patch_labs_week01.py` again after any rebuild anyway.

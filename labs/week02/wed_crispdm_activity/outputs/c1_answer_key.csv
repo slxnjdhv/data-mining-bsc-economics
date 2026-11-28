@@ -1,0 +1,19 @@
+card,phase,crisp_dm_task
+1,Business understanding,Determine business objectives
+2,Business understanding,Assess situation
+3,Business understanding,Determine data mining goals
+4,Data understanding,Describe data
+5,Data understanding,Explore data
+6,Data understanding,Verify data quality
+7,Data preparation,Construct data
+8,Data preparation,Integrate data
+9,Data preparation,Clean data
+10,Modelling,Generate test design
+11,Modelling,Build model
+12,Modelling,Assess model
+13,Evaluation,Evaluate results
+14,Evaluation,Evaluate results
+15,Evaluation,Review process
+16,Deployment,Plan deployment
+17,Deployment,Plan monitoring and maintenance
+18,Deployment,Produce final report

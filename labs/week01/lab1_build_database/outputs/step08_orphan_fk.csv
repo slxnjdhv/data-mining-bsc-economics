@@ -1,0 +1,2 @@
+statement,result,sqlite_error,python_exception,loans_before,loans_after
+"INSERT INTO loans VALUES('L117','B99',100,'MSME',10.0,'Active');",Rejected,FOREIGN KEY constraint failed,IntegrityError,16,16
