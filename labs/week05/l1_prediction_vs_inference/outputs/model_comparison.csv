@@ -1,0 +1,4 @@
+model,R2_train,RMSE_train,MAE_train,R2_test,RMSE_test,MAE_test
+Baseline: training mean,0.0,8.01,6.43,-0.02,8.61,7.27
+Linear regression,0.49,5.71,4.44,0.51,5.97,4.49
+"Decision tree, depth 3",0.51,5.6,4.43,0.29,7.2,5.64

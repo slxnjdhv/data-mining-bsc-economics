@@ -8,6 +8,8 @@ WEEKS = [  # (week, topic, page) — a week appears only once its page exists
     ("01", "Databases, keys and SQL", "web/week01_databases_sql.html"),
     ("02", "Data warehouses, ETL, OLAP and the data mining process", "web/week02_warehouses_olap.html"),
     ("03", "Data cleaning, feature engineering and project kick-off", "web/week03_data_cleaning.html"),
+    ("04", "Exploratory data analysis, dashboards and data preparation", "web/week04_eda_dashboards.html"),
+    ("05", "Prediction vs causal inference; regression and a first tree", "web/week05_prediction_vs_causation.html"),
 ]
 
 def standalone(src):

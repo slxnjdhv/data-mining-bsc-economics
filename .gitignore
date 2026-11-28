@@ -8,3 +8,5 @@ OBE_*.xlsx
 *_Marks*.xlsx
 data/uci/*.zip
 data/uci/*/
+labs/**/outputs/cache/
+labs/**/*.csv.gz

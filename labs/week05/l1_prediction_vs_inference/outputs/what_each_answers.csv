@@ -1,0 +1,4 @@
+question,linear regression,decision tree (depth 3)
+Predict stunting in a district we have not seen,"test RMSE 5.97 pp, MAE 4.49 pp","test RMSE 7.20 pp, MAE 5.64 pp"
+"Which conditions go with stunting, holding the others fixed?","coefficients, standard errors, p-values (associations, not causes)",split rules and importances (no standard errors)
+What would happen if a policy raised one feature?,not answered: no research design for a causal effect,not answered: not a causal model

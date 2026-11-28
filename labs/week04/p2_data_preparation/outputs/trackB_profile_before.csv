@@ -1,0 +1,10 @@
+,count
+invoice lines,1067371
+exact duplicate lines,34335
+cancellation lines (invoice starts with C),19494
+lines with quantity < 0,22950
+lines with price = 0,6202
+lines with price < 0,5
+lines with no Customer ID,243007
+lines with no Description,4382
+invoices starting with A (bad-debt adjustments),6

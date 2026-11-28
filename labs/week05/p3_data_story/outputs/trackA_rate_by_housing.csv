@@ -1,0 +1,4 @@
+housing,applicants,bad,bad_rate,ci_low,ci_high
+for free,108,44,0.407,0.315,0.5
+rent,179,70,0.391,0.32,0.463
+own,713,186,0.261,0.229,0.293

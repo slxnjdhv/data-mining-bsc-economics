@@ -1,0 +1,7 @@
+measure,raw (both sheets),clean sales file,clean customer file
+invoice lines,"1,067,371","1,003,357","776,596"
+invoices,"53,628","39,516","36,594"
+customers with an ID,"5,942","5,852","5,852"
+revenue (GBP million),19.29,19.64,17.07
+first date,2009-12-01,2009-12-01,2009-12-01
+last date,2011-12-09,2011-12-09,2011-12-09

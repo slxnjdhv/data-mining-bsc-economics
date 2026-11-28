@@ -1,0 +1,307 @@
+<div class="bar">
+  <div class="wrap">
+    <div class="days" role="tablist" aria-label="Day">
+      <a href="#mon" data-day="mon" role="tab">Mon · Theory</a>
+      <a href="#tue" data-day="tue" role="tab">Tue · Lab L1</a>
+      <a href="#wed" data-day="wed" role="tab">Wed · Studio M2</a>
+      <a href="#notes" data-day="notes" role="tab">Notes</a>
+    </div>
+    <nav id="nav" aria-label="Stations"></nav>
+    <div class="timer" aria-live="polite">
+      <span class="lbl note">Class</span><output id="clock">00:00</output>
+      <button class="btn small" id="tStart">Start</button>
+      <button class="btn small" id="tReset" title="Reset timer">Reset</button>
+      <button class="btn small teachbtn" id="teachBtn" aria-pressed="false" title="Projector view: large text, points one by one, teacher notes. Keys: right arrow next, left arrow back, A answer">Teach mode</button>
+    </div>
+  </div>
+</div>
+
+<header class="wrap hero" id="top">
+  <div>
+    <div class="eyebrow">Data Mining · B.Sc. Economics · Week 5 · 3 sessions of 1 hour</div>
+    <h1>Predict, or explain?</h1>
+    <p class="lede">You already know OLS as a tool for estimating effects: β̂. This week the same regression becomes a <b>prediction machine</b>: ŷ. You learn when a question needs a prediction and when it needs a cause, how to judge a predictor on data it has never seen, why flexible models overfit, and how a decision tree asks its questions. Then your project team turns its data into a story for a decision maker.</p>
+    <div class="meta">
+      <span class="chip">Module 3 · CO3: Build classification models and contrast ML prediction with econometric inference</span>
+      <span class="chip">Lab data: NFHS-5, 341 Phase 1 districts (real)</span>
+      <span class="chip">Studio: Milestone M2 due</span>
+    </div>
+  </div>
+  <div class="term" aria-label="Animation: the same regression line read as a slope (beta-hat) and as a prediction (y-hat)">
+    <div class="q" id="heroCap">341 districts: women with low BMI (%) and child stunting (%)</div>
+    <div class="plotbox" style="border:0;background:transparent;padding:0"><svg id="heroPlot" viewBox="0 0 420 250" role="img" aria-label="Scatter of district stunting against women's low BMI with a fitted line"></svg></div>
+  </div>
+  <div class="daycards" style="grid-column:1/-1;margin-top:4px">
+    <a class="daycard" href="#mon" data-day="mon"><b>Monday · Theory</b><span>The prediction task, ŷ versus β̂, train/test error, overfitting, a first decision tree</span></a>
+    <a class="daycard" href="#tue" data-day="tue"><b>Tuesday · Lab L1</b><span>OLS and a decision tree on the same NFHS-5 districts: what each answers</span></a>
+    <a class="daycard" href="#wed" data-day="wed"><b>Wednesday · Studio P3</b><span>EDA notebook, one-page dashboard, three findings: Milestone M2</span></a>
+    <a class="daycard" href="#notes" data-day="notes"><b>Notes</b><span>Detailed notes with real outputs, practice questions and answers</span></a>
+  </div>
+</header>
+
+<main>
+<!-- ======================= MONDAY ======================= -->
+<div class="day" data-day="mon" id="mon">
+<div class="wrap dayhead"><div class="eyebrow">Monday · theory · 60 minutes</div><h2>The prediction task and prediction versus causal inference</h2><p>Eight timed stations. Start the class timer in the bar: the station you should be on lights up. Press Teach mode to project: key points appear one at a time and teacher notes show.</p>
+<!--plan:mon--><p class="keys">Keys: right arrow shows the next point or station, left arrow goes back, A shows the answer to "Ask the class".</p></div>
+
+<section class="station wrap" id="s1" data-min="7">
+  <div class="st-head"><span class="st-num">Station 1 · 7 min</span><h2>The prediction task: target, features, training, prediction</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>In <b>supervised learning</b> we learn from past cases whose answer we know. The answer is the <b>target</b> (y); the columns we use are the <b>features</b> (X). We <b>train</b> a model on the past and use it to <b>predict</b> ŷ for a new case. A numeric target makes it a <b>regression</b> task; a category target makes it a <b>classification</b> task.</p>
+    <div class="econ"><b>Economics link:</b> in econometrics you called y the dependent variable and X the explanatory variables. Same objects; this week the purpose changes from explaining to predicting.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Label the table · five past borrowers and one new applicant (fictional)</div>
+    <div class="row" role="group" aria-label="Choose the target">
+      <button class="btn" data-tgt="default" aria-pressed="true">Target: default (classification)</button>
+      <button class="btn" data-tgt="amount" aria-pressed="false">Target: loan amount (regression)</button>
+      <button class="btn primary" id="vocTrain">1 Train</button>
+      <button class="btn primary" id="vocPredict">2 Predict the new applicant</button>
+      <button class="btn" id="vocReset">Reset</button>
+    </div>
+    <div class="tbl-wrap" id="vocT"></div>
+    <div class="msg info" id="vocMsg">Pick a target, then press Train.</div>
+  </div>
+</section>
+
+<section class="station wrap" id="s2" data-min="8">
+  <div class="st-head"><span class="st-num">Station 2 · 8 min</span><h2>ŷ problems and β̂ problems</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>Mullainathan and Spiess (2017), in plain words: some questions ask <b>what will happen</b> to a new case (a <b>ŷ problem</b>, judged by prediction error); others ask <b>what would happen if we changed something</b> (a <b>β̂ problem</b>, judged by whether the estimate is causal). The same regression can be used for both, but it is judged differently.</p>
+    <div class="econ"><b>Economics link:</b> "which borrowers will default?" is a ŷ problem; "does microcredit raise business profits?" is a β̂ problem, answered with randomised evaluations.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Prediction or causation? · sort each question</div>
+    <div id="sortQ" class="sortgrid"></div>
+    <div class="row"><span class="count" id="sortN">0 / 10</span><span class="note">sorted correctly</span><button class="btn" id="sortReset">Reset</button></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s3" data-min="7">
+  <div class="st-head"><span class="st-num">Station 3 · 7 min</span><h2>Good predictions, meaningless coefficients (and the reverse)</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>When features move together, many different sets of coefficients predict almost equally well, so a good predictor's <b>coefficients can be unstable</b>. And a precise causal estimate can come with a <b>tiny R²</b>, because the cause explains only a small part of why outcomes differ.</p>
+    <div class="econ"><b>Economics link:</b> richer districts have more electricity, clean fuel, schooling and sanitation at once. A regression cannot tell their separate roles apart well, even when it predicts stunting well.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Resample the districts · 7-feature OLS on a random 75% of the 341 NFHS-5 districts, refitted in your browser</div>
+    <div class="row"><button class="btn primary" id="bootOne">Resample once</button><button class="btn" id="bootMany">Resample 20 times</button><button class="btn" id="bootReset">Reset</button><span class="note" id="bootN">0 fits</span></div>
+    <div class="plotbox"><svg id="bootPlot" viewBox="0 0 720 230" role="img" aria-label="Coefficients of three features across refits, and the test error of each fit"></svg></div>
+    <div class="grid2">
+      <div class="msg info" id="bootMsg">Press Resample. Each fit adds a dot per coefficient, and its test RMSE on the other 25%.</div>
+      <div><div class="lab-title">A simulated randomised trial (2,000 households)</div><div class="tbl-wrap" id="rctT"></div><p class="note">Simulated, seeded data: microcredit offered at random to half the households. The effect is measured precisely; R² is tiny.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s4" data-min="8">
+  <div class="st-head"><span class="st-num">Station 4 · 8 min</span><h2>Linear regression as a prediction model: R², RMSE and MAE</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>Fit the line on the <b>training</b> districts only, then predict the <b>test</b> districts. <b>In-sample R²</b> says how well the line fits the points it was fitted to. <b>RMSE</b> and <b>MAE</b> on the test set say how far off its predictions are for new districts, in percentage points.</p>
+    <div class="econ"><b>Economics link:</b> a nutrition programme that wants to know where stunting is likely highest in districts not yet surveyed needs a good ŷ, measured out of sample.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Fit on training districts, predict test districts · NFHS-5, 341 Phase 1 districts</div>
+    <div class="row">
+      <label class="f">feature<select id="lrX"></select></label>
+      <button class="btn primary" id="lrSplit">New random split</button>
+      <button class="btn" id="lrRes" aria-pressed="false">Show test errors</button>
+    </div>
+    <div class="plotbox"><svg id="lrPlot" viewBox="0 0 720 300" role="img" aria-label="Scatter of stunting against the chosen feature, training points in blue and test points in orange, with the fitted line"></svg></div>
+    <div class="statrow" id="lrStats"></div>
+    <p class="note">Blue: 75% training districts. Orange: 25% test districts, not used to fit the line. Baseline = predict the training mean for every district.</p>
+  </div>
+</section>
+
+<section class="station wrap" id="s5" data-min="9">
+  <div class="st-head"><span class="st-num">Station 5 · 9 min</span><h2>Overfitting: when a better fit predicts worse</h2><span class="level lv-adv">Advanced</span></div>
+  <div class="explain">
+    <p>Raise the flexibility of a model and its <b>training error</b> always falls. Its <b>test error</b> falls at first and then rises: past that point the model is fitting <b>noise</b>. This is <b>overfitting</b>. Too little flexibility is <b>underfitting</b>.</p>
+    <div class="econ"><b>Economics link:</b> crop yields rise with rainfall up to a point and then fall in a flood year. A straight line misses that; a wiggly curve through every village's yield invents patterns that next year will not repeat.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Overfitting slider · simulated yields of 14 training farms and 60 test farms</div>
+    <div class="row">
+      <label class="f">polynomial degree <output id="polyDo">1</output><input type="range" id="polyD" min="0" max="12" step="1" value="1"></label>
+      <button class="btn primary" id="polyPlay">Play 0 → 12</button>
+      <button class="btn" id="polyTest" aria-pressed="false">Show test farms</button>
+    </div>
+    <div class="grid2">
+      <div class="plotbox"><svg id="polyPlot" viewBox="0 0 400 260" role="img" aria-label="Yield against rainfall with the fitted polynomial"></svg></div>
+      <div class="plotbox"><svg id="polyErr" viewBox="0 0 400 260" role="img" aria-label="Training and test error against polynomial degree"></svg></div>
+    </div>
+    <div class="msg info" id="polyMsg"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s6" data-min="7">
+  <div class="st-head"><span class="st-num">Station 6 · 7 min</span><h2>The train/test split, and why the test set is touched once</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>Split the data <b>before</b> modelling, with a fixed <b>random seed</b>. The test set stands in for the future. Because the split is random, the <b>test error is itself uncertain</b>. And if you use the test set to choose between models, it stops being new data: <b>touch it once</b>, at the end.</p>
+    <div class="econ"><b>Economics link:</b> a forecaster who tunes a model until it fits last year's inflation perfectly, and then reports that fit, has not shown that the model forecasts.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Split shuffler · the same 7-feature linear model, a new random 75/25 split each time</div>
+    <div class="row"><button class="btn primary" id="shufOne">Shuffle once</button><button class="btn" id="shufMany">Run 30 splits</button><button class="btn" id="shufReset">Reset</button><span class="note" id="shufN">0 splits</span></div>
+    <div class="grid2">
+      <div><div class="lab-title">Which districts are in the test set (orange)</div><div class="splitgrid" id="shufGrid" aria-label="341 squares, one per district; orange squares are in the test set"></div></div>
+      <div><div class="lab-title">Test RMSE of each split (percentage points)</div><div class="plotbox"><svg id="shufPlot" viewBox="0 0 400 200" role="img" aria-label="Dot plot of test RMSE across splits"></svg></div></div>
+    </div>
+    <div class="msg info" id="shufMsg">Press Shuffle.</div>
+  </div>
+</section>
+
+<section class="station wrap" id="s7" data-min="8">
+  <div class="st-head"><span class="st-num">Station 7 · 8 min</span><h2>A first decision tree</h2><span class="level lv-adv">Advanced</span></div>
+  <div class="explain">
+    <p>A <b>decision tree</b> asks one yes/no question at a time ("is the EMI share at most 46.5%?"). Each question is chosen to make the groups as <b>pure</b> as possible, measured by <b>Gini impurity</b>. The final groups are <b>leaves</b>; a leaf predicts its majority class or its average.</p>
+    <div class="econ"><b>Economics link:</b> a loan officer's checklist ("salary above X? existing EMIs below Y?") is a hand-made tree. A learnt tree finds the questions and cut-offs from past data.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Grow a tree · 16 fictional loan applicants (red = defaulted)</div>
+    <div class="row"><button class="btn primary" id="treeGrow">Grow one split</button><button class="btn" id="treePredict">Predict a new applicant</button><button class="btn" id="treeReset">Reset</button></div>
+    <div class="grid2">
+      <div class="plotbox"><svg id="treePlot" viewBox="0 0 400 300" role="img" aria-label="Applicants by monthly income and EMI share, with split lines"></svg></div>
+      <div><div class="treeview" id="treeView"></div><div class="msg info" id="treeMsg">Root: all 16 applicants in one group.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s8" data-min="6">
+  <div class="st-head"><span class="st-num">Station 8 · 6 min</span><h2>Prediction policy problems, and an exit ticket</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>Kleinberg, Ludwig, Mullainathan and Obermeyer (2015) pointed out that many policy decisions are <b>prediction policy problems</b>: like deciding whether to carry an umbrella, they need a good forecast, not a causal effect. Prediction helps target; whether a programme works is still a causal question.</p>
+    <div class="econ"><b>Economics link:</b> predicting loan default and forecasting crop yields are ŷ problems; estimating the effect of microfinance or of a fertiliser subsidy is a β̂ problem.</div>
+  </div>
+  <div class="lab"><div class="lab-title">Exit ticket · 5 questions</div><div id="exitQ" style="display:grid;gap:10px"></div><div class="msg info" id="exitScore">Answer all five.</div></div>
+</section>
+</div>
+
+<!-- ======================= TUESDAY ======================= -->
+<div class="day" data-day="tue" id="tue" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 guided · 60 minutes</div><h2>The same data, two questions: OLS and a decision tree</h2><p>14 guided steps on real NFHS-5 data for 341 Phase 1 districts. Read OLS the econometric way, use it as a predictor, grow a tree, watch it overfit, and write what each model can and cannot answer. Each step shows the code and, under it, the real output with an explanation.</p>
+<!--plan:tue--></div>
+<!--docs:tue-->
+
+<section class="station wrap" id="t1" data-min="6">
+  <div class="st-head"><span class="st-num">Part 1 · 6 min</span><h2>Set up and reshape the data</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>Open Jupyter in the <code>code</code> folder of <code>l1_prediction_vs_inference</code>. Type or paste each step into a new cell and run it with Shift+Enter. Compare your output with the expected output under each step.</p>
+  <div class="econ"><b>Install (open source):</b> Anaconda Distribution (anaconda.com/download) includes Python, pandas, matplotlib, scikit-learn, statsmodels and Jupyter. Without Anaconda: <code>pip install pandas numpy matplotlib scikit-learn statsmodels jupyterlab</code>. LibreOffice Calc (libreoffice.org) opens the CSV outputs.</div></div>
+  <div class="lab" data-l1steps="1,2"></div>
+</section>
+<section class="station wrap" id="t2" data-min="6">
+  <div class="st-head"><span class="st-num">Part 2 · 6 min</span><h2>Look first, then split</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="3,4"></div>
+</section>
+<section class="station wrap" id="t3" data-min="10">
+  <div class="st-head"><span class="st-num">Part 3 · 10 min</span><h2>The econometric reading: OLS with statsmodels</h2><span class="level lv-mid">L1 guided</span></div>
+  <div class="lab" data-l1steps="5"></div>
+</section>
+<section class="station wrap" id="t4" data-min="8">
+  <div class="st-head"><span class="st-num">Part 4 · 8 min</span><h2>The same model as a predictor</h2><span class="level lv-mid">L1 guided</span></div>
+  <div class="lab" data-l1steps="6,7"></div>
+</section>
+<section class="station wrap" id="t5" data-min="10">
+  <div class="st-head"><span class="st-num">Part 5 · 10 min</span><h2>A decision tree of depth 3</h2><span class="level lv-mid">L1 guided</span></div>
+  <div class="lab" data-l1steps="8,9,10"></div>
+</section>
+<section class="station wrap" id="t6" data-min="6">
+  <div class="st-head"><span class="st-num">Part 6 · 6 min</span><h2>Overfitting with real data</h2><span class="level lv-mid">L1 guided</span></div>
+  <div class="lab" data-l1steps="11"></div>
+</section>
+<section class="station wrap" id="t7" data-min="6">
+  <div class="st-head"><span class="st-num">Part 7 · 6 min</span><h2>Split again: errors vary, coefficients wobble</h2><span class="level lv-adv">L1 guided</span></div>
+  <div class="lab" data-l1steps="12,13"></div>
+</section>
+<section class="station wrap" id="t8" data-min="8">
+  <div class="st-head"><span class="st-num">Part 8 · 8 min</span><h2>Put it together: the written comparison</h2><span class="level lv-adv">L1 guided</span></div>
+  <div class="lab" data-l1steps="14"></div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">Your written comparison (saved in this browser)</div>
+    <div class="buitem"><label class="f" for="wc1"><b>1. Which model predicts better?</b> <span>quote the test RMSE and MAE</span></label><textarea id="wc1" data-k="wc1"></textarea></div>
+    <div class="buitem"><label class="f" for="wc2"><b>2. Which comes closer to a policy question, and what exactly does it tell you?</b></label><textarea id="wc2" data-k="wc2"></textarea></div>
+    <div class="buitem"><label class="f" for="wc3"><b>3. What can neither model tell us, and what study would?</b></label><textarea id="wc3" data-k="wc3"></textarea></div>
+    <div class="row"><button class="btn primary" id="wcDl">Download as Markdown</button><button class="btn" id="wcEx" aria-pressed="false">Show the model answer</button><span class="note" id="wcNote"></span></div>
+    <div class="msg info" id="wcAns" hidden></div>
+  </div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">Before you leave</div>
+    <ul class="checklist" id="tueDone">
+      <li><input type="checkbox" id="td1"> <label for="td1"><code>model_comparison.csv</code>, <code>depth_curve.csv</code>, <code>split_runs.csv</code>, <code>coef_stability.csv</code> and four charts are in <code>outputs/</code></label></li>
+      <li><input type="checkbox" id="td2"> <label for="td2">Kernel → Restart and Run All works without errors</label></li>
+      <li><input type="checkbox" id="td3"> <label for="td3">The written comparison is in a Markdown cell at the end of the notebook</label></li>
+      <li><input type="checkbox" id="td4"> <label for="td4">Notebook and outputs pushed to your GitHub lab portfolio, folder <code>week05/</code></label></li>
+    </ul></div>
+</section>
+</div>
+
+<!-- ======================= WEDNESDAY ======================= -->
+<div class="day" data-day="wed" id="wed" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Wednesday · Project Studio P3 · 60 minutes · teams of 3–4 · Milestone M2 due</div><h2>Data understanding and story: Milestone M2</h2><p>Finish the EDA notebook, build a one-page dashboard, write three findings for your decision maker in careful non-causal language, check another team's work with the rubric, and submit. The worked example is Track A, German Credit, with real numbers. Everything you type here is saved in this browser and can be downloaded.</p>
+<!--plan:wed--></div>
+<!--docs:wed-->
+
+<section class="station wrap" id="w1" data-min="5">
+  <div class="st-head"><span class="st-num">Station 1 · 5 min</span><h2>The brief: what M2 is</h2><span class="level lv-basic">Project</span></div>
+  <div class="explain"><p>M2 is CRISP-DM phase 2, <b>data understanding</b>, in three parts: an <b>EDA notebook</b>, a <b>one-page dashboard</b> and <b>three findings</b>. Below is the worked Track A dashboard, drawn entirely with matplotlib.</p></div>
+  <div class="lab"><div class="crisp" id="crisp"></div><img class="dash" data-img="trackA_dashboard" alt="One-page dashboard for Track A: default rates by checking status, duration and credit history, and loan amounts"></div>
+</section>
+
+<section class="station wrap" id="w2" data-min="15">
+  <div class="st-head"><span class="st-num">Station 2 · 15 min</span><h2>The EDA notebook</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>Build the notebook in eight sections. For every rate by group, show <b>n</b> and a <b>95% interval</b>: p ± 1.96 × √(p(1 − p)/n). Try the explorer: the real German Credit default rates by category, with their intervals.</p></div>
+  <div class="lab">
+    <div class="lab-title">Default-rate explorer · UCI German Credit, 1,000 applicants (real)</div>
+    <div class="row" id="gcBtns" role="group" aria-label="Column"></div>
+    <div id="gcBars" class="ratebars"></div>
+    <div class="msg info" id="gcMsg"></div>
+  </div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">EDA checklist (saved in this browser)</div><ul class="checklist" id="edaCheck"></ul></div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">Starter code from the worked example, with the real output</div><div id="edaCode"></div></div>
+</section>
+
+<section class="station wrap" id="w3" data-min="15">
+  <div class="st-head"><span class="st-num">Station 3 · 15 min</span><h2>The one-page dashboard (matplotlib)</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>One page, one message: a <b>message title</b>, at most <b>four number tiles</b> and <b>four charts</b>, and a <b>source line</b>. Copy the template, change the tiles and charts for your track, and save as PNG.</p></div>
+  <div class="lab">
+    <div class="lab-title">Dashboard check · tick each one on your own page</div>
+    <ul class="checklist" id="dashCheck"></ul>
+    <div id="dashCode"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="w4" data-min="12">
+  <div class="st-head"><span class="st-num">Station 4 · 12 min</span><h2>Three findings, in non-causal language</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>Each finding: <b>what we see</b> (number and n), <b>compared with what</b>, <b>so what</b> for the decision, and a <b>caveat</b>. Project data are observational, so describe patterns, not effects.</p></div>
+  <div class="lab">
+    <div class="lab-title">Causal or descriptive? · click the right label</div>
+    <div id="cdQ" class="sortgrid"></div>
+    <div class="row"><span class="count" id="cdN">0 / 8</span><span class="note">labelled correctly</span><button class="btn" id="cdReset">Reset</button></div>
+  </div>
+  <div class="lab" style="margin-top:12px">
+    <div class="lab-title">Your three findings (saved in this browser)</div>
+    <div class="row"><button class="btn" id="fdEx" aria-pressed="false">Show the Track A example</button><button class="btn primary" id="fdDl">Download findings.md</button><span class="note" id="fdNote"></span></div>
+    <div id="fdForm" style="display:grid;gap:12px"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="w5" data-min="8">
+  <div class="st-head"><span class="st-num">Station 5 · 8 min</span><h2>Peer check with the M2 rubric</h2><span class="level lv-basic">Project</span></div>
+  <div class="explain"><p>Swap with the team next to you. Score their M2 on the course's 3-point scale and tell them the one thing to fix first. Click a cell to score.</p></div>
+  <div class="lab"><div class="tbl-wrap" id="m2Rubric"></div><div class="msg info" id="rubMsg">Click one level in each row.</div></div>
+</section>
+
+<section class="station wrap" id="w6" data-min="5">
+  <div class="st-head"><span class="st-num">Station 6 · 5 min</span><h2>M2 checklist and submit</h2><span class="level lv-basic">Project</span></div>
+  <div class="grid2">
+    <div class="lab"><div class="lab-title">M2 checklist (saved in this browser)</div><ul class="checklist" id="m2Check"></ul><div class="msg info" id="m2Msg"></div></div>
+    <div class="lab"><div class="lab-title">What to push to <code>m2/</code></div><ul class="plain"><li><code>eda.ipynb</code>: runs with Restart and Run All</li><li><code>m2_dashboard.png</code> (and PDF if you like)</li><li><code>findings.md</code>: the three findings</li><li><code>data_dictionary.csv</code>: updated from M1</li></ul>
+      <div class="msg info">Next week the lectures move to classification (Naive Bayes, kNN, logistic regression), with Quiz 2 on Module 2 on Tuesday. The project returns in Week 8 with Studio P4 and Milestone M3.</div></div>
+  </div>
+</section>
+</div>
+<!--notes-day-->
+</main>
+
+<footer class="wrap">
+  <p>Week 5 of Data Mining for B.Sc. Economics: Monday theory (prediction versus causal inference), Tuesday Lab L1 (OLS and a decision tree on NFHS-5 districts), Wednesday Project Studio P3 (data understanding and story, Milestone M2). Data: NFHS-5 district fact sheets (IIPS/MoHFW), compiled by Pratap Vardhan, CC BY 4.0, Phase 1 districts only; UCI Statlog German Credit (Hofmann 1994, CC BY 4.0). The loan applicants in Stations 1 and 7 are fictional; the farm yields in Station 5 and the trial in Station 3 are simulated with fixed seeds. All for teaching only.</p>
+</footer>

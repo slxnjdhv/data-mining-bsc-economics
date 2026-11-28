@@ -1,0 +1,6 @@
+credit_history,applicants,bad,bad_rate,ci_low,ci_high
+no credits / all paid duly,40,25,0.625,0.475,0.775
+all paid duly at this bank,49,28,0.571,0.433,0.71
+existing paid duly so far,530,169,0.319,0.279,0.359
+delay in the past,88,28,0.318,0.221,0.415
+critical account / credits elsewhere,293,50,0.171,0.128,0.214

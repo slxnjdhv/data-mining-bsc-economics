@@ -1,0 +1,11 @@
+purpose,applicants,bad,bad_rate,ci_low,ci_high
+education,50,22,0.44,0.302,0.578
+others,12,5,0.417,0.138,0.696
+car (new),234,89,0.38,0.318,0.443
+repairs,22,8,0.364,0.163,0.565
+business,97,34,0.351,0.256,0.445
+domestic appliances,12,4,0.333,0.067,0.6
+furniture/equipment,181,58,0.32,0.252,0.388
+radio/television,280,62,0.221,0.173,0.27
+car (used),103,17,0.165,0.093,0.237
+retraining,9,1,0.111,0.0,0.316

@@ -1,0 +1,7 @@
+step,problem,action,rows_before,rows_removed,rows_after,value_removed_gbp
+4,"exact duplicate lines, incl. the 1-9 Dec 2010 overlap of the two sheets",drop_duplicates on all 8 columns,1067371,34335,1033036,431717
+5,"cancellations (C invoices) are returns, not sales",moved to trackB_cancellations.csv.gz,1033036,19104,1013932,-1462051
+6,quantity <= 0 outside cancellations: stock adjustments at price 0,dropped,1013932,3393,1010539,0
+7,"price <= 0: free samples, unknown items, bad-debt adjustments",dropped,1010539,2626,1007913,-158676
+8,"non-product codes (postage, fees, manual, test, vouchers)",dropped from product sales,1007913,4556,1003357,832399
+9,no Customer ID (guest checkouts or missing records),kept in sales file; dropped from customer file,1003357,226761,776596,2575279

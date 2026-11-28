@@ -1,0 +1,95 @@
+/* ---- Week 5 additions (lab cards and studio from Week 3, plus this week's simulations) ---- */
+.labdocs{margin-top:14px}
+.labdocs .lab{max-width:980px}
+.labdocs a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
+.labdocs a.btn.primary{color:var(--surface)}
+details.expl{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface)}
+details.expl>summary{cursor:pointer;font-weight:600;color:var(--fk)}
+details.expl[open]>summary{margin-bottom:8px}
+details.expl .expl-body{display:grid;gap:8px;font-size:.93rem}
+details.expl .expl-body p{max-width:80ch}
+details.expl .expl-body img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+pre.out{white-space:pre;overflow-x:auto;background:var(--sunk);padding:8px 10px;border-radius:6px;margin:0;font-family:var(--f-mono);font-size:.76rem;line-height:1.45;max-height:420px}
+pre.code{white-space:pre;overflow-x:auto;background:#f7f9fd;border:1px solid var(--line);border-left:3px solid var(--accent);padding:10px 12px;border-radius:6px;margin:0;font-family:var(--f-mono);font-size:.8rem;line-height:1.5}
+pre.code .kw{color:var(--accent);font-weight:600} pre.code .str{color:var(--pk)} pre.code .com{color:#6b7a86;font-style:italic} pre.code .num{color:var(--fk)}
+.step-card .copy,.tcode .copy{justify-self:start}
+.tcode{display:grid;gap:8px;margin-bottom:10px}
+pre.code,pre.out,textarea,code{font-variant-ligatures:none}
+.lessonplan table.dt td{white-space:normal}
+.quizlock .opt{pointer-events:none}
+/* plots */
+.plotbox{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px}
+.plotbox svg{width:100%;height:auto;display:block}
+.plotbox circle{transition:cx .7s cubic-bezier(.2,.8,.2,1),cy .7s cubic-bezier(.2,.8,.2,1),opacity .5s,fill .4s,r .4s}
+.plotbox line{transition:x1 .7s,x2 .7s,y1 .7s,y2 .7s}
+.plotbox path{transition:d .5s}
+.plotbox text{font-family:var(--f-body);font-size:11px;fill:var(--ink-2)}
+.plotbox line.grow{animation:grow .5s ease both}
+@keyframes grow{from{opacity:0}to{opacity:.8}}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.stat b{display:block;font-family:var(--f-display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--ink-2)}
+.stat.bad b{color:var(--bad)} .stat.good b{color:var(--good)}
+.term .plotbox text{font-size:10px}
+/* station 1: label the table */
+table.voc th .role{display:block;font-size:.68rem;font-weight:500;color:var(--ink-2);text-transform:none;letter-spacing:0}
+table.voc th.target,table.voc td.target{background:var(--bad-soft)}
+table.voc th.feature,table.voc td.feature{background:var(--accent-soft)}
+table.voc th.unknown,table.voc td.unknown{color:#aab2ba;text-decoration:line-through}
+table.voc tr.trained td{animation:trainrow .6s ease both;animation-delay:var(--d)}
+@keyframes trainrow{0%{box-shadow:inset 4px 0 0 transparent}50%{box-shadow:inset 4px 0 0 var(--accent);background:var(--hl)}100%{box-shadow:inset 4px 0 0 var(--accent)}}
+table.voc tr.newrow td{border-top:2px dashed var(--ink-2);font-weight:600}
+table.voc td.fresh-y{animation:pop .6s ease;color:var(--bad)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* sorting cards */
+.sortgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sortcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);display:grid;gap:8px;transition:border-color .3s,background .3s}
+.sortcard.ok{border-color:var(--good);background:var(--good-soft);animation:pop .4s ease}
+.sortcard.no{border-color:var(--bad);background:var(--bad-soft)}
+.sortcard .why{font-size:.84rem;color:var(--ink-2)}
+/* station 6: split grid */
+.splitgrid{display:grid;grid-template-columns:repeat(31,1fr);gap:2px}
+.splitgrid i{display:block;aspect-ratio:1;background:#c9d6f3;border-radius:2px;transition:background .4s}
+.splitgrid i.te{background:#e8792b}
+.plotbox circle.drop{transition:cy .6s cubic-bezier(.3,1.4,.5,1)}
+/* station 7: tree */
+.treeview{font-size:.82rem;overflow-x:auto;padding:4px}
+.tnode{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);display:grid;gap:2px;animation:pop .5s ease}
+.tnode span{color:var(--ink-2);font-size:.76rem}
+.tnode.leaf{background:var(--sunk)}
+.tnode.onpath{outline:3px solid #f0a500}
+.tnode .bad{color:var(--bad)} .tnode .good{color:var(--good)}
+.tkids{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding-left:10px;border-left:2px solid var(--line)}
+.tkids i{display:block;font-style:normal;font-size:.72rem;color:var(--ink-2);margin-bottom:2px}
+.plotbox .splitline{animation:drawin .6s ease both}
+@keyframes drawin{from{opacity:0}to{opacity:1}}
+.plotbox rect.region{animation:drawin .6s ease both}
+.plotbox circle.newpt{animation:pop .6s ease}
+/* Wednesday */
+.crisp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.crisp span{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface)}
+.crisp span.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.crisp i{color:var(--ink-2);font-style:normal}
+img.dash{width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.ratebars{--lab:240px;position:relative;display:grid;gap:6px;padding-top:20px}
+.rb{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;gap:0;font-size:.84rem}
+.rb.small{opacity:.5}
+.rb-l em{font-style:normal;color:var(--ink-2);font-size:.76rem}
+.rb-t{position:relative;height:22px;background:var(--sunk);border-radius:4px}
+.rb-b{position:absolute;left:0;top:0;bottom:0;background:var(--bad);opacity:.8;border-radius:4px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.rb-ci{position:absolute;top:9px;height:4px;background:var(--ink);border-radius:2px}
+.rb-v{position:absolute;right:6px;top:2px;font-family:var(--f-mono);font-size:.76rem}
+.rb-line{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink-2);z-index:1;pointer-events:none}
+.rb-line span{position:absolute;top:0;left:4px;font-size:.72rem;color:var(--ink-2);white-space:nowrap}
+.buitem{display:grid;gap:4px}
+.buitem textarea{min-height:56px;font-family:var(--f-body);font-size:.9rem}
+.buitem .buex{display:none;font-size:.86rem;background:var(--fk-soft);border-left:3px solid var(--fk);padding:6px 10px;border-radius:0 6px 6px 0}
+.showex .buitem .buex{display:block}
+.buitem.fd{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+table.rubric td{white-space:normal;vertical-align:top}
+table.rubric td.pick{cursor:pointer;transition:background .3s}
+table.rubric td.pick:hover{background:var(--accent-soft)}
+table.rubric td.pick.on{background:var(--good-soft);box-shadow:inset 0 0 0 2px var(--good);font-weight:600}
+ul.plain{margin:0 0 10px;padding-left:18px;display:grid;gap:4px}
+@media (max-width:820px){.sortgrid{grid-template-columns:1fr}.ratebars{--lab:160px}.splitgrid{grid-template-columns:repeat(22,1fr)}}

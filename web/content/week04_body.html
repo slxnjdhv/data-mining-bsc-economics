@@ -1,0 +1,323 @@
+<div class="bar">
+  <div class="wrap">
+    <div class="days" role="tablist" aria-label="Day">
+      <a href="#mon" data-day="mon" role="tab">Mon · Theory</a>
+      <a href="#tue" data-day="tue" role="tab">Tue · Lab L1</a>
+      <a href="#wed" data-day="wed" role="tab">Wed · Studio P2</a>
+      <a href="#notes" data-day="notes" role="tab">Notes</a>
+    </div>
+    <nav id="nav" aria-label="Stations"></nav>
+    <div class="timer" aria-live="polite">
+      <span class="lbl note">Class</span><output id="clock">00:00</output>
+      <button class="btn small" id="tStart">Start</button>
+      <button class="btn small" id="tReset" title="Reset timer">Reset</button>
+      <button class="btn small teachbtn" id="teachBtn" aria-pressed="false" title="Projector view: large text, points one by one, teacher notes. Keys: right arrow next, left arrow back, A answer">Teach mode</button>
+    </div>
+  </div>
+</div>
+
+<header class="wrap hero" id="top">
+  <div>
+    <div class="eyebrow">Data Mining · B.Sc. Economics · Week 4 · 3 sessions of 1 hour</div>
+    <h1>Look, then tell</h1>
+    <p class="lede">341 districts, six indicators, one decision: where should a nutrition drive start? This week you explore real NFHS-5 data with histograms, scatter plots and group comparisons, learn why the same statistics can hide different pictures, spot misleading charts, and put the answer on one page. Then your team cleans its own project data.</p>
+    <div class="meta">
+      <span class="chip">Module 2 · CO2: Clean, explore and visualise economic data</span>
+      <span class="chip">CO8: Communicate results</span>
+      <span class="chip">Lab data: NFHS-5 Phase 1 districts (real)</span>
+      <span class="chip">Studio: Online Retail II, German Credit, NFHS-5, Polish bankruptcy</span>
+    </div>
+  </div>
+  <div class="term" aria-label="Animation: the same districts shown as a histogram, a scatter plot and a ranked bar chart">
+    <div class="q" id="heroCap">Question: how is stunting spread across 341 districts?</div>
+    <svg id="heroSvg" viewBox="0 0 440 240" role="img" aria-label="A chart that changes form"></svg>
+  </div>
+  <div class="daycards" style="grid-column:1/-1;margin-top:4px">
+    <a class="daycard" href="#mon" data-day="mon"><b>Monday · Theory</b><span>EDA, distributions, relationships, Simpson's paradox, chart choice, misleading charts, dashboards, storytelling</span></a>
+    <a class="daycard" href="#tue" data-day="tue"><b>Tuesday · Lab L1</b><span>Five EDA charts, three findings and a one-page dashboard on real NFHS-5 districts</span></a>
+    <a class="daycard" href="#wed" data-day="wed"><b>Wednesday · Studio P2</b><span>Data preparation for your track: clean, log, check, with a worked Online Retail II example</span></a>
+    <a class="daycard" href="#notes" data-day="notes"><b>Notes</b><span>Detailed notes with real outputs, practice questions and answers</span></a>
+  </div>
+</header>
+
+<main>
+<!-- ======================= MONDAY ======================= -->
+<div class="day" data-day="mon" id="mon">
+<div class="wrap dayhead"><div class="eyebrow">Monday · theory · 60 minutes</div><h2>Exploratory data analysis and data storytelling</h2><p>Nine timed stations. Start the class timer in the bar: the station you should be on lights up. Press Teach mode to project: key points appear one at a time and teacher notes show. All charts use the real NFHS-5 Phase 1 district data unless marked fictional.</p>
+<!--plan:mon--><p class="keys">Keys: right arrow shows the next point or station, left arrow goes back, A shows the answer to "Ask the class".</p></div>
+
+<section class="station wrap" id="s1" data-min="5">
+  <div class="st-head"><span class="st-num">Station 1 · 5 min</span><h2>What EDA is for: aims and workflow</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p><b>Exploratory data analysis</b> is looking before modelling. It has four aims: <b>understand</b> each variable, <b>check</b> for problems, <b>find</b> patterns, and turn surprises into <b>questions</b>. Click each step of the workflow to see what it gives on the NFHS-5 file.</p>
+    <div class="econ"><b>Economics link:</b> NFHS-5 is the main source for district-level child nutrition in India. A ministry choosing districts for a programme starts with exactly this kind of exploration.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">The EDA workflow on NFHS-5 · click a step, or press Play</div>
+    <div class="flow" id="flow"></div>
+    <div class="row"><button class="btn primary" id="flowPlay">Play the workflow</button></div>
+    <div class="flowcard" id="flowCard"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s2" data-min="8">
+  <div class="st-head"><span class="st-num">Station 2 · 8 min</span><h2>Distributions: histogram, box plot, density; skew and log scales</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>A <b>histogram</b> counts values in bins, a <b>density curve</b> smooths it, a <b>box plot</b> shows the median and quartiles. <b>Skewness</b> tells you which way the tail points. For skewed money variables try a <b>log scale</b>.</p>
+    <div class="econ"><b>Economics link:</b> incomes, consumption and health spending are right-skewed: a few very high values pull the mean above the median, so economists report medians and use logs.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Distribution explorer · 341 NFHS-5 districts (real)</div>
+    <div class="row">
+      <label class="f">indicator<select id="distVar"></select></label>
+      <label class="f">bins <output id="distBo">20</output><input type="range" id="distBins" min="4" max="40" step="1" value="20"></label>
+    </div>
+    <div class="row" role="group" aria-label="View">
+      <button class="btn" data-dv="hist" aria-pressed="true">Histogram</button>
+      <button class="btn" data-dv="dens" aria-pressed="false">Density</button>
+      <button class="btn" data-dv="box" aria-pressed="false">Box plot</button>
+      <button class="btn" id="distLog" aria-pressed="false">Log scale</button>
+    </div>
+    <div class="plotbox"><svg id="distSvg" viewBox="0 0 720 260" role="img" aria-label="Distribution chart"></svg></div>
+    <div class="statrow" id="distStats"></div>
+    <div class="msg info" id="distMsg"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s3" data-min="8">
+  <div class="st-head"><span class="st-num">Station 3 · 8 min</span><h2>Relationships: scatter, correlation vs causation, Anscombe's quartet</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>A <b>scatter plot</b> shows how two variables move together; the <b>correlation</b> r measures how close the points are to a straight line. <b>Correlation is not causation</b>. And the same summary numbers can come from very different pictures: watch the points move while the statistics stay still.</p>
+    <div class="econ"><b>Economics link:</b> districts with more schooled women have less stunting (r = −0.55), but they are also richer and better served. Policy needs causes; EDA gives associations.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Anscombe's quartet · four data sets, one set of statistics</div>
+    <div class="row" role="group" aria-label="Data set">
+      <button class="btn" data-ans="0" aria-pressed="true">I</button><button class="btn" data-ans="1" aria-pressed="false">II</button>
+      <button class="btn" data-ans="2" aria-pressed="false">III</button><button class="btn" data-ans="3" aria-pressed="false">IV</button>
+      <button class="btn primary" id="ansPlay">Play</button>
+    </div>
+    <div class="grid2">
+      <div class="plotbox"><svg id="ansSvg" viewBox="0 0 420 300" role="img" aria-label="Scatter plot of the current Anscombe data set"></svg></div>
+      <div><div class="tbl-wrap" id="ansStats"></div><div class="msg info" id="ansMsg" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s4" data-min="9">
+  <div class="st-head"><span class="st-num">Station 4 · 9 min</span><h2>Group comparisons and Simpson's paradox</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>Compare groups on one axis, sorted, with their sizes. Then check inside the groups: in <b>Simpson's paradox</b> a comparison of totals reverses within every group, because the groups have a different <b>composition</b>.</p>
+    <div class="econ"><b>Economics link:</b> average wages, default rates and test scores are often compared across states or banks whose workers, loans or pupils differ in mix. The total can mislead.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Simpson's paradox · daily wages in two states (fictional)</div>
+    <div class="row" role="group" aria-label="View">
+      <button class="btn" data-simp="agg" aria-pressed="true">All workers</button>
+      <button class="btn" data-simp="grp" aria-pressed="false">By education</button>
+      <button class="btn" id="simpMix" aria-pressed="false">Show the worker mix</button>
+    </div>
+    <div class="grid2">
+      <div class="plotbox"><svg id="simpSvg" viewBox="0 0 420 260" role="img" aria-label="Bar chart of wages"></svg></div>
+      <div><div class="tbl-wrap" id="simpT"></div><div class="msg info" id="simpMsg" style="margin-top:8px"></div></div>
+    </div>
+    <div class="lab-title">The real check from Tuesday's lab · women's schooling and stunting</div>
+    <div class="statrow" id="simpReal"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s5" data-min="6">
+  <div class="st-head"><span class="st-num">Station 5 · 6 min</span><h2>Chart choice: which chart for which question</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>Start from the <b>question</b>. Spread of one variable: <b>histogram or box plot</b>. Groups: <b>sorted bars</b>. Two variables: <b>scatter</b>. Time: <b>line</b>. Part of a whole: <b>stacked bar</b>. Exact values: <b>table</b>.</p>
+    <div class="econ"><b>Economics link:</b> the Economic Survey and RBI reports use line charts for prices and GDP over time, bars for states, and tables when readers need the exact figure.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Chart chooser · 6 questions</div>
+    <div id="chooseQ" style="display:grid;gap:10px"></div>
+    <div class="msg info" id="chooseScore">Pick a chart for each question.</div>
+  </div>
+</section>
+
+<section class="station wrap" id="s6" data-min="7">
+  <div class="st-head"><span class="st-num">Station 6 · 7 min</span><h2>Misleading charts: truncated axes, dual axes, 3-D pies</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>Bars encode <b>length</b>, so their axis must start at <b>0</b>. <b>Dual axes</b> let the author decide where lines cross. <b>3-D pies</b> make front slices look bigger. Fix each chart below.</p>
+    <div class="econ"><b>Economics link:</b> news graphics of GDP growth, inflation or poll shares often truncate axes; a 0.3-point change can look like a collapse.</div>
+  </div>
+  <div class="lab">
+    <div class="row" role="group" aria-label="Chart">
+      <button class="btn" data-mis="trunc" aria-pressed="true">1 Truncated axis</button>
+      <button class="btn" data-mis="dual" aria-pressed="false">2 Dual axes</button>
+      <button class="btn" data-mis="pie" aria-pressed="false">3 3-D pie</button>
+    </div>
+    <div class="lab-title" id="misTitle"></div>
+    <div class="row" id="misCtl"></div>
+    <div class="plotbox"><svg id="misSvg" viewBox="0 0 720 280" role="img" aria-label="A chart to fix"></svg></div>
+    <div class="msg info" id="misMsg"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="s7" data-min="8">
+  <div class="st-head"><span class="st-num">Station 7 · 8 min</span><h2>Dashboards: one dashboard, one decision</h2><span class="level lv-adv">Advanced</span></div>
+  <div class="explain">
+    <p>A <b>dashboard</b> helps one person make one decision. Put <b>KPI tiles</b> (key performance indicators) on top, the main comparison where the eye lands first, detail last. Use <b>colour for meaning</b>: one highlight, grey for the rest.</p>
+    <div class="econ"><b>Economics link:</b> ministries and the RBI publish dashboards (for example of prices, credit or scheme progress). The useful ones answer one question at a glance.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Dashboard layout builder · click a slot, then a component</div>
+    <label class="f">Decision (the dashboard title)<input type="text" id="dbTitle" placeholder="e.g. Where should a nutrition drive start?"></label>
+    <div class="grid2" style="grid-template-columns:1.6fr 1fr">
+      <div class="dboard" id="dboard"></div>
+      <div><div class="pool" id="dbPool"></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="dbColour" aria-pressed="false">Colour: one highlight</button><button class="btn" id="dbModel">Show the lab layout</button><button class="btn" id="dbClear">Clear</button></div>
+        <ul class="checklist" id="dbChecks" style="margin-top:8px"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s8" data-min="5">
+  <div class="st-head"><span class="st-num">Station 8 · 5 min</span><h2>Storytelling with data: context, audience, so-what</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>Know the <b>context</b> (who, what they must do, how they will see it), say <b>one big idea</b>, remove clutter, focus attention, and write titles that state the <b>so-what</b>. These ideas follow Cole Nussbaumer Knaflic's <i>Storytelling with Data</i> (2015), in our words.</p>
+    <div class="econ"><b>Economics link:</b> a policy brief has the same shape: the situation, the evidence, the recommendation and its limits. The audience decides which numbers lead.</div>
+  </div>
+  <div class="lab">
+    <div class="lab-title">Same chart, three titles · pick the audience, then the best title</div>
+    <div class="row" role="group" aria-label="Audience">
+      <button class="btn" data-aud="minister" aria-pressed="true">Health minister</button>
+      <button class="btn" data-aud="collector" aria-pressed="false">District collector</button>
+      <button class="btn" data-aud="public" aria-pressed="false">Newspaper reader</button>
+    </div>
+    <div class="grid2">
+      <div class="plotbox"><svg id="storySvg" viewBox="0 0 420 300" role="img" aria-label="Bar chart: districts with 40% or more stunting, by state"></svg></div>
+      <div><div id="storyOpts" style="display:grid;gap:8px"></div><div class="msg info" id="storyMsg" style="margin-top:8px">Choose a title.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="station wrap" id="s9" data-min="4">
+  <div class="st-head"><span class="st-num">Station 9 · 4 min</span><h2>Exit ticket</h2></div>
+  <div class="explain"><p>Five questions on today's ideas. Tomorrow: Lab L1 on real NFHS-5 data with seaborn.</p></div>
+  <div class="lab"><div class="lab-title">Exit ticket · 5 questions</div><div id="exitQ" style="display:grid;gap:10px"></div><div class="msg info" id="exitScore">Answer all five.</div></div>
+</section>
+</div>
+
+<!-- ======================= TUESDAY ======================= -->
+<div class="day" data-day="tue" id="tue" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 guided · 60 minutes · real data</div><h2>EDA on NFHS-5 districts, three findings and a one-page dashboard</h2><p>Thirteen guided steps on the real NFHS-5 Phase 1 district file: six indicators, five EDA charts, three written findings, then a 16:9 dashboard in matplotlib and seaborn. The manual also shows the same dashboard in LibreOffice Calc. Every expected output below is pasted from a real run.</p>
+<!--plan:tue--></div>
+<!--docs:tue-->
+
+<section class="station wrap" id="t1" data-min="10">
+  <div class="st-head"><span class="st-num">Part 1 · 10 min</span><h2>Set up, load and reshape</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>Open Jupyter in the <code>code</code> folder of <code>l1_eda_nfhs_dashboard</code>. Type or paste each step into a new cell and run it with Shift+Enter. Compare your output with the expected output under each step.</p>
+  <div class="econ"><b>Install (open source):</b> Anaconda Distribution (anaconda.com/download) has Python, pandas, matplotlib, seaborn and Jupyter. Without Anaconda: <code>pip install pandas numpy matplotlib seaborn jupyterlab</code>. LibreOffice Calc (libreoffice.org) for the no-code dashboard.</div></div>
+  <div class="lab" data-l1steps="1,2,3"></div>
+</section>
+<section class="station wrap" id="t2" data-min="10">
+  <div class="st-head"><span class="st-num">Part 2 · 10 min</span><h2>One variable at a time</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="4,5,6"></div>
+</section>
+<section class="station wrap" id="t3" data-min="8">
+  <div class="st-head"><span class="st-num">Part 3 · 8 min</span><h2>Two variables: scatter and correlations</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="7,8"></div>
+  <div class="lab" style="margin-top:12px">
+    <div class="lab-title">Try it in the browser · any two of the six indicators (real data, 341 districts)</div>
+    <div class="row"><label class="f">x axis<select id="scX"></select></label><label class="f">y axis<select id="scY"></select></label><button class="btn" id="scLine" aria-pressed="true">Regression line</button></div>
+    <div class="plotbox"><svg id="scSvg" viewBox="0 0 720 320" role="img" aria-label="Scatter plot of two indicators"></svg></div>
+    <div class="msg info" id="scMsg"></div>
+  </div>
+</section>
+<section class="station wrap" id="t4" data-min="8">
+  <div class="st-head"><span class="st-num">Part 4 · 8 min</span><h2>Groups: states, and the within-state check</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="9,10"></div>
+</section>
+<section class="station wrap" id="t5" data-min="4">
+  <div class="st-head"><span class="st-num">Part 5 · 4 min</span><h2>Three written findings</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="11"></div>
+</section>
+<section class="station wrap" id="t6" data-min="15">
+  <div class="st-head"><span class="st-num">Part 6 · 15 min</span><h2>The one-page dashboard</h2><span class="level lv-mid">L1 guided</span></div>
+  <div class="lab" data-l1steps="12"></div>
+</section>
+<section class="station wrap" id="t7" data-min="5">
+  <div class="st-head"><span class="st-num">Part 7 · 5 min</span><h2>Export for LibreOffice Calc; optional Streamlit</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="lab" data-l1steps="13"></div>
+  <div class="lab" style="margin-top:12px">
+    <div class="lab-title">The same dashboard in LibreOffice Calc (no code) · menu steps</div>
+    <ol class="calcsteps" id="calcSteps"></ol>
+    <details class="expl"><summary>Optional extension: Streamlit (code only, not run here)</summary><div class="expl-body"><p class="note"><b>Not run here.</b> Streamlit is open source but not installed on the lab PCs, so this code was not run and no output is shown. On your own laptop: <code>pip install streamlit</code>, then <code>streamlit run optional_streamlit_dashboard.py</code>.</p><pre class="code" id="stCode"></pre></div></details>
+  </div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">Before you leave</div>
+    <ul class="checklist" id="tueDone">
+      <li><input type="checkbox" id="td1"> <label for="td1">Five charts, <code>three_findings.txt</code> and the dashboard (PNG and PDF) are in <code>outputs/</code></label></li>
+      <li><input type="checkbox" id="td2"> <label for="td2">Kernel → Restart and Run All works without errors</label></li>
+      <li><input type="checkbox" id="td3"> <label for="td3">Notebook, charts and dashboard pushed to your GitHub lab portfolio, folder <code>week04/</code></label></li>
+      <li><input type="checkbox" id="td4"> <label for="td4">Answers to the 15 checkpoints in a Markdown cell at the end</label></li>
+    </ul></div>
+</section>
+</div>
+
+<!-- ======================= WEDNESDAY ======================= -->
+<div class="day" data-day="wed" id="wed" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Wednesday · Project Studio P2 · 60 minutes · teams of 3–4</div><h2>Data preparation: clean, log, check</h2><p>CRISP-DM phase 3 for your track. See what to clean, watch a full real cleaning of Online Retail II with its row and money counts, run your starter code, fill a cleaning log that reconciles, and run the checks. Everything you type is saved in this browser and can be downloaded.</p>
+<!--plan:wed--></div>
+<!--docs:wed-->
+
+<section class="station wrap" id="w1" data-min="5">
+  <div class="st-head"><span class="st-num">Station 1 · 5 min</span><h2>The brief: data preparation in CRISP-DM</h2><span class="level lv-basic">Project</span></div>
+  <div class="explain"><p>Phase 3, <b>data preparation</b>, turns raw data into the file your dashboard (M2, next week) and your models will use. Three rules: <b>never edit the raw file</b>, <b>log every change</b> with row counts, <b>set aside</b> rather than destroy.</p></div>
+  <div class="lab"><div class="crisp" id="crisp"></div></div>
+</section>
+
+<section class="station wrap" id="w2" data-min="8">
+  <div class="st-head"><span class="st-num">Station 2 · 8 min</span><h2>What to clean, by track</h2><span class="level lv-basic">Project</span></div>
+  <div class="explain"><p>Click your track. Each card lists the real problems in its data, with counts from this week's runs, and a typical rule. Write your own rule and reason for each problem.</p></div>
+  <div class="lab"><div class="trackgrid" id="trackCards"></div><div id="trackDetail"></div></div>
+</section>
+
+<section class="station wrap" id="w3" data-min="10">
+  <div class="st-head"><span class="st-num">Station 3 · 10 min</span><h2>Worked example: cleaning Online Retail II</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>The real cleaning of Track B, from the two-sheet Excel file to a clean sales file and a clean customer file. Press Play to watch the rows (and the money) leave at each step.</p>
+  <div class="econ"><b>Data:</b> UCI Online Retail II (Chen 2019), CC BY 4.0: invoice lines of one UK online gift retailer, 1 Dec 2009 to 9 Dec 2011.</div></div>
+  <div class="lab">
+    <div class="row"><button class="btn primary" id="wfPlay">Play the cleaning</button><span class="count" id="wfRows"></span><span class="note">invoice lines</span></div>
+    <div class="plotbox"><svg id="wfSvg" viewBox="0 0 720 260" role="img" aria-label="Rows left after each cleaning step"></svg></div>
+    <div class="msg info" id="wfMsg">Press Play.</div>
+    <div class="grid2"><div><div class="lab-title">Cleaning log (real)</div><div class="tbl-wrap" id="wfLog"></div></div>
+      <div><div class="lab-title">Before and after</div><div class="tbl-wrap" id="wfBA"></div></div></div>
+    <div id="bSteps" style="display:grid;gap:8px"></div>
+  </div>
+</section>
+
+<section class="station wrap" id="w4" data-min="20">
+  <div class="st-head"><span class="st-num">Station 4 · 20 min</span><h2>Clean your data: starter code</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>Run your track's starter code in Jupyter, compare with the expected output, then add your own steps. Log every step in Station 5 as you go.</p></div>
+  <div class="lab"><div id="trackCode" style="display:grid;gap:8px"></div></div>
+</section>
+
+<section class="station wrap" id="w5" data-min="8">
+  <div class="st-head"><span class="st-num">Station 5 · 8 min</span><h2>The cleaning log</h2><span class="level lv-mid">Project</span></div>
+  <div class="explain"><p>One row per change. The editor checks the <b>reconciliation rule</b>: rows before − rows removed = rows after, and each step starts where the last one ended. The first row is an example from Track B.</p></div>
+  <div class="lab">
+    <div class="tbl-wrap"><table class="dt dd" id="logTable"><thead><tr><th>step</th><th>column(s)</th><th>problem found</th><th>rule applied</th><th>rows before</th><th>rows removed</th><th>rows after</th><th>evidence and reason</th><th>check</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="row"><button class="btn" id="logAdd">Add a row</button><button class="btn primary" id="logDl">Download as CSV</button><span class="note" id="logNote"></span></div>
+  </div>
+</section>
+
+<section class="station wrap" id="w6" data-min="9">
+  <div class="st-head"><span class="st-num">Station 6 · 9 min</span><h2>Checks, checklist and commit</h2><span class="level lv-basic">Project</span></div>
+  <div class="grid2">
+    <div class="lab"><div class="lab-title">The nine checks (saved in this browser)</div><ul class="checklist" id="p2Checks"></ul><div class="msg info" id="p2Msg"></div></div>
+    <div class="lab"><div class="lab-title">Feedback rubric · 3-point scale</div><div class="tbl-wrap" id="p2Rubric"></div></div>
+  </div>
+  <div class="lab" style="margin-top:12px"><div class="msg info">Push <code>p2/cleaning_log.csv</code>, <code>p2/checks.md</code> and your cleaning notebook to the team repository. Do not commit files over 20 MB: commit the code and say in the README how to rebuild the clean file. Next week (Week 5): Milestone M2, the EDA report and dashboard for your track.</div></div>
+</section>
+</div>
+<!--notes-day-->
+</main>
+
+<footer class="wrap">
+  <p>Week 4 of Data Mining for B.Sc. Economics: Monday theory (EDA and data storytelling), Tuesday Lab L1 (EDA and a dashboard on NFHS-5), Wednesday Project Studio P2 (data preparation). Data: NFHS-5 district fact sheets (IIPS/MoHFW), compiled by Pratap Vardhan, CC BY 4.0, Phase 1 districts only; UCI Online Retail II (Chen 2019), German Credit (Hofmann 1994) and Polish bankruptcy (Tomczak 2016), CC BY 4.0; Anscombe's quartet (Anscombe 1973). The wage example in Station 4 is fictional. Storytelling ideas after Knaflic (2015), paraphrased.</p>
+</footer>

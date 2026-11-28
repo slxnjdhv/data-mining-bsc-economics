@@ -1,0 +1,83 @@
+{
+ "anscombe": [
+  {
+   "data set": "I",
+   "mean of x": 9.0,
+   "mean of y": 7.5,
+   "variance of x": 11.0,
+   "variance of y": 4.13,
+   "correlation r": 0.816,
+   "line": "y = 3.00 + 0.500x"
+  },
+  {
+   "data set": "II",
+   "mean of x": 9.0,
+   "mean of y": 7.5,
+   "variance of x": 11.0,
+   "variance of y": 4.13,
+   "correlation r": 0.816,
+   "line": "y = 3.00 + 0.500x"
+  },
+  {
+   "data set": "III",
+   "mean of x": 9.0,
+   "mean of y": 7.5,
+   "variance of x": 11.0,
+   "variance of y": 4.12,
+   "correlation r": 0.816,
+   "line": "y = 3.00 + 0.500x"
+  },
+  {
+   "data set": "IV",
+   "mean of x": 9.0,
+   "mean of y": 7.5,
+   "variance of x": 11.0,
+   "variance of y": 4.12,
+   "correlation r": 0.817,
+   "line": "y = 3.00 + 0.500x"
+  }
+ ],
+ "simpson": {
+  "rows": [
+   {
+    "state": "State A",
+    "group": "No degree",
+    "workers": 800,
+    "wage": 400
+   },
+   {
+    "state": "State A",
+    "group": "Graduate",
+    "workers": 200,
+    "wage": 1000
+   },
+   {
+    "state": "State B",
+    "group": "No degree",
+    "workers": 300,
+    "wage": 380
+   },
+   {
+    "state": "State B",
+    "group": "Graduate",
+    "workers": 700,
+    "wage": 950
+   }
+  ],
+  "overall": {
+   "State A": 520.0,
+   "State B": 779.0
+  }
+ },
+ "trunc": {
+  "states": {
+   "Bihar": 42.6,
+   "Gujarat": 38.7,
+   "Maharashtra": 35.1,
+   "Kerala": 23.3
+  },
+  "base": 20,
+  "true_ratio": 1.83,
+  "drawn_ratio": 6.8
+ }
+}
