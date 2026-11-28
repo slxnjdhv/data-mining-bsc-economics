@@ -1,0 +1,3006 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Loan Ledger to SQL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single teaching column of timed stations under a sticky class bar; each station = explain, then simulate. */
+:root{
+  --paper:#ffffff; --surface:#ffffff; --sunk:#f3f5f7; --ink:#13202a; --ink-2:#4b5b66; --line:#d3dcdf;
+  --accent:#2747a8; --accent-soft:#e3e9fb; --pk:#a86400; --pk-soft:#fbefd9; --fk:#0d7568; --fk-soft:#dcf2ee;
+  --good:#1d7a3a; --good-soft:#e1f3e6; --bad:#b42318; --bad-soft:#fbe5e2; --hl:#fff1bf;
+  --f-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r:10px; --mark:#ffe680; color-scheme:light;
+}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.45rem,3vw,1.9rem);letter-spacing:-.01em}
+h3{font-size:1.08rem}
+p{margin:0;max-width:68ch}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+a{color:var(--accent)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* sticky class bar */
+.bar{box-shadow:0 1px 0 var(--line),0 6px 18px -16px rgba(19,32,42,.5);position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;padding-block:8px}
+.bar nav{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+.bar nav a{white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:.82rem;padding:4px 9px;border-radius:999px;border:1px solid transparent}
+.bar nav a:hover{border-color:var(--line)}
+.bar nav a.now{background:var(--accent);color:var(--surface)}
+.days{display:flex;gap:2px;background:var(--sunk);border-radius:999px;padding:2px;flex-shrink:0}
+.days a{text-decoration:none;color:var(--ink-2);font-size:.82rem;font-weight:600;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.days a[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.daycards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.daycard{display:grid;gap:2px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.daycard:hover{border-color:var(--accent)}
+.daycard[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.daycard b{font-family:var(--f-display)}
+.daycard span{font-size:.8rem;color:var(--ink-2)}
+.dayhead{padding-block:26px 6px}
+.dayhead p{color:var(--ink-2);margin-top:6px}
+.step-card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:14px;display:grid;gap:10px}
+.step-card.ok{border-color:var(--good)}
+.step-card .sh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.step-card .sh .n{font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2)}
+.dbpanel{display:flex;flex-wrap:wrap;gap:8px}
+.dbt{font-family:var(--f-mono);font-size:.8rem;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface);transition:background .4s,border-color .4s}
+.dbt.empty{opacity:.45;border-style:dashed}
+.dbt.flash{background:var(--good-soft);border-color:var(--good)}
+.predict{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:820px){.daycards{grid-template-columns:1fr}.bar .wrap{flex-wrap:wrap}.bar nav{order:3;flex-basis:100%}}
+.timer{display:flex;gap:6px;align-items:center;flex-shrink:0;font-variant-numeric:tabular-nums}
+.timer output{font-family:var(--f-mono);font-size:.9rem;min-width:4.6ch}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.small{padding:3px 9px;font-size:.85rem}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* hero */
+.hero{padding-block:44px 28px;display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
+.hero > *{min-width:0}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.hero p.lede{margin-top:14px;font-size:1.08rem;color:var(--ink-2)}
+.hero .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface)}
+.term{background:#fbfcfe;color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:16px;font-family:var(--f-mono);font-size:.85rem;min-height:250px;box-shadow:0 18px 40px -28px rgba(39,71,168,.45)}
+.term .q{white-space:pre-wrap;min-height:4.2em}
+.term .q .kw{color:var(--accent);font-weight:600}.term .q .str{color:var(--pk)}.term .q .num{color:var(--fk)}
+.term .caret{display:inline-block;width:.55em;height:1em;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.term table{margin-top:10px;border-collapse:collapse;width:100%}
+.term th,.term td{text-align:left;padding:3px 8px;border-bottom:1px solid var(--line)}
+.term th{color:var(--ink-2);font-weight:600;background:var(--sunk)}
+.term tr.in{animation:rowin .35s ease both}
+@keyframes rowin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* stations */
+.station{padding-block:36px;border-top:1px solid var(--line)}
+.st-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:14px}
+.st-num{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-2)}
+.level{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:2px 8px;border-radius:999px}
+.lv-basic{background:var(--good-soft);color:var(--good)}
+.lv-mid{background:var(--accent-soft);color:var(--accent)}
+.lv-adv{background:var(--pk-soft);color:var(--pk)}
+.explain{display:grid;gap:10px;margin-bottom:18px}
+.econ{border-left:3px solid var(--fk);padding:6px 12px;background:var(--fk-soft);border-radius:0 8px 8px 0;max-width:72ch}
+.econ b{color:var(--fk)}
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:14px}
+.lab-title{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2 > *{min-width:0}
+.note{font-size:.88rem;color:var(--ink-2)}
+.msg{padding:8px 12px;border-radius:8px;font-size:.92rem}
+.msg.good{background:var(--good-soft);color:var(--good)}
+.msg.bad{background:var(--bad-soft);color:var(--bad)}
+.msg.info{background:var(--accent-soft);color:var(--ink)}
+
+/* data tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table.dt{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+table.dt caption{text-align:left;font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);padding:6px 10px}
+table.dt th{background:var(--sunk);text-align:left;font-weight:600;padding:6px 10px;white-space:nowrap;font-family:var(--f-mono);font-size:.78rem}
+table.dt td{padding:5px 10px;border-top:1px solid var(--line);white-space:nowrap;transition:opacity .35s,background .35s}
+table.dt th.pk{color:var(--pk)} table.dt th.fk{color:var(--fk)}
+table.dt th.pk::before{content:"PK ";font-size:.7em}
+table.dt th.fk::before{content:"FK ";font-size:.7em}
+td.num,th.num{text-align:right}
+td.null{color:var(--ink-2);font-style:italic}
+.hl{background:var(--hl)!important}
+.hl-pk{background:var(--pk-soft)!important}
+.hl-fk{background:var(--fk-soft)!important}
+.bad-cell{background:var(--bad-soft)!important;color:var(--bad)}
+tr.out td{opacity:.18;text-decoration:line-through}
+.colout{opacity:.15}
+tr.fresh td{animation:fresh 1.2s ease}
+@keyframes fresh{from{background:var(--good-soft)}to{background:transparent}}
+
+/* SQL display */
+.sql{font-family:var(--f-mono);font-size:.88rem;background:var(--sunk);border-radius:8px;padding:10px 12px;white-space:pre-wrap;overflow-x:auto}
+.sql .kw{color:var(--accent);font-weight:600}
+.sql .str{color:var(--pk)}
+.sql .num{color:var(--fk)}
+.sql .on{background:var(--hl);border-radius:3px;outline:2px solid var(--hl)}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch;position:relative}
+.node{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);transition:border-color .3s,background .3s,transform .3s;min-width:0}
+.node h4{margin:0 0 4px;font-family:var(--f-display);font-size:.95rem}
+.node p{font-size:.8rem;color:var(--ink-2)}
+.node.on{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-3px)}
+.packet{font-family:var(--f-mono);font-size:.8rem;background:var(--sunk);border-radius:8px;padding:8px 10px;min-height:2.6em}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvl{border:1px dashed var(--line);border-radius:8px;padding:10px;cursor:pointer;background:var(--surface);text-align:left}
+.lvl[aria-pressed="true"]{border-style:solid;border-color:var(--fk);background:var(--fk-soft)}
+
+/* chips / pools */
+.pool{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}
+.lc{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--line);border-radius:6px;padding:3px 7px;background:var(--surface);white-space:nowrap}
+.lc b{font-weight:600}
+.buckets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bucket{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--sunk);display:grid;gap:6px;align-content:start;min-height:90px}
+.bucket h4{margin:0;font-family:var(--f-mono);font-size:.8rem}
+.bucket .agg{font-family:var(--f-display);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.barline{height:6px;border-radius:3px;background:var(--accent);transform-origin:left;transition:transform .7s ease}
+
+/* steps */
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.step{font-family:var(--f-mono);font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface);cursor:pointer}
+.step.on{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.step.done{border-color:var(--accent)}
+.count{font-family:var(--f-display);font-size:1.6rem;font-weight:600}
+
+/* join */
+.joincols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jcard{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--surface);transition:background .25s,border-color .25s}
+.jcard.on{background:var(--pk-soft);border-color:var(--pk)}
+.jcard.match{background:var(--fk-soft);border-color:var(--fk)}
+.jlist{display:grid;gap:4px}
+
+/* forms */
+label.f{display:grid;gap:3px;font-size:.82rem;color:var(--ink-2)}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface)}
+textarea{width:100%;font-family:var(--f-mono);font-size:.88rem;min-height:110px;resize:vertical}
+.checklist{display:grid;gap:6px;list-style:none;padding:0;margin:0}
+.checklist li{display:flex;gap:8px;align-items:center;font-size:.88rem;padding:5px 8px;border-radius:6px;background:var(--sunk);transition:background .3s}
+.checklist li .ic{width:1.3em;text-align:center;font-weight:700}
+.checklist li.pass{background:var(--good-soft);color:var(--good)}
+.checklist li.fail{background:var(--bad-soft);color:var(--bad)}
+
+/* quiz */
+.q-card{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:8px}
+.q-card .opts{display:grid;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--surface);cursor:pointer}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.why{font-size:.85rem;color:var(--ink-2)}
+
+/* console */
+.console{display:grid;grid-template-columns:280px 1fr;gap:14px}
+.console > *{min-width:0}
+.chlist{display:grid;gap:6px;align-content:start}
+.ch{text-align:left;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--surface);cursor:pointer;display:grid;gap:2px}
+.ch[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.ch .t{font-size:.86rem;font-weight:500}
+.ch.done .t::after{content:" \2713";color:var(--good)}
+.schema{font-family:var(--f-mono);font-size:.76rem;color:var(--ink-2);background:var(--sunk);border-radius:8px;padding:8px 10px;white-space:pre-wrap}
+.status{font-size:.82rem;color:var(--ink-2)}
+
+footer{padding-block:30px 50px;border-top:1px solid var(--line);color:var(--ink-2);font-size:.85rem}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .grid2,.joincols,.console{grid-template-columns:1fr}
+  .arch{grid-template-columns:1fr 1fr}
+  .levels{grid-template-columns:1fr}
+}
+@media (max-width:480px){.arch{grid-template-columns:1fr}.timer .lbl{display:none}}
+.teach{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:18px}
+.teach > *{min-width:0}
+.teach-main{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px;align-content:start}
+.points{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.points li{transition:opacity .35s}
+.points li::marker{color:var(--accent);font-weight:700;font-family:var(--f-display)}
+body:not(.teaching) .nextpt{display:none}
+body.teaching .points li.pending{opacity:.06}
+.ex{background:var(--sunk);border-radius:8px;padding:10px 12px;font-size:.93rem}
+.teach-side{display:grid;gap:10px;align-content:start}
+.teach-side > div{border-radius:var(--r);padding:10px 12px;font-size:.92rem;display:grid;gap:4px}
+.teach-side p{margin:0}
+.ask{background:var(--accent-soft)} .ask b{color:var(--accent)}
+.ask .ans{border-top:1px solid var(--line);padding-top:6px}
+.pitfall{background:var(--bad-soft)} .pitfall b{color:var(--bad)}
+.takeaway{background:var(--good-soft)} .takeaway b{color:var(--good)}
+.tnote{grid-column:1/-1;display:none;border:1px dashed var(--pk);border-radius:var(--r);padding:8px 12px;background:var(--pk-soft)}
+.tnote summary{cursor:pointer;font-weight:600;color:var(--pk)}
+.tnote ul{margin:6px 0 0;padding-left:1.2em;display:grid;gap:4px}
+body.teaching .tnote{display:block}
+body.teaching{font-size:18px}
+body.teaching .wrap{max-width:1280px}
+body.teaching h2{font-size:clamp(1.8rem,3.4vw,2.5rem)}
+.teachbtn[aria-pressed="true"]{background:var(--pk);border-color:var(--pk);color:var(--surface)}
+.keys{font-size:.78rem;color:var(--ink-2)}
+body:not(.teaching) .keys{display:none}
+.mats{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:10px 12px;display:grid;gap:8px;max-width:760px}
+.mats ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mats li{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:.9rem;border-bottom:1px solid var(--line);padding:3px 0}
+.mats li a{overflow-wrap:anywhere}
+.mats form{display:flex;flex-wrap:wrap;gap:6px}
+.mats input{flex:1 1 160px;min-width:0}
+.notes-body{display:grid;gap:12px;max-width:860px}
+.notes-body h3{font-family:var(--f-display);font-size:1.12rem;margin-top:8px}
+.notes-body p,.notes-body li{max-width:72ch}
+.notes-body ul,.notes-body ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.notes-body pre{background:var(--sunk);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:0}
+.notes-body pre code{font-size:.85rem}
+.notes-body details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface);display:grid;gap:10px}
+.notes-body summary{cursor:pointer;font-weight:600}
+.notes-sec{padding-block:24px}
+@media (max-width:820px){.teach{grid-template-columns:1fr}}
+
+/* keywords: a highlighter stroke that sweeps in */
+.points b,.explain b,.econ b,.ex b,.notes-body strong,.teach-side b+p b{background-image:linear-gradient(var(--mark),var(--mark));background-repeat:no-repeat;background-position:0 88%;background-size:100% 42%;padding:0 2px;border-radius:2px;color:var(--ink)}
+.econ b{background-image:none}
+.sweep .points b,.sweep .explain b,li.fresh-pt b{animation:sweep .9s cubic-bezier(.3,.8,.3,1) both}
+@keyframes sweep{from{background-size:0% 42%}to{background-size:100% 42%}}
+li.fresh-pt{animation:ptin .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ptin{from{opacity:.0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.station.enter .st-head,.station.enter .teach,.station.enter .explain,.station.enter > .lab{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.station.enter .teach{animation-delay:.08s}.station.enter .explain{animation-delay:.12s}.station.enter > .lab{animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.st-num{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 9px;font-weight:600}
+.teach-main{box-shadow:0 10px 30px -26px rgba(39,71,168,.6)}
+.lessonplan{margin-top:16px;max-width:980px}
+.lessonplan td:first-child{font-family:var(--f-mono);white-space:nowrap;color:var(--accent);font-weight:600}
+.lessonplan tr.now td{background:var(--hl)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="days" role="tablist" aria-label="Day">
+      <a href="#mon" data-day="mon" role="tab">Mon · Theory</a>
+      <a href="#tue" data-day="tue" role="tab">Tue · Lab</a>
+      <a href="#wed" data-day="wed" role="tab">Wed · Lab</a>
+      <a href="#notes" data-day="notes" role="tab">Notes</a>
+    </div>
+    <nav id="nav" aria-label="Stations"></nav>
+    <div class="timer" aria-live="polite">
+      <span class="lbl note">Class</span><output id="clock">00:00</output>
+      <button class="btn small" id="tStart">Start</button>
+      <button class="btn small" id="tReset" title="Reset timer">Reset</button>
+      <button class="btn small teachbtn" id="teachBtn" aria-pressed="false" title="Projector view: large text, points one by one, teacher notes. Keys: right arrow next, left arrow back, A answer">Teach mode</button>
+    </div>
+  </div>
+</div>
+
+<header class="wrap hero" id="top">
+  <div>
+    <div class="eyebrow">Data Mining · B.Sc. Economics · Week 1 · 3 sessions of 1 hour</div>
+    <h1>From a loan ledger to SQL</h1>
+    <p class="lede">A small credit society keeps 16 loans for 12 borrowers. This week you move that ledger out of a spreadsheet and into a relational database, build it yourself, and question it with SQL, from a one-line SELECT up to three-table joins.</p>
+    <div class="meta">
+      <span class="chip">Module 1 · CO1: Retrieve and aggregate economic data with SQL</span>
+      <span class="chip">Data: Deccan Teaching Credit Society (fictional)</span>
+      <span class="chip">Real SQLite runs in this page</span>
+    </div>
+
+  </div>
+  <div class="term" aria-label="SQL queries running against the loan database">
+    <div class="q" id="heroQ"></div>
+    <table><thead id="heroH"></thead><tbody id="heroB"></tbody></table>
+  </div>
+    <div class="daycards" style="grid-column:1/-1;margin-top:4px">
+      <a class="daycard" href="#mon" data-day="mon"><b>Monday · Theory</b><span>Databases, keys, SELECT, GROUP BY, HAVING, JOIN, with simulations</span></a>
+      <a class="daycard" href="#tue" data-day="tue"><b>Tuesday · Lab L1</b><span>Build the 3-table loan database step by step; average loan size by state</span></a>
+      <a class="daycard" href="#wed" data-day="wed"><b>Wednesday · Lab L1</b><span>Joins and HAVING practice: 12 challenges, basic to advanced</span></a>
+      <a class="daycard" href="#notes" data-day="notes"><b>Notes</b><span>Detailed notes for the week, worked examples, practice questions</span></a>
+    </div>
+</header>
+
+<main>
+<div class="day" data-day="mon" id="mon">
+<div class="wrap dayhead"><div class="eyebrow">Monday · theory · 60 minutes</div><h2>Databases and SQL, from basic to advanced</h2><p>Nine timed stations. Start the class timer in the bar: the station you should be on lights up. Press Teach mode to project: key points appear one at a time and teacher notes show.</p><details class="lessonplan" open><summary class="lab-title">60-minute lesson plan</summary><div class="tbl-wrap"><table class="dt"><thead><tr><th>Minutes</th><th>Station</th><th>Faculty does</th><th>Students do</th></tr></thead><tbody><tr data-from="0"><td>00–05</td><td>1 Why a spreadsheet breaks</td><td>Reinhart–Rogoff hook; run the three anomalies</td><td>Predict each anomaly before the click</td></tr><tr data-from="5"><td>05–11</td><td>2 What a database system does</td><td>Send the query through the DBMS; three levels</td><td>Answer: why can't 500 branches share one Excel file?</td></tr><tr data-from="11"><td>11–16</td><td>3 The relational model</td><td>Click the seven words; map them to econometrics</td><td>Call out the econometrics word for each</td></tr><tr data-from="16"><td>16–24</td><td>4 Keys and constraints</td><td>Constraint simulator; Aadhaar-as-key debate; panel key</td><td>Suggest bad inserts; find the (state, year) key</td></tr><tr data-from="24"><td>24–31</td><td>5 SELECT, WHERE, ORDER BY</td><td>Build three queries live</td><td>Predict row counts before each run</td></tr><tr data-from="31"><td>31–38</td><td>6 GROUP BY</td><td>Group by purpose; the skewed Agriculture average</td><td>Explain why the mean misleads</td></tr><tr data-from="38"><td>38–43</td><td>7 WHERE vs HAVING</td><td>Step through the run order; move the slider</td><td>Pair quiz: four WHERE-or-HAVING cards</td></tr><tr data-from="43"><td>43–50</td><td>8 JOIN</td><td>Play INNER, then LEFT; the double-counting trap</td><td>Spot what changed (Pooja)</td></tr><tr data-from="50"><td>50–60</td><td>9 Exit ticket and diagnostic</td><td>Collect a show of hands on scores</td><td>5-question exit ticket; 6-question diagnostic</td></tr></tbody></table></div></details><p class="keys">Keys: right arrow shows the next point or station, left arrow goes back, A shows the answer to "Ask the class".</p></div>
+<!-- 1 -->
+<section class="station wrap" id="s1" data-min="5">
+  <div class="st-head"><span class="st-num">Station 1 · 5 min</span><h2>Why a spreadsheet breaks</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>In one flat sheet, each loan row repeats the borrower's name and state. Repetition causes three kinds of error, called <b>anomalies</b>. Try each one below.</p>
+    <div class="econ"><b>Economics link:</b> this is the same problem as a household survey where the household's district is typed again on every member's row. Change it once and the data disagrees with itself.</div>
+  </div>
+  <!--teach-start s1--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>A spreadsheet keeps everything in one grid. That is fine for one person and one table.</li><li>In a loan sheet, facts about a <b>borrower</b> (name, state) are typed again on every <b>loan</b> row. That repetition is called <b>redundancy</b>.</li><li>Redundancy causes three <b>anomalies</b>: an update reaches only some copies, a delete removes facts you wanted to keep, and an insert needs data that does not exist yet.</li><li>The cure is one fact in one place: a borrowers table and a loans table, linked by borrower_id. Designing tables this way is called <b>normalisation</b>.</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> Flat sheet: <code>L101 | Asha Patil | Maharashtra | 150</code> and <code>L102 | Asha Patil | Maharashtra | 220</code>. Asha's state is stored twice. In the database it is stored once, in <code>borrowers</code>, and both loans point to <code>B01</code>.</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>In NSS or PLFS survey data, which facts are repeated on every member's row of a household?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Household-level facts: district, sector (rural or urban), household size, religion and social group, monthly consumption expenditure. In a database they belong in a households table, linked to a members table by the household ID.</p></div><div class="pitfall"><b>Common mistake</b><p>Thinking a database is just a bigger spreadsheet. The difference is not size: it is structure (linked tables) and rules the system enforces.</p></div><div class="takeaway"><b>Takeaway</b><p>Store each fact once and link tables with keys. Repetition is where data errors come from.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Hook (2 min): in 2013 Herndon, Ash and Pollin found a spreadsheet error in Reinhart and Rogoff&#x27;s &#x27;Growth in a Time of Debt&#x27;. Rows were left out of an average, and the paper had been cited in austerity debates. Ask: who checks a spreadsheet?</li><li>Run the three anomaly buttons live. Let a student predict what happens before you click.</li><li>Board: draw the flat sheet, then split it into two boxes with an arrow from loans.borrower_id to borrowers.borrower_id.</li></ul></details></div><!--teach-end s1-->
+  <div class="lab">
+    <div class="row" role="group" aria-label="Anomaly">
+      <button class="btn" data-anom="update" aria-pressed="true">Update anomaly</button>
+      <button class="btn" data-anom="delete" aria-pressed="false">Delete anomaly</button>
+      <button class="btn" data-anom="insert" aria-pressed="false">Insert anomaly</button>
+    </div>
+    <div class="msg info" id="anomText"></div>
+    <div class="row"><button class="btn primary" id="anomGo">Do it in the spreadsheet</button><button class="btn" id="anomFix">Now do it in a database</button><button class="btn" id="anomReset">Reset</button></div>
+    <div class="grid2">
+      <div><div class="lab-title">Flat spreadsheet</div><div class="tbl-wrap" id="flatT"></div></div>
+      <div><div class="lab-title">Database: two linked tables</div><div class="tbl-wrap" id="normB"></div><div style="height:8px"></div><div class="tbl-wrap" id="normL"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="station wrap" id="s2" data-min="6">
+  <div class="st-head"><span class="st-num">Station 2 · 6 min</span><h2>What a database system does</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>A <b>database</b> is an organised collection of related data. A <b>database management system (DBMS)</b> such as SQLite, MySQL or PostgreSQL is the software that stores it, checks it, and answers questions about it. You never open the data file yourself. You send a query, and the DBMS works out how to fetch the answer.</p>
+  </div>
+  <!--teach-start s2--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>A <b>database</b> is an organised collection of related data. A <b>DBMS</b> is the software that manages it: SQLite, MySQL, PostgreSQL, Oracle, SQL Server.</li><li>Users and programs never open the data file. They send <b>SQL</b>, and the DBMS decides how to get the answer. SQL is <b>declarative</b>: you say what you want, not how to fetch it.</li><li>A DBMS gives what a shared spreadsheet cannot: many users at once, access rights, rules that block bad data, and recovery after a crash.</li><li>It also protects <b>transactions</b>. A transfer debits one account and credits another: both happen, or neither does (atomicity, the A in ACID).</li><li>Three levels separate users from storage: external views, the conceptual design, and internal storage. You can change storage without rewriting queries (data independence).</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> Where you meet each DBMS: SQLite sits inside every Android and iPhone app; MySQL and PostgreSQL run most websites; Oracle and SQL Server run many core banking systems.</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Why can't 500 branches of a bank all edit one shared Excel file?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Two clerks would overwrite each other (concurrency), anyone could see every customer (no access control), nothing stops a typo like a negative balance (no integrity rules), and one corrupted file loses everything (no recovery).</p></div><div class="pitfall"><b>Common mistake</b><p>Mixing up the database (the data) with the DBMS (the software). 'We use MySQL' names the software, not the data.</p></div><div class="takeaway"><b>Takeaway</b><p>You ask the DBMS in SQL; it checks, plans and fetches. You never touch the files.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Click &#x27;Send the query&#x27; and narrate each box as it lights up.</li><li>Ask who has used an app that saves data offline: it almost certainly uses SQLite.</li><li>Keep ACID to one example (the transfer). The full idea returns in later courses.</li></ul></details></div><!--teach-end s2-->
+  <div class="lab">
+    <div class="lab-title">Follow one query through the system</div>
+    <div class="arch" id="arch">
+      <div class="node" data-n="0"><h4>Application</h4><p>A loan officer's screen or your Python notebook</p></div>
+      <div class="node" data-n="1"><h4>Parser</h4><p>Checks the SQL grammar and that tables and columns exist</p></div>
+      <div class="node" data-n="2"><h4>Optimiser</h4><p>Chooses a plan, for example to use an index on <code>state</code></p></div>
+      <div class="node" data-n="3"><h4>Executor</h4><p>Runs the plan and applies filters and joins</p></div>
+      <div class="node" data-n="4"><h4>Storage</h4><p>Pages on disk, indexes, the transaction log</p></div>
+    </div>
+    <div class="packet" id="packet">SELECT name FROM borrowers WHERE state = 'Maharashtra';</div>
+    <div class="row"><button class="btn primary" id="archGo">Send the query</button><span class="note" id="archNote">Each box lights up as the query reaches it.</span></div>
+    <div class="lab-title">Three levels of the same database (three-schema architecture)</div>
+    <div class="levels" id="levels">
+      <button class="lvl" data-l="0" aria-pressed="true"><h3>External level</h3><span class="note">What each user sees</span></button>
+      <button class="lvl" data-l="1" aria-pressed="false"><h3>Conceptual level</h3><span class="note">Tables, keys and rules</span></button>
+      <button class="lvl" data-l="2" aria-pressed="false"><h3>Internal level</h3><span class="note">How it sits on disk</span></button>
+    </div>
+    <div class="msg info" id="levelText"></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="station wrap" id="s3" data-min="5">
+  <div class="st-head"><span class="st-num">Station 3 · 5 min</span><h2>The relational model in seven words</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p>E. F. Codd's relational model (1970) stores data as <b>relations</b>: tables with named columns and no duplicate rows. Click each word to see which part of the table it names.</p>
+  </div>
+  <!--teach-start s3--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>E. F. Codd at IBM proposed the relational model in 1970. Almost every business database today follows it.</li><li>A <b>relation</b> is a table. Each <b>tuple</b> (row) is one entity, and each <b>attribute</b> (column) has a name and a <b>domain</b> of allowed values.</li><li>Rows have no meaningful order, and no two rows may be identical. You never rely on 'the third row'.</li><li>Each cell holds one value. A cell with 'B01, B02' or two phone numbers breaks the rule (first normal form).</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> borrowers has <b>degree</b> 6 (columns) and <b>cardinality</b> 12 (rows). In regression language: k = 6 variables, n = 12 observations.</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Is a column phone_numbers with the value '98220 11111, 97660 22222' allowed in a relation?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>No. Each cell must hold one atomic value. Put phone numbers in their own table (borrower_id, phone) with one row per number.</p></div><div class="pitfall"><b>Common mistake</b><p>Relying on row order, for example 'the first row is the latest loan'. A relation has no order unless you ask for one with ORDER BY.</p></div><div class="takeaway"><b>Takeaway</b><p>Table = relation, row = tuple (an observation), column = attribute (a variable).</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Click each of the seven words; ask the class to give the econometrics word before you reveal it.</li><li>Link to their econometrics course: a well-formed relation is a tidy dataset.</li></ul></details></div><!--teach-end s3-->
+  <div class="lab">
+    <div class="row" id="vocab"></div>
+    <div class="msg info" id="vocabText">Pick a word.</div>
+    <div class="tbl-wrap" id="vocabT"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="station wrap" id="s4" data-min="8">
+  <div class="st-head"><span class="st-num">Station 4 · 8 min</span><h2>Keys and the rules that protect data</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>A <b>primary key</b> (PK) identifies each row uniquely and can never be empty. A <b>foreign key</b> (FK) in one table points to a primary key in another, so a loan can only belong to a borrower who exists. <b>Constraints</b> are the rules the DBMS checks on every insert, update or delete.</p>
+    <div class="econ"><b>Economics link:</b> in panel data, (state, year) together identify an observation. That is a <b>composite key</b>. A merge in Stata or pandas on that key is a join on that key.</div>
+  </div>
+  <!--teach-start s4--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>A <b>candidate key</b> is any minimal set of columns that identifies every row. The one you choose is the <b>primary key</b>: unique and never NULL.</li><li>A <b>composite key</b> uses more than one column, as in panel data: (state, year).</li><li>A <b>foreign key</b> is a column that must match a primary key in another table. The rule that it always matches is <b>referential integrity</b>.</li><li>Other <b>constraints</b>: NOT NULL, UNIQUE, CHECK (a condition every row must pass), and a default value.</li><li>The DBMS checks every rule on every insert, update and delete, so bad data is stopped at the door instead of found later in your regression.</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> loans.borrower_id REFERENCES borrowers.borrower_id. Inserting a loan for B99 fails; deleting B01 fails while her loans still point to her.</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Aadhaar numbers are unique. Should the society use Aadhaar as the primary key of borrowers?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Better not. It is sensitive personal data under the DPDP Act 2023, so copying it into every linked table spreads it; not every member may share it; and keys should carry no meaning. Use a surrogate key such as borrower_id and keep Aadhaar, if needed at all, in one protected column. You return to this in Week 14.</p></div><div class="pitfall"><b>Common mistake</b><p>Using a name as a key. Two members can both be called Ravi Kumar, and people change names.</p></div><div class="takeaway"><b>Takeaway</b><p>Primary keys identify; foreign keys link; constraints keep bad data out.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Let students call out values to insert: L101 (duplicate), B99 (no such borrower), −50 (negative). Each rule lights up.</li><li>The Aadhaar question usually splits the room: let two students argue each side before revealing.</li><li>Panel picker: (state, year) is the key; state alone and year alone are not.</li></ul></details></div><!--teach-end s4-->
+  <div class="lab">
+    <div class="lab-title">Constraint simulator: try to add a loan</div>
+    <div class="grid2">
+      <form id="insForm" class="row" style="align-items:end">
+        <label class="f">loan_id<input type="text" id="insId" value="L117" size="6"></label>
+        <label class="f">borrower_id<select id="insB"></select></label>
+        <label class="f">amount (₹ thousand)<input type="number" id="insAmt" value="200" style="width:8em"></label>
+        <label class="f">purpose<select id="insP"><option>Agriculture</option><option>MSME</option><option>Housing</option><option>Education</option><option>Vehicle</option></select></label>
+        <button class="btn primary" type="submit">INSERT</button>
+        <button class="btn" type="button" id="delB01">DELETE borrower B01</button>
+      </form>
+      <ul class="checklist" id="checks">
+        <li data-c="nn"><span class="ic">·</span>NOT NULL: loan_id is filled in</li>
+        <li data-c="pk"><span class="ic">·</span>PRIMARY KEY: loan_id is not already used</li>
+        <li data-c="fk"><span class="ic">·</span>FOREIGN KEY: borrower_id exists in borrowers</li>
+        <li data-c="ck"><span class="ic">·</span>CHECK: amount &gt; 0</li>
+      </ul>
+    </div>
+    <div class="msg info" id="insMsg">Try L101 (a loan ID already used), borrower B99 (no such borrower), or an amount of −50.</div>
+    <div class="note" id="insEngine"></div>
+    <div class="tbl-wrap" id="insT"></div>
+
+    <div class="lab-title" style="margin-top:6px">Find the key: which columns identify each row of this state panel?</div>
+    <div class="row" id="keyPick"></div>
+    <div class="msg info" id="keyMsg">Select columns to test them as a key.</div>
+    <div class="tbl-wrap" id="panelT"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="station wrap" id="s5" data-min="7">
+  <div class="st-head"><span class="st-num">Station 5 · 7 min</span><h2>SELECT, WHERE and ORDER BY</h2><span class="level lv-basic">Basic</span></div>
+  <div class="explain">
+    <p><code>SELECT</code> chooses columns, <code>WHERE</code> keeps only the rows that pass a condition, and <code>ORDER BY</code> sorts what is left. Build a query and watch rows fade out and columns drop away.</p>
+  </div>
+  <!--teach-start s5--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>Every query has the same skeleton: <code>SELECT columns FROM table WHERE condition ORDER BY column;</code></li><li>WHERE uses comparisons (= &lt;&gt; &gt; &lt; &gt;= &lt;=), ranges (BETWEEN 100 AND 300), lists (IN ('MSME','Housing')), patterns (LIKE 'A%') and missing values (IS NULL).</li><li>Text goes in single quotes: <code>'Default'</code>. Numbers do not.</li><li>AND binds tighter than OR. Use brackets: <code>WHERE (purpose = 'MSME' OR purpose = 'Vehicle') AND amount &gt; 100</code>.</li><li>ORDER BY sorts; DESC means largest first. LIMIT 5 keeps the top five.</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> <code>SELECT loan_id, amount FROM loans WHERE status = 'Active' AND amount &gt; 200 ORDER BY amount DESC;</code> returns six rows, from L112 (520) down to L102 (220). Write it on the board, ask how many rows it returns, then run it.</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>What does <code>WHERE status = 'default'</code> (lower case) return in SQLite?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>No rows. In SQLite, = compares text exactly, and the data says 'Default' with a capital D. Some databases ignore case; never rely on it.</p></div><div class="pitfall"><b>Common mistake</b><p>Writing text in double quotes. In standard SQL "Default" means a column called Default, not the text.</p></div><div class="takeaway"><b>Takeaway</b><p>SELECT picks columns, WHERE picks rows, ORDER BY sorts what is left.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Build three queries with the controls, and ask the class to predict the row count before each run.</li><li>Press &#x27;Check in SQLite&#x27; once to show the animation and the real engine agree.</li></ul></details></div><!--teach-end s5-->
+  <div class="lab">
+    <div class="row" id="selCols"></div>
+    <div class="row">
+      <label class="f">purpose<select id="fP"><option value="">any</option><option>Agriculture</option><option>MSME</option><option>Housing</option><option>Education</option><option>Vehicle</option></select></label>
+      <label class="f">status<select id="fS"><option value="">any</option><option>Active</option><option>Repaid</option><option>Default</option></select></label>
+      <label class="f">amount &gt; <output id="fAo">0</output><input type="range" id="fA" min="0" max="600" step="10" value="0"></label>
+      <label class="f">order by<select id="fO"><option value="">none</option><option value="amount DESC">amount DESC</option><option value="amount ASC">amount ASC</option><option value="rate DESC">rate DESC</option></select></label>
+    </div>
+    <div class="sql" id="selSql"></div>
+    <div class="row"><button class="btn primary" id="selGo">Run with animation</button><button class="btn" id="selReal">Check in SQLite</button><span class="count" id="selCount"></span><span class="note">rows returned</span></div>
+    <div class="tbl-wrap" id="selT"></div>
+    <div class="note" id="selRealOut"></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="station wrap" id="s6" data-min="7">
+  <div class="st-head"><span class="st-num">Station 6 · 7 min</span><h2>GROUP BY: from rows to summaries</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p><code>GROUP BY</code> sorts rows into groups that share a value, and an <b>aggregate function</b> (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>) turns each group into one number. Every column you select must be either in the GROUP BY or inside an aggregate.</p>
+    <div class="econ"><b>Economics link:</b> this is a pivot table, or <code>collapse (mean) amount, by(purpose)</code> in Stata, or <code>df.groupby("purpose")["amount"].mean()</code> in pandas.</div>
+  </div>
+  <!--teach-start s6--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>GROUP BY follows split, apply, combine: split rows into groups, apply an aggregate to each group, combine the results into one row per group.</li><li>Aggregates: COUNT(*) counts rows, COUNT(col) counts non-missing values, SUM, AVG, MIN, MAX. Aggregates skip NULLs.</li><li>Rule: every selected column is either listed in GROUP BY or wrapped in an aggregate.</li><li>Grouping is how analysts make summary tables: lending by purpose, default rate by state, average rate by year.</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> <code>SELECT purpose, COUNT(*), AVG(amount) FROM loans GROUP BY purpose;</code> gives 5 rows, one per purpose. Agriculture: 5 loans, average ₹259 thousand.</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Agriculture's average loan is ₹259 thousand, but four of its five loans are ₹220 thousand or less. Why is the average misleading here?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Gurpreet Singh's ₹650 thousand loan pulls the mean up. Loan sizes are right-skewed, so report the median too, or the mean without the largest loan. This is the mean-versus-median point from statistics, now in SQL.</p></div><div class="pitfall"><b>Common mistake</b><p>Selecting a column that is not grouped, such as <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code>. Which loan_id should one group show? Other databases refuse it; SQLite picks one silently, which is worse.</p></div><div class="takeaway"><b>Takeaway</b><p>GROUP BY turns many rows into one row per group; aggregates decide what that row says.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Run &#x27;Group the rows&#x27; with AVG(amount) by purpose, then switch to COUNT(*) and status.</li><li>Point at the Agriculture bucket and ask the skewness question.</li></ul></details></div><!--teach-end s6-->
+  <div class="lab">
+    <div class="row">
+      <label class="f">group by<select id="gBy"><option value="purpose">purpose</option><option value="status">status</option><option value="borrower_id">borrower_id</option></select></label>
+      <label class="f">aggregate<select id="gAgg"><option value="COUNT">COUNT(*)</option><option value="SUM">SUM(amount)</option><option value="AVG" selected>AVG(amount)</option><option value="MAX">MAX(amount)</option><option value="AVGR">AVG(rate)</option></select></label>
+      <button class="btn primary" id="gGo">Group the rows</button><button class="btn" id="gReset">Reset</button>
+    </div>
+    <div class="sql" id="gSql"></div>
+    <div class="lab-title">16 loans</div>
+    <div class="pool" id="gPool"></div>
+    <div class="buckets" id="gBuckets"></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="station wrap" id="s7" data-min="5">
+  <div class="st-head"><span class="st-num">Station 7 · 5 min</span><h2>WHERE filters rows, HAVING filters groups</h2><span class="level lv-mid">Intermediate</span></div>
+  <div class="explain">
+    <p>SQL is written in one order but run in another. Step through the query below. <code>WHERE</code> runs before grouping, so it cannot see averages. <code>HAVING</code> runs after grouping, so it can.</p>
+  </div>
+  <!--teach-start s7--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>SQL is written as SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, but it runs as FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.</li><li>WHERE filters <b>rows</b> before grouping, so it cannot use AVG or COUNT.</li><li>HAVING filters <b>groups</b> after grouping, so it can.</li><li>SELECT runs late, so an alias like avg_amount is not known yet in WHERE. ORDER BY runs last and can use it.</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> Purposes with an average loan above ₹2 lakh, counting only loans not in default: <code>WHERE status &lt;&gt; 'Default'</code> (row filter), then <code>GROUP BY purpose HAVING AVG(amount) &gt; 200</code> (group filter).</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Can you write <code>WHERE AVG(amount) &gt; 200</code>?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>No. SQLite answers 'misuse of aggregate function AVG()'. Averages do not exist when WHERE runs; move the condition to HAVING.</p></div><div class="pitfall"><b>Common mistake</b><p>Putting a row condition in HAVING. It may work, but it filters after the expensive grouping and confuses readers. Row conditions belong in WHERE.</p></div><div class="takeaway"><b>Takeaway</b><p>WHERE filters rows, HAVING filters groups.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Step through all six stages, then move the HAVING slider from 150 to 300 and ask which purposes survive before clicking.</li><li>The four WHERE-or-HAVING cards make a 1-minute pair quiz.</li></ul></details></div><!--teach-end s7-->
+  <div class="lab">
+    <div class="sql" id="oSql"></div>
+    <div class="row"><label class="f">HAVING AVG(amount) &gt; <output id="hvo">150</output><input type="range" id="hv" min="0" max="400" step="10" value="150"></label></div>
+    <div class="steps" id="oSteps"></div>
+    <div class="row"><button class="btn primary" id="oNext">Next step</button><button class="btn" id="oPlay">Play all</button><span class="count" id="oCount"></span><span class="note" id="oUnit"></span></div>
+    <div class="msg info" id="oText"></div>
+    <div class="tbl-wrap" id="oT"></div>
+    <div class="lab-title">Quick check: WHERE or HAVING?</div>
+    <div id="whq" class="grid2"></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="station wrap" id="s8" data-min="7">
+  <div class="st-head"><span class="st-num">Station 8 · 7 min</span><h2>JOIN: putting the tables back together</h2><span class="level lv-adv">Advanced</span></div>
+  <div class="explain">
+    <p>A <code>JOIN</code> matches rows from two tables on a key, here <code>loans.borrower_id = borrowers.borrower_id</code>. An <b>INNER JOIN</b> keeps only rows with a match. A <b>LEFT JOIN</b> keeps every row of the left table and fills the missing side with NULL.</p>
+    <div class="econ"><b>Economics link:</b> merging survey households with district data. A LEFT JOIN that returns NULLs is how you find borrowers with no loans, or districts missing from a second source.</div>
+  </div>
+  <!--teach-start s8--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>Normalised data is split across tables; a JOIN puts it back together on a key.</li><li>INNER JOIN keeps only rows that match on both sides. LEFT JOIN keeps every row of the left table and fills missing values with NULL.</li><li>RIGHT and FULL OUTER joins exist too. SQLite supports them from version 3.39; most analysts rewrite them as LEFT joins.</li><li>A join can multiply rows: a borrower with two loans appears twice. Forgetting ON pairs every row with every row (a cross join).</li><li>Always alias tables (loans l, borrowers b) and say which table each column comes from.</li></ol><button class="btn small nextpt" type="button">Next point</button><div class="ex"><b>Worked example.</b> <code>SELECT b.name, l.amount FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id;</code> returns 17 rows: 16 loans plus Pooja with NULL.</div></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Asha has two loans. How many rows does she get in the INNER JOIN, and what happens to her income if you then SUM(income_lakh)?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Two rows, so her income is counted twice. Summing a borrower-level variable after joining to loans double-counts; aggregate before joining, or use the borrowers table alone.</p></div><div class="pitfall"><b>Common mistake</b><p>Using INNER JOIN when you meant to keep everyone. Members with no loan silently disappear from your counts.</p></div><div class="takeaway"><b>Takeaway</b><p>Join on keys; INNER keeps matches only, LEFT keeps every row on the left.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Play the INNER join, then the LEFT join, and ask what changed (one extra row: Pooja).</li><li>The Asha double-counting question is the most useful single idea for their projects; spend a minute on it.</li></ul></details></div><!--teach-end s8-->
+  <div class="lab">
+    <div class="row">
+      <button class="btn" data-jt="INNER" aria-pressed="true">INNER JOIN</button>
+      <button class="btn" data-jt="LEFT" aria-pressed="false">LEFT JOIN</button>
+      <button class="btn primary" id="jPlay">Play the join</button><button class="btn" id="jStep">One borrower</button><button class="btn" id="jReset">Reset</button>
+      <span class="count" id="jCount">0</span><span class="note">result rows</span>
+    </div>
+    <div class="sql" id="jSql"></div>
+    <div class="joincols">
+      <div><div class="lab-title">borrowers (left)</div><div class="jlist" id="jB"></div></div>
+      <div><div class="lab-title">loans (right)</div><div class="jlist" id="jL"></div></div>
+    </div>
+    <div class="tbl-wrap" id="jT"></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="station wrap" id="s10" data-min="10">
+  <div class="st-head"><span class="st-num">Station 9 · 10 min</span><h2>Exit ticket and diagnostic quiz</h2></div>
+  <div class="explain"><p>The exit ticket checks today's lecture. The diagnostic quiz is <b>ungraded</b>: it tells you which parts of the pre-course bridge to revise before the labs get harder.</p></div>
+  <div class="grid2">
+    <!--teach-start s10--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>The exit ticket checks today's ideas: anomalies, keys, HAVING, LEFT JOIN, and the vocabulary.</li><li>The diagnostic quiz is ungraded. It shows what to revise from the pre-course bridge before the labs get harder.</li></ol><button class="btn small nextpt" type="button">Next point</button></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Before you leave: which idea from today would you explain to a friend first?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Most people pick 'one fact, one place' or 'WHERE filters rows, HAVING filters groups'. Both are the right starting points.</p></div><div class="pitfall"><b>Common mistake</b><p>Skipping the diagnostic because it is ungraded. It is the fastest way to find your gaps.</p></div><div class="takeaway"><b>Takeaway</b><p>Tuesday you build this database yourself. Bring the lab PC login and install DB Browser for SQLite.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Give 5 minutes for the exit ticket and 5 for the diagnostic. Ask for a show of hands on who got 4 or 5 out of 5.</li><li>Ask students who see Python or Excel in their revision plan to finish the Kaggle Learn courses before Tuesday.</li></ul></details></div><!--teach-end s10-->
+  <div class="lab"><div class="lab-title">Exit ticket · 5 questions</div><div id="exitQ" style="display:grid;gap:10px"></div><div class="msg info" id="exitScore">Answer all five.</div></div>
+    <div class="lab"><div class="lab-title">Diagnostic quiz · 6 questions · ungraded</div><div id="diagQ" style="display:grid;gap:10px"></div><div class="msg info" id="diagOut">Your revision plan appears here.</div></div>
+  </div>
+</section>
+</div>
+
+<div class="day" data-day="tue" id="tue" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 (guided) · 60 minutes</div><h2>Build the loan database yourself</h2><p>You start with an empty database. Run each step in order, watch the tables appear, then query them. The same SQL works in DB Browser for SQLite on the lab PCs.</p></div>
+
+<section class="station wrap" id="t1" data-min="5">
+  <div class="st-head"><span class="st-num">Part 1 · 5 min</span><h2>Your empty database</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>Today's goal: three tables (borrowers, loans, states) with keys and rules, 38 rows of data, and one answer for the society's manager: <b>what is the average loan size in each state?</b></p>
+  <div class="econ"><b>On a lab PC:</b> open DB Browser for SQLite, choose New Database, save it as <code>loans.db</code>, and paste each step into the Execute SQL tab. In this page the steps run in your browser instead.</div></div>
+  <!--teach-start t1--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>Today you build the society's database from nothing: 3 tables, 38 rows, and one answer for the manager.</li><li>Work in pairs: one types, one checks. Swap after each part.</li></ol><button class="btn small nextpt" type="button">Next point</button></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>What has to exist before you can insert a loan?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>The loans table, the borrowers table, and the borrower that the loan points to.</p></div><div class="pitfall"><b>Common mistake</b><p>Running steps out of order. Each step depends on the one before.</p></div><div class="takeaway"><b>Takeaway</b><p>Run every step in order and watch the panel.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Check DB Browser for SQLite is installed on the lab PCs before class (free and open source).</li><li>Students who finish early repeat the steps in DB Browser with the copied script.</li></ul></details></div><!--teach-end t1-->
+  <div class="lab">
+    <div class="lab-title">Your database right now</div>
+    <div class="dbpanel" id="labPanel"></div>
+    <div class="row"><button class="btn" id="labReset">Start again with an empty database</button><button class="btn" id="labCopy">Copy the full script for DB Browser</button><span class="status" id="labStatus">Loading SQLite…</span></div>
+    <textarea id="labScript" readonly hidden aria-label="Full SQL script"></textarea>
+  </div>
+</section>
+<section class="station wrap" id="t2" data-min="12"><div class="st-head"><span class="st-num">Part 2 · 12 min</span><h2>Create the tables</h2><span class="level lv-basic">L1 guided</span></div><div class="lab" data-steps="create"></div></section>
+<section class="station wrap" id="t3" data-min="8"><div class="st-head"><span class="st-num">Part 3 · 8 min</span><h2>Insert the data</h2><span class="level lv-basic">L1 guided</span></div><div class="lab" data-steps="insert"></div></section>
+<section class="station wrap" id="t4" data-min="8"><div class="st-head"><span class="st-num">Part 4 · 8 min</span><h2>Try to break the rules</h2><span class="level lv-basic">L1 guided</span></div><div class="explain"><p>Predict first, then run. A good database refuses bad data before it gets in.</p></div><!--teach-start t4--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>Predict before you run. A wrong prediction is the moment you learn the rule.</li></ol><button class="btn small nextpt" type="button">Next point</button></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Which of the four inserts do you expect to succeed?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Only the last one, Pooja's first loan. The other three break the primary key, the foreign key and the CHECK rule.</p></div><div class="pitfall"><b>Common mistake</b><p>Thinking an error means you did something wrong. Here the error is the database doing its job.</p></div><div class="takeaway"><b>Takeaway</b><p>Constraints stop bad data at the door.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Ask pairs to write their four predictions on paper before running anything.</li></ul></details></div><!--teach-end t4-->
+  <div class="lab" data-steps="break"></div></section>
+<section class="station wrap" id="t5" data-min="10"><div class="st-head"><span class="st-num">Part 5 · 10 min</span><h2>First queries</h2><span class="level lv-basic">L1 guided</span></div><div class="lab" data-steps="select"></div></section>
+<section class="station wrap" id="t6" data-min="12"><div class="st-head"><span class="st-num">Part 6 · 12 min</span><h2>Average loan size by state</h2><span class="level lv-basic">L1 guided</span></div><!--teach-start t6--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>The manager's question needs data from two tables: state is in borrowers and amount is in loans.</li><li>Read the answer as an economist: which states borrow most per loan, and is that because of loan purpose?</li></ol><button class="btn small nextpt" type="button">Next point</button></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Punjab tops the table with an average loan of ₹650 thousand. Does that mean Punjab's borrowers borrow most?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Not from this table. Punjab has one loan: Gurpreet Singh's ₹650 thousand farm loan. An average of one loan says nothing about a state. Tamil Nadu (one housing loan) is second for the same reason. This is a small-sample and composition warning.</p></div><div class="pitfall"><b>Common mistake</b><p>Reading a group average from 1 or 2 loans as a fact about a whole state.</p></div><div class="takeaway"><b>Takeaway</b><p>Always show n_loans next to an average.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Spend the last 3 minutes discussing the Punjab question; it previews Module 3&#x27;s prediction-vs-causation theme.</li></ul></details></div><!--teach-end t6-->
+  <div class="lab" data-steps="group"></div></section>
+<section class="station wrap" id="t7" data-min="5"><div class="st-head"><span class="st-num">Part 7 · 5 min</span><h2>Change one thing, then save your work</h2><span class="level lv-basic">L1 guided</span></div><div class="lab" data-steps="change"></div>
+  <div class="lab" style="margin-top:12px"><div class="lab-title">Before you leave</div>
+    <ul class="checklist" id="tueDone">
+      <li><input type="checkbox" id="td1"> <label for="td1">Saved <code>loans.db</code> and the script <code>week01_lab1.sql</code></label></li>
+      <li><input type="checkbox" id="td2"> <label for="td2">Pushed both to your GitHub lab portfolio, in folder <code>week01/</code></label></li>
+      <li><input type="checkbox" id="td3"> <label for="td3">Wrote one line on what changed in Part 7</label></li>
+    </ul></div>
+</section>
+</div>
+
+<div class="day" data-day="wed" id="wed" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Wednesday · Lab L1 (guided) · 60 minutes</div><h2>Joins and HAVING practice</h2><p>The full database from Tuesday is loaded. Predict, then practise, then reflect.</p></div>
+<section class="station wrap" id="w1" data-min="8">
+  <div class="st-head"><span class="st-num">Part 1 · 8 min</span><h2>Predict the row counts</h2><span class="level lv-basic">Warm-up</span></div>
+  <div class="explain"><p>Before you run a join, predict how many rows it returns. Wrong predictions are where join bugs hide. Pick an answer, then press Run to let SQLite settle it.</p></div>
+  <!--teach-start w1--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>Predicting the row count of a join is the habit that catches join bugs before they reach a report.</li></ol><button class="btn small nextpt" type="button">Next point</button></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Why does a join with a missing ON return 192 rows?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>Every borrower is paired with every loan: 12 × 16 = 192.</p></div><div class="pitfall"><b>Common mistake</b><p>Not checking row counts after a join.</p></div><div class="takeaway"><b>Takeaway</b><p>After every join, check the row count against what you expect.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Do the four predictions as a whole-class vote: hands up for each option, then run.</li></ul></details></div><!--teach-end w1-->
+  <div class="lab" id="predictBox"></div>
+</section>
+<section class="station wrap" id="w2" data-min="40">
+  <div class="st-head"><span class="st-num">Part 2 · 40 min</span><h2>Join and HAVING challenges</h2><span class="level lv-basic">Basic</span><span class="level lv-mid">Intermediate</span><span class="level lv-adv">Advanced</span></div>
+  <div class="explain"><p>Twelve challenges on the society's database, from one-table warm-ups to three-table joins and HAVING filters. Write the query, run it, then press Check. Aim for all the Basic and Intermediate ones in class; the Advanced ones are for the fastest pairs and for homework. Your progress stays in this browser.</p></div>
+  <!--teach-start w2--><div class="teach"><div class="teach-main"><div class="lab-title">Key points</div><ol class="points"><li>Basic: one table. Intermediate: GROUP BY, HAVING and a first join. Advanced: CASE, LEFT JOIN with IS NULL, and three tables.</li></ol><button class="btn small nextpt" type="button">Next point</button></div><aside class="teach-side"><div class="ask"><b>Ask the class</b><p>Which challenge needs a LEFT JOIN, and why?</p><button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>'Members with no loan': only a LEFT JOIN keeps borrowers who have no matching loan.</p></div><div class="pitfall"><b>Common mistake</b><p>Pressing 'Show a solution' too early. Use Hint first.</p></div><div class="takeaway"><b>Takeaway</b><p>Hint first, solution last.</p></div></aside><details class="tnote"><summary>Teacher notes</summary><ul><li>Walk the room. The most common errors: double quotes around text, a missing GROUP BY column, and a forgotten ON.</li></ul></details></div><!--teach-end w2-->
+  <div class="lab">
+    <div class="console">
+      <div class="chlist" id="chList"></div>
+      <div style="display:grid;gap:10px">
+        <div class="msg info" id="chTask"></div>
+        <textarea id="sqlIn" spellcheck="false" aria-label="SQL query"></textarea>
+        <div class="row"><button class="btn primary" id="runSql">Run</button><button class="btn" id="checkSql">Check</button><button class="btn" id="hintSql">Hint</button><button class="btn" id="showSol">Show a solution</button><span class="status" id="engine">Loading SQLite…</span></div>
+        <div id="chMsg"></div>
+        <div class="tbl-wrap" id="sqlOut"></div>
+        <details><summary class="note">Schema</summary><div class="schema" id="schema"></div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="station wrap" id="w3" data-min="12">
+  <div class="st-head"><span class="st-num">Part 3 · 12 min</span><h2>Reflect and hand in</h2></div>
+  <div class="lab">
+    <label class="f" for="refl">Write one business question for the society's manager that a JOIN answers, and the query that answers it.</label>
+    <textarea id="refl" placeholder="Question: …&#10;Query: SELECT …"></textarea>
+    <div class="row"><button class="btn" id="reflRun">Run my query</button><span class="note" id="reflNote">Saved in this browser as you type.</span></div>
+    <div class="tbl-wrap" id="reflOut"></div>
+    <ul class="checklist">
+      <li><input type="checkbox" id="wd1"> <label for="wd1">The seven Basic and Intermediate challenges pass</label></li>
+      <li><input type="checkbox" id="wd2"> <label for="wd2">Queries saved as <code>week01_lab2.sql</code> and pushed to GitHub, folder <code>week01/</code></label></li>
+      <li><input type="checkbox" id="wd3"> <label for="wd3">Business question and query added to the reflection log</label></li>
+    </ul>
+    <div class="msg info">Next week: Monday covers data warehouses, ETL and OLAP. Watch flipped video 2 before class.</div>
+  </div>
+</section>
+</div>
+<!--notes-start--><div class="day" data-day="notes" id="notes" hidden>
+<div class="wrap dayhead"><div class="eyebrow">Week 1 · detailed notes</div><h2>Databases and SQL: notes</h2><div class="notes-body"><p>Data Mining · B.Sc. Economics · Module 1, Data foundations · CO1: retrieve and aggregate economic data with SQL</p>
+<p>These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.</p></div></div>
+<section class="station wrap notes-sec" id="n1" data-min="0"><div class="st-head"><h2>1. Why economists need databases</h2></div><div class="notes-body"><h3>1.1 From spreadsheets to databases</h3>
+<p>A spreadsheet is a grid that one person edits. It works well for a small table that one person owns. It starts to fail when data grows, when several people edit it, or when one dataset describes several kinds of thing, such as borrowers and their loans.</p>
+<p>Economists now work mostly with data that sits in databases: bank loan books, GST returns, UPI transactions, NSS and PLFS survey files, the RBI's Database on Indian Economy, and company financials from Prowess or CMIE. To use that data you must be able to ask a database questions. The language for that is <strong>SQL</strong> (Structured Query Language).</p>
+<p>A warning from economics itself: in 2013, Thomas Herndon, Michael Ash and Robert Pollin found that an influential paper by Carmen Reinhart and Kenneth Rogoff, "Growth in a Time of Debt", had a spreadsheet error. Some countries were left out of an average. The paper had been quoted in debates on austerity. Data kept in a structure that checks itself, and analysis written as code that others can rerun, make such errors easier to catch.</p>
+<h3>1.2 Redundancy and the three anomalies</h3>
+<p>In a flat loan sheet, every loan row repeats the borrower's name and state:</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>loan_id</th>
+<th>name</th>
+<th>state</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L101</td>
+<td>Asha Patil</td>
+<td>Maharashtra</td>
+<td>150</td>
+</tr>
+<tr>
+<td>L102</td>
+<td>Asha Patil</td>
+<td>Maharashtra</td>
+<td>220</td>
+</tr>
+<tr>
+<td>L103</td>
+<td>Ravi Kumar</td>
+<td>Bihar</td>
+<td>80</td>
+</tr>
+</tbody>
+</table></div>
+<p>Storing the same fact more than once is <strong>redundancy</strong>. It causes three kinds of error, called <strong>anomalies</strong>:</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Anomaly</th>
+<th>What happens</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Update anomaly</td>
+<td>A change reaches only some copies of a fact</td>
+<td>Asha moves to Karnataka; only row L101 is edited, so the sheet now says she lives in two states</td>
+</tr>
+<tr>
+<td>Delete anomaly</td>
+<td>Deleting one fact deletes another you wanted to keep</td>
+<td>Ravi's only loan is written off and the row is deleted; the society no longer knows Ravi exists</td>
+</tr>
+<tr>
+<td>Insert anomaly</td>
+<td>You cannot record one fact without inventing another</td>
+<td>A new member, Pooja, has no loan yet; she can only be added with a blank or fake loan ID</td>
+</tr>
+</tbody>
+</table></div>
+<h3>1.3 The cure: one fact in one place</h3>
+<p>Split the sheet into two tables. Borrower facts go in <code>borrowers</code>, loan facts go in <code>loans</code>, and each loan carries the <code>borrower_id</code> of the person who took it.</p>
+<ul>
+<li>Asha's state is stored once. Change it once, and both loans see the new value.</li>
+<li>Deleting loan L103 removes one row of <code>loans</code>. Ravi stays in <code>borrowers</code>.</li>
+<li>Pooja is added to <code>borrowers</code> alone. A loan row is added when she borrows.</li>
+</ul>
+<p>Designing tables so that each fact is stored once is called <strong>normalisation</strong>. You will meet its formal steps (first, second and third normal form) in later courses. For now, the rule is: <strong>one fact, one place, linked by keys</strong>.</p>
+<p><strong>Economics link.</strong> Survey data has the same shape. In NSS and PLFS files, household facts (district, sector, social group, monthly consumption) repeat on every member's row. A database keeps a households table and a members table, linked by the household ID.</p></div></section>
+<section class="station wrap notes-sec" id="n2" data-min="0"><div class="st-head"><h2>2. Databases and database management systems</h2></div><div class="notes-body"><h3>2.1 Definitions</h3>
+<ul>
+<li>A <strong>database</strong> is an organised collection of related data.</li>
+<li>A <strong>database management system (DBMS)</strong> is the software that stores the data, checks it, controls who can see it, and answers questions about it. Examples: SQLite, MySQL, PostgreSQL, Oracle, Microsoft SQL Server.</li>
+<li>A <strong>relational database</strong> stores data in linked tables. Almost all business and government databases are relational.</li>
+</ul>
+<p>Where you meet them: SQLite runs inside every Android and iPhone app and in many desktop programs. MySQL and PostgreSQL run most websites. Oracle and SQL Server run many core banking systems.</p>
+<h3>2.2 What a DBMS gives that a shared spreadsheet does not</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Need</th>
+<th>Shared spreadsheet</th>
+<th>DBMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many users at once</td>
+<td>Users overwrite each other</td>
+<td>Concurrency control keeps edits apart</td>
+</tr>
+<tr>
+<td>Who sees what</td>
+<td>Everyone sees everything</td>
+<td>Access rights by user and table</td>
+</tr>
+<tr>
+<td>Bad data</td>
+<td>Any typo is accepted</td>
+<td>Rules (constraints) reject it</td>
+</tr>
+<tr>
+<td>Crashes</td>
+<td>A corrupted file loses work</td>
+<td>Logs and backups recover it</td>
+</tr>
+<tr>
+<td>Large data</td>
+<td>Slows down past a few lakh rows</td>
+<td>Handles billions of rows with indexes</td>
+</tr>
+<tr>
+<td>Questions</td>
+<td>Manual filters and formulas</td>
+<td>SQL queries that anyone can rerun</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 Transactions and ACID</h3>
+<p>A <strong>transaction</strong> is a group of changes that must happen together. A bank transfer debits one account and credits another. If the system fails between the two steps, money would vanish. A DBMS guarantees four properties, known as ACID:</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+<th>Transfer example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomicity</td>
+<td>All the steps happen, or none do</td>
+<td>Debit and credit both happen, or neither</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>Every rule still holds afterwards</td>
+<td>Balances never break a rule such as "no negative balance"</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Transactions running at the same time do not see each other's half-done work</td>
+<td>Two transfers from one account do not both spend the same money</td>
+</tr>
+<tr>
+<td>Durability</td>
+<td>Once committed, a change survives a crash</td>
+<td>A confirmed transfer stays done after a power cut</td>
+</tr>
+</tbody>
+</table></div>
+<p>In SQL a transaction is written between <code>BEGIN;</code> and <code>COMMIT;</code>. The Tuesday lab uses this to insert all 16 loans at once.</p>
+<h3>2.4 How a query is processed</h3>
+<ol>
+<li><strong>Application.</strong> A loan officer's screen, a Python notebook or DB Browser sends SQL text to the DBMS.</li>
+<li><strong>Parser.</strong> Checks the grammar and that every table and column exists.</li>
+<li><strong>Optimiser.</strong> Chooses a plan, for example whether to read every row or use an index.</li>
+<li><strong>Executor.</strong> Runs the plan: reads rows, applies filters, joins and groups.</li>
+<li><strong>Storage manager.</strong> Reads and writes pages on disk and keeps the transaction log.</li>
+</ol>
+<p>SQL is <strong>declarative</strong>: you state what result you want, and the DBMS decides how to get it. Writing <code>WHERE state = 'Maharashtra'</code> does not say how to search; the optimiser decides.</p>
+<h3>2.5 The three-schema architecture</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Level</th>
+<th>Describes</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>External</td>
+<td>What each user or application sees</td>
+<td>A loan officer sees names, phones and loan status; an RBI analyst sees state totals only</td>
+</tr>
+<tr>
+<td>Conceptual</td>
+<td>The whole design: tables, columns, keys, rules</td>
+<td><code>borrowers</code>, <code>loans</code>, <code>states</code>, their keys and the rule <code>amount &gt; 0</code></td>
+</tr>
+<tr>
+<td>Internal</td>
+<td>How data is stored</td>
+<td>Files, pages, B-tree indexes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because the levels are separate, you can add an index (internal) without changing any query, and give a new user a view (external) without changing the tables. This is called <strong>data independence</strong>.</p></div></section>
+<section class="station wrap notes-sec" id="n3" data-min="0"><div class="st-head"><h2>3. The relational model</h2></div><div class="notes-body"><h3>3.1 Terms</h3>
+<p>E. F. Codd, a researcher at IBM, proposed the relational model in 1970. Its vocabulary maps directly onto the language of econometrics.</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Relational term</th>
+<th>Everyday term</th>
+<th>Econometrics term</th>
+<th>In the society's data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relation</td>
+<td>Table</td>
+<td>Dataset</td>
+<td><code>borrowers</code></td>
+</tr>
+<tr>
+<td>Tuple</td>
+<td>Row</td>
+<td>Observation</td>
+<td>Meena Iyer's row</td>
+</tr>
+<tr>
+<td>Attribute</td>
+<td>Column</td>
+<td>Variable</td>
+<td><code>income_lakh</code></td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>Allowed values</td>
+<td>Range of a variable</td>
+<td><code>age</code>: whole numbers of at least 18</td>
+</tr>
+<tr>
+<td>Degree</td>
+<td>Number of columns</td>
+<td>k</td>
+<td>6 for <code>borrowers</code></td>
+</tr>
+<tr>
+<td>Cardinality</td>
+<td>Number of rows</td>
+<td>n</td>
+<td>12 for <code>borrowers</code></td>
+</tr>
+<tr>
+<td>Primary key</td>
+<td>ID column</td>
+<td>Unit identifier</td>
+<td><code>borrower_id</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.2 Properties of a relation</h3>
+<ol>
+<li>Every row is unique. No two rows are identical.</li>
+<li>Rows have no order. "The third row" means nothing unless you ask for an order with <code>ORDER BY</code>.</li>
+<li>Columns have unique names, and their order does not matter.</li>
+<li>Each cell holds one atomic value. A cell containing "98220 11111, 97660 22222" breaks this rule; put phone numbers in their own table with one row per number. This rule is called <strong>first normal form</strong>.</li>
+</ol></div></section>
+<section class="station wrap notes-sec" id="n4" data-min="0"><div class="st-head"><h2>4. Keys and constraints</h2></div><div class="notes-body"><h3>4.1 Kinds of key</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Key</th>
+<th>Definition</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Superkey</td>
+<td>Any set of columns whose values identify every row</td>
+<td>(borrower_id, name)</td>
+</tr>
+<tr>
+<td>Candidate key</td>
+<td>A minimal superkey: drop any column and it stops identifying rows</td>
+<td>borrower_id</td>
+</tr>
+<tr>
+<td>Primary key</td>
+<td>The candidate key you choose; unique and never NULL</td>
+<td>borrower_id in <code>borrowers</code>, loan_id in <code>loans</code></td>
+</tr>
+<tr>
+<td>Composite key</td>
+<td>A key made of two or more columns</td>
+<td>(state, year) in a state panel</td>
+</tr>
+<tr>
+<td>Foreign key</td>
+<td>A column that must match a primary key in another table</td>
+<td>loans.borrower_id → borrowers.borrower_id</td>
+</tr>
+<tr>
+<td>Surrogate key</td>
+<td>An invented ID with no meaning</td>
+<td>B01, B02 …</td>
+</tr>
+<tr>
+<td>Natural key</td>
+<td>A real-world identifier</td>
+<td>PAN, Aadhaar number, GSTIN</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Choosing a primary key.</strong> Prefer a short surrogate key that never changes. Names are a poor key: two members can both be called Ravi Kumar. National IDs such as Aadhaar are unique but are sensitive personal data under India's Digital Personal Data Protection Act, 2023. Copying them into every linked table spreads them, so keep them, if they are needed at all, in one protected column. You return to this in Week 14.</p>
+<p><strong>Economics link.</strong> In panel data the unit and the period together identify an observation, so the key is composite: (state, year), (firm, quarter) or (household, survey round). A merge in Stata or pandas on that key is a join on that key.</p>
+<h3>4.2 Constraints</h3>
+<p>A <strong>constraint</strong> is a rule that the DBMS checks on every insert, update and delete.</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Rule</th>
+<th>In the society's schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRIMARY KEY</td>
+<td>Unique and not NULL</td>
+<td><code>loan_id TEXT PRIMARY KEY</code></td>
+</tr>
+<tr>
+<td>NOT NULL</td>
+<td>A value is required</td>
+<td><code>name TEXT NOT NULL</code></td>
+</tr>
+<tr>
+<td>UNIQUE</td>
+<td>No two rows share the value; NULL is allowed</td>
+<td>Could be used for a PAN column</td>
+</tr>
+<tr>
+<td>CHECK</td>
+<td>Every row must pass a condition</td>
+<td><code>CHECK (amount &gt; 0)</code>, <code>CHECK (age &gt;= 18)</code></td>
+</tr>
+<tr>
+<td>FOREIGN KEY</td>
+<td>The value must exist in the referenced table</td>
+<td><code>borrower_id … REFERENCES borrowers(borrower_id)</code></td>
+</tr>
+<tr>
+<td>DEFAULT</td>
+<td>Value used when none is given</td>
+<td><code>status TEXT DEFAULT 'Active'</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.3 Referential integrity</h3>
+<p><strong>Referential integrity</strong> means every foreign key value matches an existing primary key. It blocks two errors:</p>
+<ul>
+<li>an <strong>orphan</strong> row: a loan for borrower B99, who does not exist;</li>
+<li>a <strong>dangling</strong> reference: deleting borrower B01 while loans L101 and L102 still point to her.</li>
+</ul>
+<p>When a referenced row is deleted, the foreign key can say what happens:</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Action</th>
+<th>Effect when borrower B01 is deleted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RESTRICT or NO ACTION (default)</td>
+<td>The delete is refused while loans point to B01</td>
+</tr>
+<tr>
+<td>CASCADE</td>
+<td>B01's loans are deleted too</td>
+</tr>
+<tr>
+<td>SET NULL</td>
+<td>The loans stay, with borrower_id set to NULL</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a loan book, RESTRICT is the safe choice: you should not lose loan history by deleting a person.</p>
+<p><strong>SQLite note.</strong> SQLite checks foreign keys only after <code>PRAGMA foreign_keys = ON;</code>. DB Browser for SQLite turns this on by default; in Python's <code>sqlite3</code> you must run it yourself.</p></div></section>
+<section class="station wrap notes-sec" id="n5" data-min="0"><div class="st-head"><h2>5. The society&#x27;s database</h2></div><div class="notes-body"><h3>5.1 Schema</h3>
+<pre><code class="language-sql">CREATE TABLE borrowers(
+  borrower_id TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  state       TEXT NOT NULL,
+  age         INTEGER CHECK (age &gt;= 18),
+  income_lakh REAL,                       -- annual income, Rs lakh
+  occupation  TEXT);
+
+CREATE TABLE loans(
+  loan_id     TEXT PRIMARY KEY,
+  borrower_id TEXT NOT NULL REFERENCES borrowers(borrower_id),
+  amount      INTEGER NOT NULL CHECK (amount &gt; 0),   -- Rs thousand
+  purpose     TEXT,
+  rate        REAL,                                  -- % a year
+  status      TEXT CHECK (status IN ('Active','Repaid','Default')));
+
+CREATE TABLE states(
+  state  TEXT PRIMARY KEY,
+  region TEXT NOT NULL);
+</code></pre>
+<h3>5.2 The data</h3>
+<pre><code class="language-sql">SELECT *
+FROM borrowers;
+</code></pre>
+<p>Output (12 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>borrower_id</th>
+<th>name</th>
+<th>state</th>
+<th>age</th>
+<th>income_lakh</th>
+<th>occupation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>Asha Patil</td>
+<td>Maharashtra</td>
+<td>34</td>
+<td>4.8</td>
+<td>Farmer</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>Ravi Kumar</td>
+<td>Bihar</td>
+<td>29</td>
+<td>3.2</td>
+<td>Shopkeeper</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>Meena Iyer</td>
+<td>Tamil Nadu</td>
+<td>41</td>
+<td>9.5</td>
+<td>Teacher</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>Imran Shaikh</td>
+<td>Maharashtra</td>
+<td>38</td>
+<td>6.1</td>
+<td>Tailoring unit</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>Lakshmi Reddy</td>
+<td>Telangana</td>
+<td>45</td>
+<td>7.4</td>
+<td>Dairy farmer</td>
+</tr>
+<tr>
+<td>B06</td>
+<td>Gurpreet Singh</td>
+<td>Punjab</td>
+<td>52</td>
+<td>12</td>
+<td>Farmer</td>
+</tr>
+<tr>
+<td>B07</td>
+<td>Anita Das</td>
+<td>West Bengal</td>
+<td>27</td>
+<td>3.9</td>
+<td>Weaver</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>Suresh Yadav</td>
+<td>Uttar Pradesh</td>
+<td>36</td>
+<td>4.2</td>
+<td>Driver</td>
+</tr>
+<tr>
+<td>B09</td>
+<td>Fatima Khan</td>
+<td>Uttar Pradesh</td>
+<td>31</td>
+<td>5</td>
+<td>Beautician</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>Kiran Joshi</td>
+<td>Gujarat</td>
+<td>47</td>
+<td>10.8</td>
+<td>Trader</td>
+</tr>
+<tr>
+<td>B11</td>
+<td>Deepak Nair</td>
+<td>Kerala</td>
+<td>33</td>
+<td>8.6</td>
+<td>Software tester</td>
+</tr>
+<tr>
+<td>B12</td>
+<td>Pooja Sharma</td>
+<td>Rajasthan</td>
+<td>24</td>
+<td>2.6</td>
+<td>Student</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sql">SELECT *
+FROM loans;
+</code></pre>
+<p>Output (16 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>loan_id</th>
+<th>borrower_id</th>
+<th>amount</th>
+<th>purpose</th>
+<th>rate</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L101</td>
+<td>B01</td>
+<td>150</td>
+<td>Agriculture</td>
+<td>7</td>
+<td>Repaid</td>
+</tr>
+<tr>
+<td>L102</td>
+<td>B01</td>
+<td>220</td>
+<td>Agriculture</td>
+<td>7.5</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L103</td>
+<td>B02</td>
+<td>80</td>
+<td>MSME</td>
+<td>12.5</td>
+<td>Default</td>
+</tr>
+<tr>
+<td>L104</td>
+<td>B03</td>
+<td>400</td>
+<td>Housing</td>
+<td>8.6</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L105</td>
+<td>B04</td>
+<td>260</td>
+<td>MSME</td>
+<td>11</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L106</td>
+<td>B04</td>
+<td>120</td>
+<td>MSME</td>
+<td>11.5</td>
+<td>Repaid</td>
+</tr>
+<tr>
+<td>L107</td>
+<td>B05</td>
+<td>180</td>
+<td>Agriculture</td>
+<td>7.2</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L108</td>
+<td>B06</td>
+<td>650</td>
+<td>Agriculture</td>
+<td>6.8</td>
+<td>Repaid</td>
+</tr>
+<tr>
+<td>L109</td>
+<td>B07</td>
+<td>60</td>
+<td>MSME</td>
+<td>13</td>
+<td>Default</td>
+</tr>
+<tr>
+<td>L110</td>
+<td>B08</td>
+<td>300</td>
+<td>Vehicle</td>
+<td>9.8</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L111</td>
+<td>B09</td>
+<td>90</td>
+<td>MSME</td>
+<td>12</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L112</td>
+<td>B10</td>
+<td>520</td>
+<td>Housing</td>
+<td>8.4</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L113</td>
+<td>B10</td>
+<td>140</td>
+<td>Vehicle</td>
+<td>9.5</td>
+<td>Repaid</td>
+</tr>
+<tr>
+<td>L114</td>
+<td>B11</td>
+<td>350</td>
+<td>Education</td>
+<td>9.9</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>L115</td>
+<td>B08</td>
+<td>110</td>
+<td>Education</td>
+<td>10.5</td>
+<td>Default</td>
+</tr>
+<tr>
+<td>L116</td>
+<td>B05</td>
+<td>95</td>
+<td>Agriculture</td>
+<td>7.4</td>
+<td>Default</td>
+</tr>
+</tbody>
+</table></div>
+<p>Units: <code>amount</code> is in ₹ thousand, so 150 means ₹1.5 lakh. <code>rate</code> is % a year. <code>income_lakh</code> is annual income in ₹ lakh. All names and figures are fictional.</p>
+<h3>5.3 SQL statement families</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Family</th>
+<th>Purpose</th>
+<th>Statements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDL (data definition)</td>
+<td>Create and change structure</td>
+<td>CREATE, ALTER, DROP</td>
+</tr>
+<tr>
+<td>DML (data manipulation)</td>
+<td>Add, change and remove rows</td>
+<td>INSERT, UPDATE, DELETE</td>
+</tr>
+<tr>
+<td>DQL (data query)</td>
+<td>Ask questions</td>
+<td>SELECT</td>
+</tr>
+<tr>
+<td>TCL (transaction control)</td>
+<td>Group changes</td>
+<td>BEGIN, COMMIT, ROLLBACK</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.4 Data types in SQLite</h3>
+<p>SQLite has five storage classes: NULL, INTEGER, REAL, TEXT and BLOB. A column's declared type is a preference (its type affinity), not a strict rule, so SQLite will store text in an INTEGER column unless a CHECK forbids it. Other databases such as PostgreSQL are strict. Choose types carefully and add CHECK rules for anything that matters.</p></div></section>
+<section class="station wrap notes-sec" id="n6" data-min="0"><div class="st-head"><h2>6. Retrieving rows: SELECT, WHERE and ORDER BY</h2></div><div class="notes-body"><h3>6.1 The skeleton</h3>
+<pre><code class="language-sql">SELECT column_list      -- which columns
+FROM   table            -- which table
+WHERE  condition        -- which rows
+ORDER BY column [DESC]  -- in what order
+LIMIT  n;               -- how many
+</code></pre>
+<pre><code class="language-sql">SELECT name, state, income_lakh
+FROM borrowers
+WHERE income_lakh &gt; 6
+ORDER BY income_lakh DESC;
+</code></pre>
+<p>Output (6 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>name</th>
+<th>state</th>
+<th>income_lakh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gurpreet Singh</td>
+<td>Punjab</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Kiran Joshi</td>
+<td>Gujarat</td>
+<td>10.8</td>
+</tr>
+<tr>
+<td>Meena Iyer</td>
+<td>Tamil Nadu</td>
+<td>9.5</td>
+</tr>
+<tr>
+<td>Deepak Nair</td>
+<td>Kerala</td>
+<td>8.6</td>
+</tr>
+<tr>
+<td>Lakshmi Reddy</td>
+<td>Telangana</td>
+<td>7.4</td>
+</tr>
+<tr>
+<td>Imran Shaikh</td>
+<td>Maharashtra</td>
+<td>6.1</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.2 Conditions</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>= , &lt;&gt;</td>
+<td>Equal, not equal</td>
+<td><code>status = 'Default'</code></td>
+</tr>
+<tr>
+<td>&gt; , &lt; , &gt;= , &lt;=</td>
+<td>Comparisons</td>
+<td><code>amount &gt;= 200</code></td>
+</tr>
+<tr>
+<td>BETWEEN a AND b</td>
+<td>In a range, both ends included</td>
+<td><code>rate BETWEEN 8 AND 10</code></td>
+</tr>
+<tr>
+<td>IN (…)</td>
+<td>In a list</td>
+<td><code>purpose IN ('MSME','Vehicle')</code></td>
+</tr>
+<tr>
+<td>LIKE</td>
+<td>Text pattern; % is any text, _ is one character</td>
+<td><code>name LIKE 'A%'</code></td>
+</tr>
+<tr>
+<td>IS NULL, IS NOT NULL</td>
+<td>Missing or present</td>
+<td><code>income_lakh IS NULL</code></td>
+</tr>
+<tr>
+<td>AND, OR, NOT</td>
+<td>Combine conditions</td>
+<td><code>status = 'Active' AND amount &gt; 200</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules that catch beginners:</p>
+<ol>
+<li>Text goes in <strong>single</strong> quotes: <code>'Default'</code>. Double quotes name a column.</li>
+<li>In SQLite, <code>=</code> compares text exactly, so <code>'default'</code> does not match <code>'Default'</code>.</li>
+<li>AND is evaluated before OR. Use brackets whenever you mix them.</li>
+<li>NULL means "unknown". <code>x = NULL</code> is never true; write <code>x IS NULL</code>.</li>
+</ol>
+<pre><code class="language-sql">SELECT loan_id, purpose, amount
+FROM loans
+WHERE (purpose = 'MSME' OR purpose = 'Vehicle') AND amount &gt; 100
+ORDER BY amount DESC;
+</code></pre>
+<p>Output (4 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>loan_id</th>
+<th>purpose</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L110</td>
+<td>Vehicle</td>
+<td>300</td>
+</tr>
+<tr>
+<td>L105</td>
+<td>MSME</td>
+<td>260</td>
+</tr>
+<tr>
+<td>L113</td>
+<td>Vehicle</td>
+<td>140</td>
+</tr>
+<tr>
+<td>L106</td>
+<td>MSME</td>
+<td>120</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.3 DISTINCT and LIMIT</h3>
+<p><code>SELECT DISTINCT state FROM borrowers;</code> lists each state once. <code>LIMIT 3</code> after <code>ORDER BY</code> keeps the top three, which is how you ask for "the three largest loans".</p>
+<pre><code class="language-sql">SELECT loan_id, borrower_id, amount
+FROM loans
+ORDER BY amount DESC
+LIMIT 3;
+</code></pre>
+<p>Output (3 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>loan_id</th>
+<th>borrower_id</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L108</td>
+<td>B06</td>
+<td>650</td>
+</tr>
+<tr>
+<td>L112</td>
+<td>B10</td>
+<td>520</td>
+</tr>
+<tr>
+<td>L104</td>
+<td>B03</td>
+<td>400</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section class="station wrap notes-sec" id="n7" data-min="0"><div class="st-head"><h2>7. Summarising: aggregates, GROUP BY and HAVING</h2></div><div class="notes-body"><h3>7.1 Aggregate functions</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Function</th>
+<th>Returns</th>
+<th>Treats NULL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COUNT(*)</td>
+<td>Number of rows</td>
+<td>Counts every row</td>
+</tr>
+<tr>
+<td>COUNT(col)</td>
+<td>Number of non-NULL values</td>
+<td>Skips NULLs</td>
+</tr>
+<tr>
+<td>SUM(col)</td>
+<td>Total</td>
+<td>Skips NULLs</td>
+</tr>
+<tr>
+<td>AVG(col)</td>
+<td>Mean</td>
+<td>Skips NULLs</td>
+</tr>
+<tr>
+<td>MIN(col), MAX(col)</td>
+<td>Smallest, largest</td>
+<td>Skips NULLs</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sql">SELECT COUNT(*) AS n_loans, SUM(amount) AS total_k, ROUND(AVG(amount), 1) AS avg_k, MAX(amount) AS max_k
+FROM loans;
+</code></pre>
+<p>Output (1 row):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>n_loans</th>
+<th>total_k</th>
+<th>avg_k</th>
+<th>max_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>3725</td>
+<td>232.8</td>
+<td>650</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7.2 GROUP BY</h3>
+<p>GROUP BY follows <strong>split, apply, combine</strong>: split the rows into groups that share a value, apply an aggregate to each group, and combine the results into one row per group.</p>
+<pre><code class="language-sql">SELECT purpose, COUNT(*) AS n_loans, ROUND(AVG(amount), 1) AS avg_k
+FROM loans
+GROUP BY purpose
+ORDER BY avg_k DESC;
+</code></pre>
+<p>Output (5 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>purpose</th>
+<th>n_loans</th>
+<th>avg_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Housing</td>
+<td>2</td>
+<td>460</td>
+</tr>
+<tr>
+<td>Agriculture</td>
+<td>5</td>
+<td>259</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>2</td>
+<td>230</td>
+</tr>
+<tr>
+<td>Vehicle</td>
+<td>2</td>
+<td>220</td>
+</tr>
+<tr>
+<td>MSME</td>
+<td>5</td>
+<td>122</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The grouping rule.</strong> Every column in SELECT must be in GROUP BY or inside an aggregate. <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code> asks for one loan_id per group, which makes no sense. PostgreSQL refuses it; SQLite quietly picks one, which is worse because the result looks fine.</p>
+<p><strong>Economics link.</strong> GROUP BY is a pivot table in Excel, <code>collapse (mean) amount, by(purpose)</code> in Stata, and <code>df.groupby("purpose")["amount"].mean()</code> in pandas.</p>
+<p><strong>Read averages as an economist.</strong> Agriculture's average loan is ₹259 thousand, yet four of its five loans are ₹220 thousand or less. One loan of ₹650 thousand pulls the mean up. Loan sizes are right-skewed, so report the count beside every average and look at the median or the largest values before drawing conclusions.</p>
+<h3>7.3 HAVING</h3>
+<p>WHERE filters rows before grouping. HAVING filters groups after grouping, so only HAVING can use an aggregate.</p>
+<pre><code class="language-sql">SELECT purpose, ROUND(AVG(amount), 1) AS avg_k
+FROM loans
+WHERE status &lt;&gt; 'Default'
+GROUP BY purpose
+HAVING AVG(amount) &gt; 200
+ORDER BY avg_k DESC;
+</code></pre>
+<p>Output (4 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>purpose</th>
+<th>avg_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Housing</td>
+<td>460</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>350</td>
+</tr>
+<tr>
+<td>Agriculture</td>
+<td>300</td>
+</tr>
+<tr>
+<td>Vehicle</td>
+<td>220</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7.4 The order in which SQL runs</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Written order</th>
+<th>Run order</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SELECT</td>
+<td>1. FROM</td>
+<td>Take the table (or the joined tables)</td>
+</tr>
+<tr>
+<td>FROM</td>
+<td>2. WHERE</td>
+<td>Keep rows that pass the row condition</td>
+</tr>
+<tr>
+<td>WHERE</td>
+<td>3. GROUP BY</td>
+<td>Form groups</td>
+</tr>
+<tr>
+<td>GROUP BY</td>
+<td>4. HAVING</td>
+<td>Keep groups that pass the group condition</td>
+</tr>
+<tr>
+<td>HAVING</td>
+<td>5. SELECT</td>
+<td>Compute output columns and aliases</td>
+</tr>
+<tr>
+<td>ORDER BY</td>
+<td>6. ORDER BY</td>
+<td>Sort; aliases can be used here</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two consequences: <code>WHERE AVG(amount) &gt; 200</code> is an error ("misuse of aggregate function"), and an alias defined in SELECT cannot be used in WHERE.</p></div></section>
+<section class="station wrap notes-sec" id="n8" data-min="0"><div class="st-head"><h2>8. Combining tables: joins</h2></div><div class="notes-body"><h3>8.1 Why joins</h3>
+<p>Normalised data is spread across tables. The state is in <code>borrowers</code> and the amount is in <code>loans</code>, so "average loan size by state" needs both. A <strong>join</strong> matches rows from two tables on a key.</p>
+<h3>8.2 Kinds of join</h3>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Join</th>
+<th>Keeps</th>
+<th>Rows in the society's data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INNER JOIN</td>
+<td>Only pairs that match</td>
+<td>16 (every loan has a borrower)</td>
+</tr>
+<tr>
+<td>LEFT JOIN</td>
+<td>Every row of the left table; NULLs where no match</td>
+<td>17 (Pooja appears with NULLs)</td>
+</tr>
+<tr>
+<td>RIGHT JOIN</td>
+<td>Every row of the right table</td>
+<td>Same as a LEFT JOIN with the tables swapped</td>
+</tr>
+<tr>
+<td>FULL OUTER JOIN</td>
+<td>Every row of both tables</td>
+<td>Rare in analysis</td>
+</tr>
+<tr>
+<td>CROSS JOIN</td>
+<td>Every row paired with every row</td>
+<td>12 × 16 = 192, usually a mistake</td>
+</tr>
+</tbody>
+</table></div>
+<p>SQLite supports RIGHT and FULL OUTER joins from version 3.39. Most analysts write every outer join as a LEFT JOIN.</p>
+<pre><code class="language-sql">SELECT l.loan_id, b.name, b.state, l.amount
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+WHERE l.status = 'Default';
+</code></pre>
+<p>Output (4 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>loan_id</th>
+<th>name</th>
+<th>state</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L103</td>
+<td>Ravi Kumar</td>
+<td>Bihar</td>
+<td>80</td>
+</tr>
+<tr>
+<td>L109</td>
+<td>Anita Das</td>
+<td>West Bengal</td>
+<td>60</td>
+</tr>
+<tr>
+<td>L115</td>
+<td>Suresh Yadav</td>
+<td>Uttar Pradesh</td>
+<td>110</td>
+</tr>
+<tr>
+<td>L116</td>
+<td>Lakshmi Reddy</td>
+<td>Telangana</td>
+<td>95</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8.3 Finding what is missing: the anti-join</h3>
+<p>A LEFT JOIN followed by <code>IS NULL</code> finds rows with no match. This is how you find borrowers with no loan, or districts missing from a second data source.</p>
+<pre><code class="language-sql">SELECT b.borrower_id, b.name
+FROM borrowers b
+LEFT JOIN loans l ON l.borrower_id = b.borrower_id
+WHERE l.loan_id IS NULL;
+</code></pre>
+<p>Output (1 row):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>borrower_id</th>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B12</td>
+<td>Pooja Sharma</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8.4 The manager's question: average loan size by state</h3>
+<pre><code class="language-sql">SELECT b.state, COUNT(*) AS n_loans, ROUND(AVG(l.amount), 1) AS avg_loan_k
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+GROUP BY b.state
+ORDER BY avg_loan_k DESC;
+</code></pre>
+<p>Output (9 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>state</th>
+<th>n_loans</th>
+<th>avg_loan_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Punjab</td>
+<td>1</td>
+<td>650</td>
+</tr>
+<tr>
+<td>Tamil Nadu</td>
+<td>1</td>
+<td>400</td>
+</tr>
+<tr>
+<td>Kerala</td>
+<td>1</td>
+<td>350</td>
+</tr>
+<tr>
+<td>Gujarat</td>
+<td>2</td>
+<td>330</td>
+</tr>
+<tr>
+<td>Maharashtra</td>
+<td>4</td>
+<td>187.5</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>3</td>
+<td>166.7</td>
+</tr>
+<tr>
+<td>Telangana</td>
+<td>2</td>
+<td>137.5</td>
+</tr>
+<tr>
+<td>Bihar</td>
+<td>1</td>
+<td>80</td>
+</tr>
+<tr>
+<td>West Bengal</td>
+<td>1</td>
+<td>60</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read it carefully. Punjab and Tamil Nadu top the table with one loan each, so their averages describe one borrower, not a state. Always show <code>n_loans</code> next to an average.</p>
+<h3>8.5 Three tables</h3>
+<pre><code class="language-sql">SELECT s.region, COUNT(*) AS n_loans, SUM(l.amount) AS total_k
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+JOIN states s ON s.state = b.state
+GROUP BY s.region
+ORDER BY total_k DESC;
+</code></pre>
+<p>Output (5 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>region</th>
+<th>n_loans</th>
+<th>total_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>West</td>
+<td>6</td>
+<td>1410</td>
+</tr>
+<tr>
+<td>South</td>
+<td>4</td>
+<td>1025</td>
+</tr>
+<tr>
+<td>North</td>
+<td>1</td>
+<td>650</td>
+</tr>
+<tr>
+<td>Central</td>
+<td>3</td>
+<td>500</td>
+</tr>
+<tr>
+<td>East</td>
+<td>2</td>
+<td>140</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8.6 Joins multiply rows</h3>
+<p>Asha has two loans, so she appears twice in the join of borrowers and loans. Summing a borrower-level variable after the join counts her twice:</p>
+<pre><code class="language-sql">SELECT SUM(b.income_lakh) AS income_after_join
+FROM borrowers b
+JOIN loans l ON l.borrower_id = b.borrower_id;
+</code></pre>
+<p>Output (1 row):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>income_after_join</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>108.8</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sql">SELECT SUM(income_lakh) AS true_total_income
+FROM borrowers;
+</code></pre>
+<p>Output (1 row):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>true_total_income</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>78.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first figure is wrong for "total income of our borrowers". Aggregate at the right level before joining, or use the table that holds that level.</p></div></section>
+<section class="station wrap notes-sec" id="n9" data-min="0"><div class="st-head"><h2>9. Common errors and how to fix them</h2></div><div class="notes-body"><div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Message or symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no such table: loan</code></td>
+<td>Misspelt table name</td>
+<td>Check the schema; the table is <code>loans</code></td>
+</tr>
+<tr>
+<td><code>no such column: Default</code></td>
+<td>Text written in double quotes</td>
+<td>Use single quotes: <code>'Default'</code></td>
+</tr>
+<tr>
+<td><code>UNIQUE constraint failed: loans.loan_id</code></td>
+<td>Primary key value already used</td>
+<td>Choose a new ID, or update the existing row</td>
+</tr>
+<tr>
+<td><code>FOREIGN KEY constraint failed</code></td>
+<td>The referenced borrower does not exist, or the row is still referenced</td>
+<td>Insert the borrower first; do not delete referenced rows</td>
+</tr>
+<tr>
+<td><code>CHECK constraint failed</code></td>
+<td>A value breaks a rule, such as amount ≤ 0</td>
+<td>Correct the value</td>
+</tr>
+<tr>
+<td><code>misuse of aggregate function AVG()</code></td>
+<td>Aggregate in WHERE</td>
+<td>Move the condition to HAVING</td>
+</tr>
+<tr>
+<td>A query returns 0 rows</td>
+<td>Case mismatch, or a stray space in text</td>
+<td>Check the exact values with <code>SELECT DISTINCT col</code></td>
+</tr>
+<tr>
+<td>Far too many rows after a join</td>
+<td>Missing or wrong ON condition</td>
+<td>Check the ON clause; check the row count</td>
+</tr>
+<tr>
+<td>Totals too large after a join</td>
+<td>Join multiplied rows</td>
+<td>Aggregate before joining</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section class="station wrap notes-sec" id="n10" data-min="0"><div class="st-head"><h2>10. Glossary</h2></div><div class="notes-body"><div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aggregate function</td>
+<td>A function that turns many values into one: COUNT, SUM, AVG, MIN, MAX</td>
+</tr>
+<tr>
+<td>Anomaly</td>
+<td>An error caused by storing a fact more than once (update, delete, insert)</td>
+</tr>
+<tr>
+<td>Attribute</td>
+<td>A column of a relation</td>
+</tr>
+<tr>
+<td>Candidate key</td>
+<td>A minimal set of columns that identifies every row</td>
+</tr>
+<tr>
+<td>Cardinality</td>
+<td>The number of rows in a relation</td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td>A rule the DBMS enforces on the data</td>
+</tr>
+<tr>
+<td>Data independence</td>
+<td>Changing storage or views without changing queries</td>
+</tr>
+<tr>
+<td>DBMS</td>
+<td>Software that manages a database</td>
+</tr>
+<tr>
+<td>Degree</td>
+<td>The number of columns in a relation</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>The set of allowed values of an attribute</td>
+</tr>
+<tr>
+<td>Foreign key</td>
+<td>A column that must match a primary key in another table</td>
+</tr>
+<tr>
+<td>Join</td>
+<td>Combining rows of two tables on matching values</td>
+</tr>
+<tr>
+<td>Normalisation</td>
+<td>Designing tables so that each fact is stored once</td>
+</tr>
+<tr>
+<td>NULL</td>
+<td>A missing or unknown value</td>
+</tr>
+<tr>
+<td>Primary key</td>
+<td>The chosen key of a table; unique and never NULL</td>
+</tr>
+<tr>
+<td>Referential integrity</td>
+<td>Every foreign key matches an existing primary key</td>
+</tr>
+<tr>
+<td>Relation</td>
+<td>A table with named columns and no duplicate rows</td>
+</tr>
+<tr>
+<td>Transaction</td>
+<td>A group of changes that succeed or fail together</td>
+</tr>
+<tr>
+<td>Tuple</td>
+<td>A row of a relation</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section class="station wrap notes-sec" id="n11" data-min="0"><div class="st-head"><h2>11. Practice questions</h2></div><div class="notes-body"><p><strong>A. Concepts</strong></p>
+<ol>
+<li>Give an example of each of the three anomalies using household survey data.</li>
+<li>Why is <code>name</code> a poor primary key for <code>borrowers</code>? Suggest a better one.</li>
+<li>What is the key of a dataset of quarterly results of listed firms?</li>
+<li>Explain the difference between a database and a DBMS, with one example of each.</li>
+<li>What would ON DELETE CASCADE do to the society's loan history if a borrower were deleted? Why is it a poor choice here?</li>
+</ol>
+<p><strong>B. Queries</strong> (try them in the Wednesday console)</p>
+<ol>
+<li>List loans with an interest rate between 9% and 11%.</li>
+<li>Count the loans in each status.</li>
+<li>Find the purposes whose total lending exceeds ₹5 lakh.</li>
+<li>Return each borrower's name with their number of loans, including borrowers with none.</li>
+<li>Find the default rate (share of loans in default) for each region.</li>
+</ol>
+<p><strong>C. Think like an economist</strong></p>
+<ol>
+<li>Punjab has the highest average loan. What would you need before telling the manager that Punjab's borrowers borrow more?</li>
+<li>A colleague joins borrowers to loans and reports total borrower income of ₹108.8 lakh. What went wrong?</li>
+</ol>
+<h3>Answers</h3>
+<details>
+<summary>Show the answers</summary>
+<p><strong>A. Concepts</strong></p>
+<ol>
+<li>Update: a household moves district, and the district is changed on only one member's row. Delete: deleting the last surveyed member's row also deletes the household's district and consumption. Insert: a household cannot be recorded until at least one member row exists.</li>
+<li>Two members can share a name, and people change names (for example after marriage). Use a surrogate key such as <code>borrower_id</code>.</li>
+<li>The firm and the quarter together: (firm_id, quarter), where firm_id is a stable code such as the CIN or an exchange symbol. It is a composite key.</li>
+<li>The database is the data (the society's tables); the DBMS is the software (SQLite). "Our loan book" is a database; "MySQL" is a DBMS.</li>
+<li>Deleting a borrower would silently delete all their loans, so repayment history, which credit analysis and audits need, would be lost. RESTRICT is safer.</li>
+</ol>
+<p><strong>B. Queries</strong></p>
+<p><strong>6.</strong></p>
+<pre><code class="language-sql">SELECT loan_id, rate
+FROM loans
+WHERE rate BETWEEN 9 AND 11
+ORDER BY rate;
+</code></pre>
+<p>Output (5 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>loan_id</th>
+<th>rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L113</td>
+<td>9.5</td>
+</tr>
+<tr>
+<td>L110</td>
+<td>9.8</td>
+</tr>
+<tr>
+<td>L114</td>
+<td>9.9</td>
+</tr>
+<tr>
+<td>L115</td>
+<td>10.5</td>
+</tr>
+<tr>
+<td>L105</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>7.</strong></p>
+<pre><code class="language-sql">SELECT status, COUNT(*) AS n_loans
+FROM loans
+GROUP BY status;
+</code></pre>
+<p>Output (3 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>status</th>
+<th>n_loans</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Active</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Repaid</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>8.</strong></p>
+<pre><code class="language-sql">SELECT purpose, SUM(amount) AS total_k
+FROM loans
+GROUP BY purpose
+HAVING SUM(amount) &gt; 500;
+</code></pre>
+<p>Output (3 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>purpose</th>
+<th>total_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agriculture</td>
+<td>1295</td>
+</tr>
+<tr>
+<td>Housing</td>
+<td>920</td>
+</tr>
+<tr>
+<td>MSME</td>
+<td>610</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>9.</strong></p>
+<pre><code class="language-sql">SELECT b.name, COUNT(l.loan_id) AS n_loans
+FROM borrowers b
+LEFT JOIN loans l ON l.borrower_id = b.borrower_id
+GROUP BY b.borrower_id
+ORDER BY n_loans DESC, b.name;
+</code></pre>
+<p>Output (12 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>name</th>
+<th>n_loans</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha Patil</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Imran Shaikh</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Kiran Joshi</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Lakshmi Reddy</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Suresh Yadav</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Anita Das</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Deepak Nair</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Fatima Khan</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Gurpreet Singh</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Meena Iyer</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Ravi Kumar</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Pooja Sharma</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>COUNT(l.loan_id)</code> counts only matched loans, so Pooja gets 0. <code>COUNT(*)</code> would give her 1.
+<strong>10.</strong></p>
+<pre><code class="language-sql">SELECT s.region, ROUND(AVG(CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END), 3) AS default_rate
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+JOIN states s ON s.state = b.state
+GROUP BY s.region
+ORDER BY default_rate DESC;
+</code></pre>
+<p>Output (5 rows):</p>
+<div class="tbl-wrap"><table class="dt">
+<thead>
+<tr>
+<th>region</th>
+<th>default_rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>East</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Central</td>
+<td>0.333</td>
+</tr>
+<tr>
+<td>South</td>
+<td>0.25</td>
+</tr>
+<tr>
+<td>West</td>
+<td>0</td>
+</tr>
+<tr>
+<td>North</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>C. Think like an economist</strong></p>
+<ol>
+<li>Punjab has one loan, so its average describes one borrower. You would need many loans per state, the same purpose mix in each state (farm loans versus housing loans), and borrower incomes, before comparing states.</li>
+<li>Borrowers with two loans were counted twice. The join gives ₹108.8 lakh, but the true total income of the 12 borrowers is ₹78.1 lakh. Sum income from <code>borrowers</code> alone.</li>
+</ol>
+</details></div></section>
+<section class="station wrap notes-sec" id="n12" data-min="0"><div class="st-head"><h2>12. Readings and resources</h2></div><div class="notes-body"><ul>
+<li>Han, J., Pei, J. and Tong, H. (2022). <em>Data Mining: Concepts and Techniques</em>, 4th ed. Morgan Kaufmann. Chapter 1.</li>
+<li>Ponniah, P. (2010). <em>Data Warehousing Fundamentals for IT Professionals</em>, 2nd ed. Wiley. Chapter 1, for the database background to Week 2.</li>
+<li>Kaggle Learn, Intro to SQL (free): https://www.kaggle.com/learn/intro-to-sql</li>
+<li>SQLite documentation, SELECT: https://www.sqlite.org/lang_select.html</li>
+<li>DB Browser for SQLite (free, open source): https://sqlitebrowser.org</li>
+<li>Herndon, T., Ash, M. and Pollin, R. (2014). Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff. <em>Cambridge Journal of Economics</em> 38(2), 257–279.</li>
+</ul></div></section>
+</div><!--notes-end-->
+</main>
+
+<footer class="wrap">
+  <p>Week 1 of Data Mining for B.Sc. Economics: Monday theory, Tuesday Lab L1 (build the database), Wednesday Lab L1 (joins and HAVING). All names and figures belong to a fictional credit society and are for teaching only. The SQL engine is SQLite compiled to JavaScript (sql.js).</p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------------- data ---------------- */
+const BCOLS = ["borrower_id","name","state","age","income_lakh","occupation"];
+const BORROWERS = [
+ ["B01","Asha Patil","Maharashtra",34,4.8,"Farmer"],["B02","Ravi Kumar","Bihar",29,3.2,"Shopkeeper"],
+ ["B03","Meena Iyer","Tamil Nadu",41,9.5,"Teacher"],["B04","Imran Shaikh","Maharashtra",38,6.1,"Tailoring unit"],
+ ["B05","Lakshmi Reddy","Telangana",45,7.4,"Dairy farmer"],["B06","Gurpreet Singh","Punjab",52,12.0,"Farmer"],
+ ["B07","Anita Das","West Bengal",27,3.9,"Weaver"],["B08","Suresh Yadav","Uttar Pradesh",36,4.2,"Driver"],
+ ["B09","Fatima Khan","Uttar Pradesh",31,5.0,"Beautician"],["B10","Kiran Joshi","Gujarat",47,10.8,"Trader"],
+ ["B11","Deepak Nair","Kerala",33,8.6,"Software tester"],["B12","Pooja Sharma","Rajasthan",24,2.6,"Student"]
+].map(r => Object.fromEntries(BCOLS.map((c,i)=>[c,r[i]])));
+const LCOLS = ["loan_id","borrower_id","amount","purpose","rate","status"];
+const LOANS = [
+ ["L101","B01",150,"Agriculture",7.0,"Repaid"],["L102","B01",220,"Agriculture",7.5,"Active"],
+ ["L103","B02",80,"MSME",12.5,"Default"],["L104","B03",400,"Housing",8.6,"Active"],
+ ["L105","B04",260,"MSME",11.0,"Active"],["L106","B04",120,"MSME",11.5,"Repaid"],
+ ["L107","B05",180,"Agriculture",7.2,"Active"],["L108","B06",650,"Agriculture",6.8,"Repaid"],
+ ["L109","B07",60,"MSME",13.0,"Default"],["L110","B08",300,"Vehicle",9.8,"Active"],
+ ["L111","B09",90,"MSME",12.0,"Active"],["L112","B10",520,"Housing",8.4,"Active"],
+ ["L113","B10",140,"Vehicle",9.5,"Repaid"],["L114","B11",350,"Education",9.9,"Active"],
+ ["L115","B08",110,"Education",10.5,"Default"],["L116","B05",95,"Agriculture",7.4,"Default"]
+].map(r => Object.fromEntries(LCOLS.map((c,i)=>[c,r[i]])));
+const STATES = [["Maharashtra","West"],["Gujarat","West"],["Rajasthan","North"],["Punjab","North"],["Uttar Pradesh","Central"],
+ ["Bihar","East"],["West Bengal","East"],["Tamil Nadu","South"],["Telangana","South"],["Kerala","South"]];
+const NUMCOLS = new Set(["age","income_lakh","amount","rate","n","avg_amount","total","value"]);
+const bById = Object.fromEntries(BORROWERS.map(b=>[b.borrower_id,b]));
+
+function table(el, cols, rows, opt = {}){
+  const o = Object.assign({pk:null, fk:null, caption:null, key:null}, opt);
+  let h = '<table class="dt">' + (o.caption ? `<caption>${esc(o.caption)}</caption>` : "") + "<thead><tr>";
+  cols.forEach(c => { const cls = [c===o.pk?"pk":"", c===o.fk?"fk":"", NUMCOLS.has(c)?"num":""].join(" ");
+    h += `<th class="${cls}" data-col="${esc(c)}">${esc(c)}</th>`; });
+  h += "</tr></thead><tbody>";
+  rows.forEach((r,i) => { h += `<tr data-k="${esc(o.key ? r[o.key] : i)}">`;
+    cols.forEach(c => { const v = r[c]; const isNull = v === null || v === undefined;
+      h += `<td data-col="${esc(c)}" class="${NUMCOLS.has(c)||typeof v==="number"?"num":""} ${isNull?"null":""}">${isNull?"NULL":esc(v)}</td>`; });
+    h += "</tr>"; });
+  el.innerHTML = h + "</tbody></table>";
+  return el.querySelector("table");
+}
+function hlSql(s){
+  return esc(s).replace(/'[^']*'/g, m=>`<span class="str">${m}</span>`)
+    .replace(/\b(SELECT|FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|JOIN|LEFT JOIN|INNER JOIN|ON|AND|OR|AS|COUNT|SUM|AVG|MIN|MAX|ROUND|DESC|ASC|IS|NULL|NOT|INSERT|INTO|VALUES|DELETE|CASE|WHEN|THEN|ELSE|END)\b/g, m=>`<span class="kw">${m}</span>`)
+    .replace(/(^|[\s(,>=<])(\d+(?:\.\d+)?)(?=[\s),;]|$)/g, (m,a,b)=>`${a}<span class="num">${b}</span>`);
+}
+function flip(els, mutate, dur = 550){
+  const first = new Map(els.map(e=>[e,e.getBoundingClientRect()]));
+  mutate();
+  if (reduce) return;
+  els.forEach(e => { const f = first.get(e), l = e.getBoundingClientRect(); const dx=f.left-l.left, dy=f.top-l.top;
+    if ((dx||dy) && e.animate) e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:dur,easing:"cubic-bezier(.2,.75,.2,1)"}); });
+}
+const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+
+/* ---------------- SQLite ---------------- */
+const SCHEMA = `PRAGMA foreign_keys = ON;
+CREATE TABLE borrowers(
+  borrower_id TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  state       TEXT NOT NULL,
+  age         INTEGER CHECK (age >= 18),
+  income_lakh REAL,
+  occupation  TEXT);
+CREATE TABLE loans(
+  loan_id     TEXT PRIMARY KEY,
+  borrower_id TEXT NOT NULL REFERENCES borrowers(borrower_id),
+  amount      INTEGER NOT NULL CHECK (amount > 0),   -- Rs thousand
+  purpose     TEXT,
+  rate        REAL,                                  -- % a year
+  status      TEXT CHECK (status IN ('Active','Repaid','Default')));
+CREATE TABLE states(
+  state  TEXT PRIMARY KEY,
+  region TEXT NOT NULL);`;
+const q = v => typeof v === "number" ? v : `'${String(v).replace(/'/g,"''")}'`;
+const SEED = SCHEMA + "\n" +
+  BORROWERS.map(b=>`INSERT INTO borrowers VALUES(${BCOLS.map(c=>q(b[c])).join(",")});`).join("\n") + "\n" +
+  LOANS.map(l=>`INSERT INTO loans VALUES(${LCOLS.map(c=>q(l[c])).join(",")});`).join("\n") + "\n" +
+  STATES.map(s=>`INSERT INTO states VALUES(${q(s[0])},${q(s[1])});`).join("\n");
+let db = null, SQLlib = null; const engineWaiters = [];
+function withDb(fn){ if (db) fn(db); else engineWaiters.push(fn); }
+(function loadEngine(){
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/sql-asm.js";
+  s.onload = () => { window.initSqlJs({}).then(SQL => { SQLlib = SQL; db = new SQL.Database(); db.exec(SEED);
+      $("#engine").textContent = "SQLite is ready."; engineWaiters.splice(0).forEach(f=>f(db)); })
+    .catch(() => { $("#engine").textContent = "SQLite could not start. The animations still work."; $("#labStatus").textContent = "SQLite could not start."; }); };
+  s.onerror = () => { $("#engine").textContent = "SQLite could not load (offline?). The animations still work."; $("#labStatus").textContent = "SQLite could not load. Use DB Browser for SQLite with the script instead."; };
+  document.head.appendChild(s);
+})();
+function runQuery(sql){
+  const res = db.exec(sql);
+  if (!res.length) return {cols:[], rows:[]};
+  const last = res[res.length-1];
+  return {cols:last.columns, rows:last.values};
+}
+function showResult(el, r){
+  if (!r.cols.length){ el.innerHTML = '<div class="msg info">The statement ran. It returned no rows.</div>'; return; }
+  table(el, r.cols, r.rows.map(v=>Object.fromEntries(r.cols.map((c,i)=>[c, v[i] === null ? null : (typeof v[i]==="number" ? +v[i].toFixed(4) : v[i])]))));
+}
+
+/* ---------------- days, nav and class timer ---------------- */
+const DAYS = ["mon","tue","wed","notes"]; let curDay = "mon"; const nav = $("#nav"); let plan = [];
+const SHORT = {s1:"Spreadsheets",s2:"DBMS",s3:"Relational model",s4:"Keys",s5:"SELECT",s6:"GROUP BY",s7:"HAVING",s8:"JOIN",s10:"Quizzes",
+  t1:"Empty DB",t2:"Create",t3:"Insert",t4:"Break rules",t5:"Queries",t6:"By state",t7:"Save",w1:"Predict",w2:"Challenges",w3:"Reflect"};
+const timers = Object.assign({mon:0,tue:0,wed:0}, store.get("w1-timers", {})); let tStart = null, tInt = null;
+function buildNav(){ nav.innerHTML = ""; plan = []; let acc = 0;
+  $$(`.day[data-day="${curDay}"] section.station`).forEach((s,i)=>{ const a = document.createElement("a"); a.href = "#"+s.id; a.dataset.s = s.id;
+    a.textContent = SHORT[s.id] ? (i+1)+" "+SHORT[s.id] : s.querySelector("h2").textContent.replace(/^(\d+)\.\s*/, "$1 ").slice(0, 30); nav.appendChild(a);
+    const m = +s.dataset.min; if (m>0){ plan.push({id:s.id, from:acc, to:acc+m}); acc += m; } }); }
+function tick(){
+  const sec = Math.floor(timers[curDay] + (tStart ? (Date.now()-tStart)/1000 : 0));
+  $("#clock").textContent = String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  const min = sec/60; const cur = plan.find(p=>min>=p.from && min<p.to);
+  $$("#nav a").forEach(a=>a.classList.toggle("now", !!cur && a.dataset.s===cur.id));
+}
+function stopTimer(){ if (tStart){ timers[curDay] += (Date.now()-tStart)/1000; tStart = null; clearInterval(tInt); store.set("w1-timers", timers); } $("#tStart").textContent = "Start"; }
+$("#tStart").addEventListener("click", () => { if (tStart) stopTimer(); else { tStart = Date.now(); tInt = setInterval(tick, 1000); $("#tStart").textContent = "Pause"; } tick(); });
+$("#tReset").addEventListener("click", () => { stopTimer(); timers[curDay] = 0; store.set("w1-timers", timers); tick(); });
+function showDay(d, scrollId){
+  if (d !== curDay) stopTimer(); curDay = d;
+  $$(".day").forEach(x=>x.hidden = x.dataset.day !== d);
+  $$(".days a").forEach(a=>a.setAttribute("aria-selected", a.dataset.day===d));
+  $$(".daycard").forEach(a=>a.setAttribute("aria-current", a.dataset.day===d));
+  buildNav(); tick();
+  if (scrollId){ const el = document.getElementById(scrollId); if (el) el.scrollIntoView(); }
+}
+function route(){ const h = location.hash.slice(1);
+  if (DAYS.includes(h)) return showDay(h, h);
+  const el = h && document.getElementById(h); const day = el && el.closest(".day");
+  if (day) return showDay(day.dataset.day, h);
+  showDay(curDay); }
+window.addEventListener("hashchange", route);
+
+/* ---------------- hero ticker ---------------- */
+const HERO = [
+  {sql:"SELECT name, state\nFROM borrowers\nWHERE state = 'Maharashtra';", cols:["name","state"], rows:[["Asha Patil","Maharashtra"],["Imran Shaikh","Maharashtra"]]},
+  {sql:"SELECT purpose, AVG(amount) AS avg_amount\nFROM loans\nGROUP BY purpose\nHAVING AVG(amount) > 200;", cols:["purpose","avg_amount"], rows:[["Agriculture","259"],["Housing","460"],["Education","230"],["Vehicle","220"]]},
+  {sql:"SELECT b.name, l.amount, l.status\nFROM loans l JOIN borrowers b\n  ON l.borrower_id = b.borrower_id\nWHERE l.status = 'Default';", cols:["name","amount","status"], rows:[["Ravi Kumar","80","Default"],["Anita Das","60","Default"],["Suresh Yadav","110","Default"],["Lakshmi Reddy","95","Default"]]}
+];
+function heroShow(h, typed){
+  $("#heroQ").innerHTML = hlSql(typed) + (typed.length < h.sql.length ? '<span class="caret"></span>' : "");
+}
+function heroRows(h){
+  $("#heroH").innerHTML = "<tr>"+h.cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";
+  $("#heroB").innerHTML = ""; return h.rows;
+}
+(async function heroLoop(){
+  let i = 0; const h0 = HERO[0]; heroShow(h0, h0.sql); heroRows(h0).forEach(r=>{$("#heroB").insertAdjacentHTML("beforeend","<tr>"+r.map(v=>`<td>${esc(v)}</td>`).join("")+"</tr>");});
+  if (reduce) return;
+  while (true){
+    await wait(3800); i = (i+1) % HERO.length; const h = HERO[i];
+    $("#heroH").innerHTML=""; $("#heroB").innerHTML="";
+    for (let k=1;k<=h.sql.length;k+=2){ heroShow(h, h.sql.slice(0,k)); await wait(28); }
+    heroShow(h, h.sql); const rows = heroRows(h);
+    for (const r of rows){ await wait(160); $("#heroB").insertAdjacentHTML("beforeend",'<tr class="in">'+r.map(v=>`<td>${esc(v)}</td>`).join("")+"</tr>"); }
+  }
+})();
+
+/* ---------------- station 1: anomalies ---------------- */
+const ANOM = {
+  update:{text:"Asha Patil moves from Maharashtra to Karnataka. In the sheet her state is typed on two rows. A busy clerk edits only the first one.",
+          fix:"In the database her state lives in one row of borrowers. Change it once and every loan sees the new value through the key B01."},
+  delete:{text:"Ravi Kumar's only loan (L103) is written off and the clerk deletes that row. Ravi's name, state and age vanish with it.",
+          fix:"In the database deleting loan L103 removes one row of loans. Ravi stays in borrowers, so the society still knows who he is."},
+  insert:{text:"A new member, Pooja Sharma, joins before taking any loan. The sheet has no place for her unless loan columns are left blank.",
+          fix:"In the database Pooja goes into borrowers on her own. A loan row is added only when she borrows."}
+};
+let anom = "update", flat, nb, nl;
+function anomInit(){
+  flat = LOANS.filter(l=>["B01","B02","B04"].includes(l.borrower_id)).map(l=>({loan_id:l.loan_id, name:bById[l.borrower_id].name, state:bById[l.borrower_id].state, amount:l.amount, status:l.status}));
+  nb = BORROWERS.filter(b=>["B01","B02","B04"].includes(b.borrower_id)).map(b=>({borrower_id:b.borrower_id,name:b.name,state:b.state}));
+  nl = LOANS.filter(l=>["B01","B02","B04"].includes(l.borrower_id)).map(l=>({loan_id:l.loan_id,borrower_id:l.borrower_id,amount:l.amount,status:l.status}));
+  table($("#flatT"), ["loan_id","name","state","amount","status"], flat, {key:"loan_id"});
+  table($("#normB"), ["borrower_id","name","state"], nb, {pk:"borrower_id", key:"borrower_id", caption:"borrowers"});
+  table($("#normL"), ["loan_id","borrower_id","amount","status"], nl, {pk:"loan_id", fk:"borrower_id", key:"loan_id", caption:"loans"});
+  $("#anomText").textContent = ANOM[anom].text;
+}
+$$("[data-anom]").forEach(b=>b.addEventListener("click",()=>{ anom=b.dataset.anom; $$("[data-anom]").forEach(x=>x.setAttribute("aria-pressed", x===b)); anomInit(); }));
+$("#anomReset").addEventListener("click", anomInit);
+$("#anomGo").addEventListener("click", async ()=>{
+  anomInit(); const t = $("#flatT");
+  if (anom==="update"){
+    const cell = t.querySelector('tr[data-k="L101"] td[data-col="state"]'); cell.classList.add("hl"); await wait(500);
+    cell.textContent = "Karnataka"; await wait(400);
+    t.querySelectorAll('tr[data-k="L101"] td[data-col="state"], tr[data-k="L102"] td[data-col="state"]').forEach(c=>c.classList.add("bad-cell"));
+    $("#anomText").innerHTML = "Now the sheet says Asha lives in two states. Which row is right? Any total by state is wrong. <b>Update anomaly.</b>";
+  } else if (anom==="delete"){
+    const tr = t.querySelector('tr[data-k="L103"]'); tr.classList.add("out"); await wait(700);
+    flip(Array.from(t.querySelectorAll("tbody tr")).filter(r=>r!==tr), ()=>tr.remove());
+    $("#anomText").innerHTML = "Ravi Kumar has disappeared from the sheet completely. Deleting a loan deleted a person. <b>Delete anomaly.</b>";
+  } else {
+    t.querySelector("tbody").insertAdjacentHTML("beforeend",'<tr class="fresh"><td class="bad-cell">?</td><td>Pooja Sharma</td><td>Rajasthan</td><td class="bad-cell num">?</td><td class="bad-cell">?</td></tr>');
+    $("#anomText").innerHTML = "Pooja needs a fake loan ID and blank amounts just to exist. Counts of loans are now wrong. <b>Insert anomaly.</b>";
+  }
+});
+$("#anomFix").addEventListener("click", async ()=>{
+  anomInit();
+  if (anom==="update"){
+    const c = $("#normB").querySelector('tr[data-k="B01"] td[data-col="state"]'); c.classList.add("hl"); await wait(450); c.textContent="Karnataka";
+    $("#normL").querySelectorAll('td[data-col="borrower_id"]').forEach(td=>{ if (td.textContent==="B01") td.classList.add("hl-fk"); });
+  } else if (anom==="delete"){
+    const tr = $("#normL").querySelector('tr[data-k="L103"]'); tr.classList.add("out"); await wait(650);
+    flip(Array.from($("#normL").querySelectorAll("tbody tr")).filter(r=>r!==tr), ()=>tr.remove());
+    $("#normB").querySelector('tr[data-k="B02"]').classList.add("fresh");
+  } else {
+    $("#normB").querySelector("tbody").insertAdjacentHTML("beforeend",'<tr class="fresh"><td>B12</td><td>Pooja Sharma</td><td>Rajasthan</td></tr>');
+  }
+  $("#anomText").innerHTML = ANOM[anom].fix + " Splitting data into linked tables to remove repetition is called <b>normalisation</b>.";
+});
+anomInit();
+
+/* ---------------- station 2: architecture ---------------- */
+const ARCHNOTE = ["Your app sends SQL text. It never reads the data file directly.","The parser checks grammar: is it SELECT … FROM …? Do borrowers and state exist?",
+  "The optimiser estimates costs and picks a plan: scan all 12 rows, or jump straight there with an index.","The executor runs the plan: read rows, test state = 'Maharashtra', keep name.",
+  "Storage returns pages of rows from disk. Two rows match.","Result: Asha Patil, Imran Shaikh. The same data could live on a laptop or a bank's server; the query would not change."];
+$("#archGo").addEventListener("click", async ()=>{
+  const nodes = $$("#arch .node");
+  for (let i=0;i<nodes.length;i++){ nodes.forEach(n=>n.classList.remove("on")); nodes[i].classList.add("on"); $("#archNote").textContent = ARCHNOTE[i];
+    $("#packet").textContent = ["SELECT name FROM borrowers WHERE state = 'Maharashtra';","parse tree: SELECT[name] FROM[borrowers] WHERE[state = 'Maharashtra']",
+      "plan: SCAN borrowers → FILTER state → PROJECT name","executing… 12 rows read, 2 kept","pages 1–2 of borrowers.db"][i]; await wait(1300); }
+  nodes.forEach(n=>n.classList.remove("on")); nodes[0].classList.add("on"); $("#archNote").textContent = ARCHNOTE[5]; $("#packet").textContent = "→ Asha Patil | Imran Shaikh";
+});
+const LEVELS = [
+  "<b>External level:</b> a loan officer's view shows a borrower's name, phone and loan status. An RBI analyst's view shows only state totals, with no names. Each user sees a different slice of one database.",
+  "<b>Conceptual level:</b> the full design: tables borrowers, loans and states, their columns, the primary and foreign keys, and rules such as amount > 0. This is what you design in Tuesday's lab.",
+  "<b>Internal level:</b> how rows sit in files and pages on disk, plus indexes (B-trees) that make lookups fast. You can add an index without changing any query. That separation is called <b>data independence</b>."
+];
+$$("#levels .lvl").forEach(b=>b.addEventListener("click",()=>{ $$("#levels .lvl").forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#levelText").innerHTML = LEVELS[+b.dataset.l]; }));
+$("#levelText").innerHTML = LEVELS[0];
+
+/* ---------------- station 3: vocabulary ---------------- */
+const VB = BORROWERS.slice(0,6);
+const VOCAB = [
+  ["Relation","The whole table. Here the relation is called borrowers.","A dataset.", t=>t.querySelectorAll("td,th").forEach(c=>c.classList.add("hl"))],
+  ["Tuple","One row: one borrower, with all their values.","One observation.", t=>t.querySelectorAll('tr[data-k="B03"] td').forEach(c=>c.classList.add("hl"))],
+  ["Attribute","One named column, such as income_lakh.","One variable.", t=>t.querySelectorAll('[data-col="income_lakh"]').forEach(c=>c.classList.add("hl"))],
+  ["Domain","The set of allowed values for an attribute. age must be a whole number of at least 18.","The range a variable can take.", t=>t.querySelectorAll('[data-col="age"]').forEach(c=>c.classList.add("hl-fk"))],
+  ["Degree","The number of attributes. borrowers has degree 6.","The number of variables, k.", t=>t.querySelectorAll("th").forEach(c=>c.classList.add("hl"))],
+  ["Cardinality","The number of tuples. This extract has cardinality 6 (the full table has 12).","The number of observations, n.", t=>t.querySelectorAll('td[data-col="borrower_id"]').forEach(c=>c.classList.add("hl"))],
+  ["Primary key","The attribute that identifies each tuple: borrower_id. No two rows share it, and it is never empty.","A unique ID, like a household ID in NSS data.", t=>t.querySelectorAll('[data-col="borrower_id"]').forEach(c=>c.classList.add("hl-pk"))]
+];
+function vocabTable(){ return table($("#vocabT"), BCOLS, VB, {pk:"borrower_id", key:"borrower_id", caption:"borrowers (first 6 rows)"}); }
+vocabTable();
+VOCAB.forEach((v,i)=>{ const b=document.createElement("button"); b.className="btn"; b.textContent=v[0]; b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",()=>{ $$("#vocab .btn").forEach(x=>x.setAttribute("aria-pressed",x===b)); const t=vocabTable(); v[3](t);
+    $("#vocabText").innerHTML = `<b>${v[0]}:</b> ${esc(v[1])} <span class="note">In econometrics: ${esc(v[2])}</span>`; });
+  $("#vocab").appendChild(b); });
+
+/* ---------------- station 4: constraints ---------------- */
+let simLoans = LOANS.slice(10).map(l=>({...l})), simAll = new Set(LOANS.map(l=>l.loan_id));
+$("#insB").innerHTML = BORROWERS.map(b=>`<option>${b.borrower_id}</option>`).join("") + "<option>B99</option>";
+function simTable(){ table($("#insT"), LCOLS, simLoans, {pk:"loan_id", fk:"borrower_id", key:"loan_id", caption:"loans (last rows)"}); }
+simTable();
+async function runChecks(list){
+  const lis = $$("#checks li"); lis.forEach(li=>{li.className=""; li.querySelector(".ic").textContent="·";});
+  for (const [c, ok] of list){ const li = $(`#checks li[data-c="${c}"]`); await wait(380); li.className = ok?"pass":"fail"; li.querySelector(".ic").textContent = ok?"✓":"✗"; if(!ok) return false; }
+  return true;
+}
+$("#insForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const id = $("#insId").value.trim(), b = $("#insB").value, amt = Number($("#insAmt").value), p = $("#insP").value;
+  const ok = await runChecks([["nn", id!==""],["pk", !simAll.has(id)],["fk", !!bById[b]],["ck", amt>0]]);
+  const msgs = {nn:"Rejected: loan_id cannot be empty. A row without an identifier cannot be found again.",
+    pk:`Rejected: ${id} already exists. Two loans with one ID would make repayments ambiguous.`,
+    fk:`Rejected: there is no borrower ${b}. A loan for a person who does not exist is an orphan record.`,
+    ck:"Rejected: a loan amount must be positive."};
+  if (ok){ const row={loan_id:id,borrower_id:b,amount:amt,purpose:p,rate:9.0,status:"Active"}; simLoans.push(row); simAll.add(id); simTable();
+    $("#insT").querySelector(`tr[data-k="${CSS.escape(id)}"]`).classList.add("fresh");
+    $("#insMsg").className="msg good"; $("#insMsg").textContent = `Accepted: ${id} is now in loans. Try inserting ${id} again.`;
+    $("#insId").value = "L" + (Number(id.replace(/\D/g,"")||117)+1);
+  } else { const failed = $$("#checks li").find(li=>li.classList.contains("fail")).dataset.c; $("#insMsg").className="msg bad"; $("#insMsg").textContent = msgs[failed]; }
+  withDb(d=>{ try{ d.exec("SAVEPOINT sim;"); d.run("INSERT INTO loans VALUES(?,?,?,?,?,?)",[id||null,b,amt,p,9.0,"Active"]); $("#insEngine").textContent = "Real SQLite agrees: the row was accepted (then rolled back, so the console data stays clean)."; }
+    catch(err){ $("#insEngine").textContent = "Real SQLite says: " + err.message; } finally { try{ d.exec("ROLLBACK TO sim; RELEASE sim;"); }catch(_){} } });
+});
+$("#delB01").addEventListener("click", async ()=>{
+  $$("#checks li").forEach(li=>{li.className=""; li.querySelector(".ic").textContent="·";});
+  const li = $('#checks li[data-c="fk"]'); await wait(300); li.className="fail"; li.querySelector(".ic").textContent="✗";
+  $("#insMsg").className="msg bad"; $("#insMsg").textContent = "Rejected: loans L101 and L102 still point to B01. Deleting Asha would leave two orphan loans. The DBMS blocks it (ON DELETE RESTRICT is the default behaviour).";
+  withDb(d=>{ try{ d.exec("SAVEPOINT del; DELETE FROM borrowers WHERE borrower_id='B01';"); $("#insEngine").textContent="Real SQLite allowed the delete."; }
+    catch(err){ $("#insEngine").textContent = "Real SQLite says: " + err.message; } finally { try{ d.exec("ROLLBACK TO del; RELEASE del;"); }catch(_){} } });
+});
+const PANEL = [];
+[["Maharashtra",2022,"West"],["Bihar",2022,"East"],["Kerala",2022,"South"]].forEach(s=>[2022,2023,2024].forEach((y,j)=>PANEL.push({state:s[0], year:y, region:s[2], cpi_inflation:[6.8,6.1,5.2][j]})));
+PANEL.forEach((r,i)=>{ r.cpi_inflation = [6.8,6.1,5.2,7.1,6.4,5.0,5.9,6.0,4.8][i]; });
+const PCOLS = ["state","year","region","cpi_inflation"]; const picked = new Set();
+table($("#panelT"), PCOLS, PANEL, {caption:"state_panel (illustrative values)"});
+PCOLS.forEach(c=>{ const b=document.createElement("button"); b.className="btn small mono"; b.textContent=c; b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",()=>{ picked.has(c)?picked.delete(c):picked.add(c); b.setAttribute("aria-pressed",picked.has(c)); keyCheck(); }); $("#keyPick").appendChild(b); });
+function isUnique(cols){ const seen=new Set(); for (const r of PANEL){ const k=cols.map(c=>r[c]).join("|"); if(seen.has(k)) return false; seen.add(k);} return true; }
+function keyCheck(){
+  const cols=[...picked]; const t=$("#panelT"); t.querySelectorAll("td,th").forEach(c=>c.classList.remove("hl-pk","bad-cell"));
+  cols.forEach(c=>t.querySelectorAll(`[data-col="${c}"]`).forEach(x=>x.classList.add("hl-pk")));
+  if (!cols.length){ $("#keyMsg").className="msg info"; $("#keyMsg").textContent="Select columns to test them as a key."; return; }
+  if (!isUnique(cols)){
+    const seen={}; PANEL.forEach((r,i)=>{ const k=cols.map(c=>r[c]).join("|"); (seen[k]=seen[k]||[]).push(i); });
+    Object.values(seen).filter(a=>a.length>1).flat().forEach(i=>t.querySelectorAll("tbody tr")[i].querySelectorAll("td").forEach(td=>td.classList.add("bad-cell")));
+    $("#keyMsg").className="msg bad"; $("#keyMsg").textContent=`Not a key: some rows share the same ${cols.join(" + ")}. They are highlighted.`; return; }
+  const minimal = cols.every(c=>!isUnique(cols.filter(x=>x!==c)) ) || cols.length===1;
+  if (minimal && cols.length===1 && cols[0]==="cpi_inflation"){ $("#keyMsg").className="msg bad"; $("#keyMsg").textContent="Unique in this sample by luck, but inflation is a measurement, not an identifier. Two states can have the same rate next year. A key must be unique by design."; return; }
+  $("#keyMsg").className = minimal ? "msg good" : "msg info";
+  $("#keyMsg").textContent = minimal ? `Yes: (${cols.join(", ")}) identifies every row, and no column can be dropped. This is a composite primary key.` : `Unique, but not minimal: you can drop a column and still identify every row. That makes it a superkey, not a candidate key.`;
+}
+
+/* ---------------- station 5: select builder ---------------- */
+const selOn = new Set(["loan_id","borrower_id","amount","purpose","status"]);
+LCOLS.forEach(c=>{ const b=document.createElement("button"); b.className="btn small mono"; b.textContent=c; b.setAttribute("aria-pressed", selOn.has(c));
+  b.addEventListener("click",()=>{ if (selOn.has(c)){ if (selOn.size>1) selOn.delete(c);} else selOn.add(c); b.setAttribute("aria-pressed",selOn.has(c)); selSqlUpdate(); }); $("#selCols").appendChild(b); });
+function selState(){ return {p:$("#fP").value, s:$("#fS").value, a:+$("#fA").value, o:$("#fO").value}; }
+function selSqlText(){
+  const st=selState(); const cols=LCOLS.filter(c=>selOn.has(c)); const w=[];
+  if (st.p) w.push(`purpose = '${st.p}'`); if (st.s) w.push(`status = '${st.s}'`); if (st.a>0) w.push(`amount > ${st.a}`);
+  return `SELECT ${cols.join(", ")}\nFROM loans` + (w.length?`\nWHERE ${w.join("\n  AND ")}`:"") + (st.o?`\nORDER BY ${st.o}`:"") + ";";
+}
+function selSqlUpdate(){ $("#fAo").textContent=$("#fA").value; $("#selSql").innerHTML = hlSql(selSqlText()); }
+["fP","fS","fA","fO"].forEach(id=>$("#"+id).addEventListener("input", selSqlUpdate));
+function selReset(){ table($("#selT"), LCOLS, LOANS, {pk:"loan_id", fk:"borrower_id", key:"loan_id", caption:"loans"}); $("#selCount").textContent = LOANS.length; }
+$("#selGo").addEventListener("click", async ()=>{
+  selReset(); const st=selState(); const t=$("#selT"); await wait(250);
+  const keep = r => (!st.p||r.purpose===st.p) && (!st.s||r.status===st.s) && r.amount>st.a;
+  const trs = Array.from(t.querySelectorAll("tbody tr")); const outs = trs.filter(tr=>!keep(LOANS.find(l=>l.loan_id===tr.dataset.k)));
+  outs.forEach(tr=>tr.classList.add("out")); await wait(outs.length?800:0);
+  const rest = trs.filter(tr=>!outs.includes(tr)); flip(rest, ()=>outs.forEach(tr=>tr.remove())); await wait(500);
+  const drop = LCOLS.filter(c=>!selOn.has(c)); t.querySelectorAll(drop.map(c=>`[data-col="${c}"]`).join(",")||"x-none").forEach(c=>c.classList.add("colout")); await wait(drop.length?650:0);
+  t.querySelectorAll(drop.map(c=>`[data-col="${c}"]`).join(",")||"x-none").forEach(c=>c.remove());
+  if (st.o){ const [col,dir]=st.o.split(" "); const tb=t.querySelector("tbody"); const rows=Array.from(tb.children);
+    const val = tr => LOANS.find(l=>l.loan_id===tr.dataset.k)[col];
+    rows.sort((a,b)=> dir==="DESC" ? val(b)-val(a) : val(a)-val(b)); flip(rows, ()=>rows.forEach(r=>tb.appendChild(r)), 700); }
+  $("#selCount").textContent = rest.length;
+});
+$("#selReal").addEventListener("click", ()=>{ if(!db){ $("#selRealOut").textContent="SQLite is still loading."; return; }
+  try{ const r=runQuery(selSqlText()); $("#selRealOut").textContent = `SQLite returned ${r.rows.length} rows with columns ${r.cols.join(", ")}: the same as the animation.`; }catch(e){ $("#selRealOut").textContent = e.message; } });
+selReset(); selSqlUpdate();
+
+/* ---------------- station 6: group by ---------------- */
+function gSqlText(){ const by=$("#gBy").value, a=$("#gAgg").value;
+  const ex = {COUNT:"COUNT(*) AS n", SUM:"SUM(amount) AS total", AVG:"ROUND(AVG(amount)) AS avg_amount", MAX:"MAX(amount) AS value", AVGR:"ROUND(AVG(rate),1) AS value"}[a];
+  return `SELECT ${by}, ${ex}\nFROM loans\nGROUP BY ${by};`; }
+function gReset(){ $("#gSql").innerHTML = hlSql(gSqlText()); $("#gBuckets").innerHTML="";
+  $("#gPool").innerHTML = LOANS.map(l=>`<span class="lc" data-k="${l.loan_id}"><b>${l.loan_id}</b> ${l.purpose} · ${l.status} · ₹${l.amount}k</span>`).join(""); }
+["gBy","gAgg"].forEach(id=>$("#"+id).addEventListener("input", gReset));
+$("#gReset").addEventListener("click", gReset);
+$("#gGo").addEventListener("click", async ()=>{
+  gReset(); const by=$("#gBy").value, a=$("#gAgg").value; await wait(200);
+  const keys=[...new Set(LOANS.map(l=>l[by]))]; const box=$("#gBuckets");
+  box.innerHTML = keys.map(k=>`<div class="bucket" data-g="${esc(k)}"><h4>${by} = ${esc(k)}</h4><div class="pool"></div><div class="agg"></div><div class="barline" style="transform:scaleX(0)"></div></div>`).join("");
+  const chips = $$("#gPool .lc");
+  for (const ch of chips){ const l = LOANS.find(x=>x.loan_id===ch.dataset.k); const dest = box.querySelector(`.bucket[data-g="${CSS.escape(String(l[by]))}"] .pool`);
+    flip([ch], ()=>dest.appendChild(ch), 420); await wait(reduce?0:90); }
+  await wait(500);
+  const vals = keys.map(k=>{ const m=LOANS.filter(l=>l[by]===k);
+    return a==="COUNT"?m.length : a==="SUM"?m.reduce((s,l)=>s+l.amount,0) : a==="AVG"?Math.round(m.reduce((s,l)=>s+l.amount,0)/m.length) : a==="MAX"?Math.max(...m.map(l=>l.amount)) : +(m.reduce((s,l)=>s+l.rate,0)/m.length).toFixed(1); });
+  const mx = Math.max(...vals); const unit = a==="COUNT"?" loans": a==="AVGR"?" %":"k";
+  box.querySelectorAll(".bucket").forEach((bk,i)=>{ bk.querySelector(".pool").style.opacity=.45; bk.querySelector(".agg").textContent = (a==="COUNT"||a==="AVGR"?"":"₹")+vals[i]+unit; bk.querySelector(".barline").style.transform=`scaleX(${vals[i]/mx})`; });
+});
+gReset();
+
+/* ---------------- station 7: order of execution ---------------- */
+const O_STEPS = ["FROM","WHERE","GROUP BY","HAVING","SELECT","ORDER BY"]; let oi = -1, oBusy=false;
+function oSql(on){ const x=+$("#hv").value;
+  const lines = [["SELECT","SELECT purpose, ROUND(AVG(amount)) AS avg_amount"],["FROM","FROM loans"],["WHERE","WHERE status <> 'Default'"],["GROUP BY","GROUP BY purpose"],["HAVING",`HAVING AVG(amount) > ${x}`],["ORDER BY","ORDER BY avg_amount DESC;"]];
+  $("#oSql").innerHTML = lines.map(([k,s])=>`<span class="${k===on?"on":""}">${hlSql(s)}</span>`).join("\n"); }
+function oData(step){ const x=+$("#hv").value; let rows=LOANS.map(l=>({...l}));
+  if (step>=1) rows=rows.filter(l=>l.status!=="Default");
+  if (step<2) return {kind:"rows", rows};
+  let groups=[...new Set(rows.map(r=>r.purpose))].map(p=>{ const m=rows.filter(r=>r.purpose===p); return {purpose:p, n:m.length, avg_amount:Math.round(m.reduce((s,r)=>s+r.amount,0)/m.length)}; });
+  if (step>=3) groups=groups.filter(g=>g.avg_amount>x);
+  if (step>=5) groups.sort((a,b)=>b.avg_amount-a.avg_amount);
+  return {kind:"groups", rows:groups}; }
+const O_TEXT = ["FROM runs first: take all 16 rows of loans.","WHERE removes defaulted loans row by row. It runs before grouping, so it cannot use AVG().",
+  "GROUP BY collects the surviving rows into one group per purpose. n shows how many loans each group holds.","HAVING removes whole groups whose average is not above the threshold. Move the slider and run again.",
+  "SELECT picks the output columns and computes the alias avg_amount. Because SELECT runs this late, WHERE cannot use avg_amount.","ORDER BY sorts the final groups. It is the only clause that can use the alias."];
+$("#oSteps").innerHTML = O_STEPS.map((s,i)=>`<button class="step" data-i="${i}">${i+1}. ${s}</button>`).join("");
+function oShow(i){ oi=i; oSql(O_STEPS[i]); $$("#oSteps .step").forEach((b,j)=>{ b.classList.toggle("on",j===i); b.classList.toggle("done",j<i); });
+  const d=oData(i); $("#oText").textContent=O_TEXT[i];
+  if (d.kind==="rows"){ table($("#oT"), ["loan_id","purpose","amount","status"], d.rows, {key:"loan_id"}); $("#oCount").textContent=d.rows.length; $("#oUnit").textContent="rows"; }
+  else { table($("#oT"), i>=4?["purpose","avg_amount"]:["purpose","n","avg_amount"], d.rows, {key:"purpose"}); $("#oCount").textContent=d.rows.length; $("#oUnit").textContent="groups"; } }
+$$("#oSteps .step").forEach(b=>b.addEventListener("click",()=>oShow(+b.dataset.i)));
+$("#oNext").addEventListener("click",()=>oShow((oi+1)%O_STEPS.length));
+$("#oPlay").addEventListener("click", async ()=>{ if(oBusy) return; oBusy=true; for(let i=0;i<O_STEPS.length;i++){ oShow(i); await wait(1700);} oBusy=false; });
+$("#hv").addEventListener("input",()=>{ $("#hvo").textContent=$("#hv").value; oShow(oi<0?0:oi); });
+oShow(0);
+const WH = [["Keep only loans taken for Housing.","WHERE","It tests each row's purpose before any grouping."],
+  ["Keep only states whose average loan exceeds ₹2 lakh.","HAVING","An average exists only after grouping."],
+  ["Keep only purposes with at least 3 loans.","HAVING","COUNT(*) is a group result."],
+  ["Drop loans with an interest rate above 12%.","WHERE","rate is a value on each row."]];
+WH.forEach(([s,ans,why])=>{ const d=document.createElement("div"); d.className="q-card";
+  d.innerHTML=`<div>${esc(s)}</div><div class="row"><button class="opt">WHERE</button><button class="opt">HAVING</button></div><div class="why"></div>`;
+  d.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",()=>{ d.querySelectorAll(".opt").forEach(x=>x.classList.remove("right","wrong")); o.classList.add(o.textContent===ans?"right":"wrong"); d.querySelector(".why").textContent=(o.textContent===ans?"Right. ":"Not quite: it is "+ans+". ")+why; }));
+  $("#whq").appendChild(d); });
+
+/* ---------------- station 8: join ---------------- */
+let jType="INNER", jIdx=0, jRows=[], jBusy=false;
+function jSqlText(){ return `SELECT b.name, l.loan_id, l.amount\nFROM borrowers b\n${jType} JOIN loans l\n  ON l.borrower_id = b.borrower_id;`; }
+function jReset(){ jIdx=0; jRows=[]; $("#jSql").innerHTML=hlSql(jSqlText());
+  $("#jB").innerHTML = BORROWERS.map(b=>`<div class="jcard" data-b="${b.borrower_id}"><span class="mono">${b.borrower_id}</span><span>${esc(b.name)}</span></div>`).join("");
+  $("#jL").innerHTML = LOANS.slice().sort((a,b)=>a.borrower_id.localeCompare(b.borrower_id)||a.loan_id.localeCompare(b.loan_id)).map(l=>`<div class="jcard" data-l="${l.loan_id}" data-b="${l.borrower_id}"><span class="mono">${l.loan_id}</span><span class="mono">→ ${l.borrower_id}</span><span>₹${l.amount}k</span></div>`).join("");
+  table($("#jT"), ["name","loan_id","amount"], [], {}); $("#jCount").textContent=0; }
+async function jStepOne(){
+  if (jIdx>=BORROWERS.length) return false; const b=BORROWERS[jIdx++];
+  $$("#jB .jcard, #jL .jcard").forEach(c=>c.classList.remove("on","match"));
+  const bc=$(`#jB .jcard[data-b="${b.borrower_id}"]`); bc.classList.add("on");
+  const ms=$$(`#jL .jcard[data-b="${b.borrower_id}"]`); ms.forEach(m=>m.classList.add("match"));
+  const tb=$("#jT tbody"); const add = r => { tb.insertAdjacentHTML("beforeend", `<tr class="fresh"><td>${esc(r.name)}</td><td class="${r.loan_id?"":"null"}">${r.loan_id||"NULL"}</td><td class="num ${r.amount?"":"null"}">${r.amount||"NULL"}</td></tr>`); jRows.push(r); };
+  const loans=LOANS.filter(l=>l.borrower_id===b.borrower_id);
+  if (loans.length) loans.forEach(l=>add({name:b.name, loan_id:l.loan_id, amount:l.amount}));
+  else if (jType==="LEFT") add({name:b.name, loan_id:null, amount:null});
+  $("#jCount").textContent=jRows.length; return true;
+}
+$$("[data-jt]").forEach(b=>b.addEventListener("click",()=>{ jType=b.dataset.jt; $$("[data-jt]").forEach(x=>x.setAttribute("aria-pressed",x===b)); jReset(); }));
+$("#jStep").addEventListener("click", jStepOne);
+$("#jReset").addEventListener("click", jReset);
+$("#jPlay").addEventListener("click", async ()=>{ if(jBusy) return; jBusy=true; jReset(); while(await jStepOne()) await wait(650);
+  $$("#jB .jcard, #jL .jcard").forEach(c=>c.classList.remove("on","match"));
+  const note = jType==="INNER" ? " Pooja Sharma (B12) has no loan, so the INNER JOIN drops her." : " Pooja Sharma appears with NULLs: the LEFT JOIN keeps every borrower.";
+  $("#jT tbody").insertAdjacentHTML("beforeend", `<tr><td colspan="3" class="null">${jRows.length} rows.${note}</td></tr>`); jBusy=false; });
+jReset();
+
+/* ---------------- station 9: console ---------------- */
+const CH = [
+  {lv:"Basic", t:"Borrowers in Maharashtra", task:"List the name and state of every borrower from Maharashtra.", hint:"SELECT … FROM borrowers WHERE state = '…'",
+   sol:"SELECT name, state FROM borrowers WHERE state = 'Maharashtra';"},
+  {lv:"Basic", t:"Loans above ₹2 lakh", task:"Show loan_id and amount for loans above ₹2 lakh. Amounts are in ₹ thousand, so ₹2 lakh is 200.", hint:"WHERE amount > 200",
+   sol:"SELECT loan_id, amount FROM loans WHERE amount > 200;"},
+  {lv:"Basic", t:"Count the defaults", task:"How many loans are in default? Return one number.", hint:"COUNT(*) with WHERE status = 'Default'",
+   sol:"SELECT COUNT(*) FROM loans WHERE status = 'Default';"},
+  {lv:"Intermediate", t:"Average loan by purpose", task:"For each purpose, return the purpose and the average amount, highest average first.", hint:"GROUP BY purpose, then ORDER BY the average DESC", ordered:true,
+   sol:"SELECT purpose, AVG(amount) AS avg_amount FROM loans GROUP BY purpose ORDER BY avg_amount DESC;"},
+  {lv:"Intermediate", t:"Big lending purposes", task:"Which purposes have total lending above ₹5 lakh (500)? Return purpose and total.", hint:"GROUP BY purpose HAVING SUM(amount) > 500",
+   sol:"SELECT purpose, SUM(amount) AS total FROM loans GROUP BY purpose HAVING SUM(amount) > 500;"},
+  {lv:"Intermediate", t:"Repeat borrowers", task:"Which borrowers have more than one loan? Return borrower_id and the number of loans.", hint:"GROUP BY borrower_id HAVING COUNT(*) > 1",
+   sol:"SELECT borrower_id, COUNT(*) AS n FROM loans GROUP BY borrower_id HAVING COUNT(*) > 1;"},
+  {lv:"Intermediate", t:"Loans with names", task:"Return loan_id, the borrower's name and amount for every loan.", hint:"JOIN borrowers ON loans.borrower_id = borrowers.borrower_id",
+   sol:"SELECT l.loan_id, b.name, l.amount FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id;"},
+  {lv:"Advanced", t:"Default rate by state", task:"For each state with loans, return state and the share of its loans in default (between 0 and 1).", hint:"AVG(CASE WHEN status = 'Default' THEN 1.0 ELSE 0 END) after a JOIN, GROUP BY state",
+   sol:"SELECT b.state, AVG(CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END) AS default_rate FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id GROUP BY b.state;"},
+  {lv:"Advanced", t:"Members with no loan", task:"Find the name of every borrower who has no loan.", hint:"LEFT JOIN loans, then WHERE l.loan_id IS NULL",
+   sol:"SELECT b.name FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id WHERE l.loan_id IS NULL;"},
+  {lv:"Advanced", t:"States lending over ₹4 lakh", task:"Return each state whose total lending is above ₹4 lakh (400), with the total.", hint:"JOIN loans to borrowers, GROUP BY state, then HAVING SUM(amount) > 400",
+   sol:"SELECT b.state, SUM(l.amount) AS total FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id GROUP BY b.state HAVING SUM(l.amount) > 400;"},
+  {lv:"Advanced", t:"Risky purposes", task:"Return each purpose with at least 2 defaulted loans, and its number of defaults.", hint:"WHERE status = 'Default' first, then GROUP BY purpose HAVING COUNT(*) >= 2",
+   sol:"SELECT purpose, COUNT(*) AS defaults FROM loans WHERE status = 'Default' GROUP BY purpose HAVING COUNT(*) >= 2;"},
+  {lv:"Advanced", t:"Lending by region", task:"Return each region and its total lending, using all three tables, largest first.", hint:"loans → borrowers on borrower_id, borrowers → states on state; GROUP BY region", ordered:true,
+   sol:"SELECT s.region, SUM(l.amount) AS total FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id JOIN states s ON s.state = b.state GROUP BY s.region ORDER BY total DESC;"}
+];
+let chI = 0; const done = new Set(store.get("w1-done", []));
+function chRender(){
+  $("#chList").innerHTML = CH.map((c,i)=>`<button class="ch ${done.has(i)?"done":""}" data-i="${i}" aria-pressed="${i===chI}"><span class="level ${c.lv==="Basic"?"lv-basic":c.lv==="Intermediate"?"lv-mid":"lv-adv"}" style="justify-self:start">${c.lv}</span><span class="t">${i+1}. ${esc(c.t)}</span></button>`).join("");
+  $$("#chList .ch").forEach(b=>b.addEventListener("click",()=>{ chI=+b.dataset.i; chRender(); chLoad(); }));
+}
+function chLoad(){ const c=CH[chI]; $("#chTask").innerHTML=`<b>${chI+1}. ${esc(c.t)}.</b> ${esc(c.task)}`; $("#chMsg").innerHTML="";
+  $("#sqlIn").value = store.get("w1-draft-"+chI, "-- write your query here\n"); $("#sqlOut").innerHTML=""; }
+$("#sqlIn").addEventListener("input",()=>store.set("w1-draft-"+chI, $("#sqlIn").value));
+function norm(r, ordered){ const rows=r.rows.map(v=>JSON.stringify(v.map(x=>typeof x==="number"?Math.round(x*1000)/1000:x))); if(!ordered) rows.sort(); return rows.join("\n"); }
+$("#runSql").addEventListener("click",()=>{ if(!db){ $("#chMsg").innerHTML='<div class="msg info">SQLite is still loading.</div>'; return; }
+  try{ const r=runQuery($("#sqlIn").value); showResult($("#sqlOut"), r); $("#chMsg").innerHTML=`<div class="msg info">${r.rows.length} rows.</div>`; }
+  catch(e){ $("#chMsg").innerHTML=`<div class="msg bad">SQLite error: ${esc(e.message)}. Check spelling of table and column names, quotes around text, and commas between columns.</div>`; } });
+$("#checkSql").addEventListener("click",()=>{ if(!db) return; const c=CH[chI];
+  try{ const mine=runQuery($("#sqlIn").value), want=runQuery(c.sol); showResult($("#sqlOut"), mine);
+    if (mine.cols.length!==want.cols.length){ $("#chMsg").innerHTML=`<div class="msg bad">Expected ${want.cols.length} column(s), you returned ${mine.cols.length}.</div>`; return; }
+    if (norm(mine,c.ordered)===norm(want,c.ordered)){ done.add(chI); store.set("w1-done",[...done]); chRender(); $("#chMsg").innerHTML=`<div class="msg good">Correct. ${done.size} of ${CH.length} done.</div>`; }
+    else if (norm(mine,false)===norm(want,false)) $("#chMsg").innerHTML='<div class="msg bad">The right rows, in the wrong order. Check ORDER BY.</div>';
+    else $("#chMsg").innerHTML=`<div class="msg bad">Not yet: you returned ${mine.rows.length} rows, the answer has ${want.rows.length}. Compare your filter and grouping.</div>`; }
+  catch(e){ $("#chMsg").innerHTML=`<div class="msg bad">SQLite error: ${esc(e.message)}</div>`; } });
+$("#hintSql").addEventListener("click",()=>{ $("#chMsg").innerHTML=`<div class="msg info">Hint: <code>${esc(CH[chI].hint)}</code></div>`; });
+$("#showSol").addEventListener("click",()=>{ $("#sqlIn").value=CH[chI].sol; store.set("w1-draft-"+chI, CH[chI].sol); $("#chMsg").innerHTML='<div class="msg info">One possible solution. Run it, then try to write it again from memory.</div>'; });
+$("#schema").textContent = SCHEMA.replace("PRAGMA foreign_keys = ON;\n","");
+chRender(); chLoad();
+
+/* ---------------- station 10: quizzes ---------------- */
+function quiz(el, qs, onDone){
+  const answers = new Array(qs.length).fill(null);
+  qs.forEach((qq,i)=>{ const d=document.createElement("div"); d.className="q-card";
+    d.innerHTML=`<div><b>${i+1}.</b> ${esc(qq.q)}</div><div class="opts">${qq.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div class="why"></div>`;
+    d.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{ const j=+b.dataset.j; answers[i]=j;
+      d.querySelectorAll(".opt").forEach(x=>x.classList.remove("right","wrong"));
+      if (qq.a!==undefined){ b.classList.add(j===qq.a?"right":"wrong"); d.querySelector(".why").textContent=(j===qq.a?"Correct. ":"Not quite. ")+qq.w; }
+      else b.classList.add("right");
+      onDone(answers); }));
+    el.appendChild(d); });
+}
+const EXIT = [
+  {q:"Asha's state is stored on two rows of a spreadsheet and only one is changed. What is this called?", o:["Insert anomaly","Update anomaly","Delete anomaly","Data independence"], a:1, w:"The same fact stored twice now disagrees with itself."},
+  {q:"Which column should be the primary key of loans?", o:["borrower_id","amount","loan_id","status"], a:2, w:"loan_id is unique for every loan and never empty. borrower_id repeats for people with two loans."},
+  {q:"You need purposes whose average loan is above ₹3 lakh. Which clause filters on the average?", o:["WHERE","HAVING","ORDER BY","FROM"], a:1, w:"Averages exist only after GROUP BY, and HAVING runs after GROUP BY."},
+  {q:"A LEFT JOIN from borrowers to loans returns a row with NULL loan_id. What does it mean?", o:["The loan was deleted by mistake","The borrower has no loan","The query has a syntax error","The amount is zero"], a:1, w:"LEFT JOIN keeps every borrower and fills the loan side with NULL when nothing matches."},
+  {q:"In econometric terms, a tuple is…", o:["a variable","an observation","a coefficient","a dataset"], a:1, w:"One row describes one unit: an observation."}
+];
+quiz($("#exitQ"), EXIT, ans=>{ const n=ans.filter(a=>a!==null).length, s=ans.filter((a,i)=>a===EXIT[i].a).length;
+  $("#exitScore").className = n===EXIT.length ? (s>=4?"msg good":"msg bad") : "msg info";
+  $("#exitScore").textContent = n===EXIT.length ? `${s} of 5 correct.` + (s>=4?" You are ready for Tuesday's lab.":" Revisit Stations 4, 7 and 8 before the lab.") : `${n} of 5 answered.`; });
+const DIAG = [
+  {area:"Statistics", q:"Monthly household incomes are 10, 12, 12, 15 and 90 (₹ thousand). Which describes a typical household best?", o:["Mean, 27.8","Median, 12","Maximum, 90","Range, 80"], a:1},
+  {area:"Statistics", q:"A test gives p = 0.03 at the 5% level. What do you conclude?", o:["Reject the null hypothesis","Accept the null as true","The effect is large","Nothing can be concluded"], a:0},
+  {area:"Econometrics", q:"In log(wage) = 1.2 + 0.08·schooling, what does 0.08 mean?", o:["Each extra year of schooling raises wages by about 8%","Wages rise by ₹0.08","Schooling explains 8% of wages","The p-value is 0.08"], a:0},
+  {area:"Excel", q:"You want average loan amount by state from 5,000 rows. Fastest Excel tool?", o:["VLOOKUP","Pivot table","Conditional formatting","Goal Seek"], a:1},
+  {area:"Python", q:"In pandas, which line keeps rows of df where amount is above 200?", o:["df[df['amount'] > 200]","df.amount(>200)","select amount > 200 from df","df.filter(200)"], a:0},
+  {area:"Python", q:"What does len([4, 8, 15]) return in Python?", o:["15","3","27","An error"], a:1}
+];
+const BRIDGE = {Statistics:"Revise descriptive statistics and hypothesis tests (your first-year notes; Khan Academy Statistics).",
+  Econometrics:"Revise interpreting OLS coefficients, including log models (ISLP chapter 3).",
+  Excel:"Practise pivot tables in Excel or LibreOffice Calc before Week 2's OLAP lab.",
+  Python:"Finish Kaggle Learn Python and Pandas before Tuesday (about 8 hours)."};
+quiz($("#diagQ"), DIAG.map(d=>({q:`[${d.area}] ${d.q}`, o:d.o})), ans=>{
+  if (ans.some(a=>a===null)){ $("#diagOut").textContent=`${ans.filter(a=>a!==null).length} of 6 answered.`; return; }
+  const weak = [...new Set(DIAG.filter((d,i)=>ans[i]!==d.a).map(d=>d.area))];
+  $("#diagOut").className = weak.length ? "msg info" : "msg good";
+  $("#diagOut").innerHTML = weak.length ? "<b>Your revision plan:</b><br>" + weak.map(w=>`• ${esc(w)}: ${esc(BRIDGE[w])}`).join("<br>") : "All six correct. You are ready for the labs. Help a classmate in Tuesday's lab.";
+});
+
+/* ---------------- Tuesday: guided build ---------------- */
+let labDb = null;
+const sqlList = (rows, tbl, cols) => "BEGIN;\n" + rows.map(r=>`INSERT INTO ${tbl} VALUES(${cols.map(c=>q(r[c])).join(", ")});`).join("\n") + "\nCOMMIT;";
+const CREATE_B = SCHEMA.split("CREATE TABLE loans")[0].replace("PRAGMA foreign_keys = ON;\n","").trim();
+const CREATE_L = ("CREATE TABLE loans" + SCHEMA.split("CREATE TABLE loans")[1].split("CREATE TABLE states")[0]).trim();
+const CREATE_S = ("CREATE TABLE states" + SCHEMA.split("CREATE TABLE states")[1]).trim();
+const STATE_ROWS = STATES.map(x=>({state:x[0], region:x[1]}));
+const hasTable = (d,t) => d.exec(`SELECT name FROM sqlite_master WHERE type='table' AND name='${t}'`).length > 0;
+const countOf = (d,t) => hasTable(d,t) ? d.exec(`SELECT COUNT(*) FROM ${t}`)[0].values[0][0] : null;
+const MGR = "SELECT b.state,\n       COUNT(*)                AS n_loans,\n       ROUND(AVG(l.amount), 1) AS avg_loan_k\nFROM loans l\nJOIN borrowers b ON l.borrower_id = b.borrower_id\nGROUP BY b.state\nORDER BY avg_loan_k DESC;";
+const LAB = {
+ create:[
+  {t:"Create borrowers", x:"Each column gets a name and a type: TEXT, INTEGER (whole numbers) or REAL (decimals). PRIMARY KEY makes borrower_id unique. NOT NULL forbids blanks. CHECK (age >= 18) is a rule every row must pass.",
+   sql:CREATE_B, ok:d=>hasTable(d,"borrowers")},
+  {t:"Create loans, linked to borrowers", x:"REFERENCES borrowers(borrower_id) makes borrower_id a foreign key: every loan must point to a borrower who exists. CHECK (amount > 0) and the list of allowed status values are rules too.",
+   sql:CREATE_L, ok:d=>hasTable(d,"loans")},
+  {t:"Create states", x:"A small lookup table: which region each state belongs to. It lets you summarise by region later without typing the region on every borrower.",
+   sql:CREATE_S, ok:d=>hasTable(d,"states")}],
+ insert:[
+  {t:"Insert the 12 borrowers", x:"BEGIN and COMMIT wrap the rows in one transaction: either all 12 go in, or none do.", sql:sqlList(BORROWERS,"borrowers",BCOLS), ok:d=>countOf(d,"borrowers")>=12},
+  {t:"Insert the 16 loans", x:"Order matters: borrowers must exist first, or the foreign key rejects the loans. Amounts are in ₹ thousand and rates in % a year.", sql:sqlList(LOANS,"loans",LCOLS), ok:d=>countOf(d,"loans")>=16},
+  {t:"Insert the 10 states", x:"The lookup rows. Your database now holds 38 rows in three tables.", sql:sqlList(STATE_ROWS,"states",["state","region"]), ok:d=>countOf(d,"states")>=10}],
+ break:[
+  {t:"Reuse loan ID L101", predict:true, why:"loan_id is the primary key and L101 is taken.", sql:"INSERT INTO loans VALUES('L101','B03',100,'MSME',10.0,'Active');"},
+  {t:"A loan for borrower B99", predict:true, why:"There is no borrower B99, so the foreign key refuses an orphan loan.", sql:"INSERT INTO loans VALUES('L117','B99',100,'MSME',10.0,'Active');"},
+  {t:"A negative amount", predict:true, why:"CHECK (amount > 0) fails.", sql:"INSERT INTO loans VALUES('L118','B03',-20,'MSME',10.0,'Active');"},
+  {t:"Pooja's first loan", predict:true, why:"Every rule passes. Pooja (B12) now has a loan, so Rajasthan appears in today's state averages.", sql:"INSERT INTO loans VALUES('L119','B12',75,'Education',10.0,'Active');"}],
+ select:[
+  {t:"See every borrower", x:"SELECT * returns all columns. Useful for a first look, but name the columns you need in real work.", sql:"SELECT * FROM borrowers;"},
+  {t:"Filter and sort", x:"WHERE keeps borrowers earning above ₹6 lakh a year; ORDER BY … DESC puts the highest first.", sql:"SELECT name, state, income_lakh\nFROM borrowers\nWHERE income_lakh > 6\nORDER BY income_lakh DESC;"},
+  {t:"Your turn: borrowers over 40", x:"Return name and age of borrowers older than 40, oldest first.", sql:"-- your query here\nSELECT ", expect:"SELECT name, age FROM borrowers WHERE age > 40 ORDER BY age DESC;", ordered:true}],
+ group:[
+  {t:"Loans per purpose", x:"GROUP BY purpose makes one group per purpose; COUNT(*) counts the rows in each.", sql:"SELECT purpose, COUNT(*) AS n_loans\nFROM loans\nGROUP BY purpose;"},
+  {t:"Your turn: average income by state", x:"Return each state and the average income_lakh of its borrowers.", sql:"-- your query here\nSELECT ", expect:"SELECT state, AVG(income_lakh) FROM borrowers GROUP BY state;"},
+  {t:"The manager's question: average loan size by state", x:"State is in borrowers and amount is in loans, so the query joins them on borrower_id. Wednesday's lab is all about joins; today, run it and read the answer.", sql:MGR}],
+ change:[
+  {t:"Change one thing", x:"Edit the manager's query in one way: keep only Active loans (add WHERE l.status = 'Active' before GROUP BY), use MAX instead of AVG, or group by purpose instead of state. Run it and write one line on what changed and why.", sql:MGR, note:true}]
+};
+function labFriendly(m){
+  const t = m.match(/no such table: (\w+)/);
+  if (t) return `The table ${t[1]} does not exist yet. Run the step that creates it first.`;
+  if (/already exists/.test(m)) return "This table already exists, so there is nothing to do. Go on to the next step.";
+  if (/UNIQUE constraint failed/.test(m)) return "These rows are already in the table (the primary key blocks duplicates). Go on to the next step.";
+  if (/FOREIGN KEY constraint failed/.test(m)) return "A loan points to a borrower who is not in the table. Insert the borrowers first.";
+  if (/CHECK constraint failed/.test(m)) return "A CHECK rule failed: a value is outside what the column allows.";
+  return "Check the spelling of table and column names, quotes around text, and commas between columns.";
+}
+const LAB_T = ["borrowers","loans","states"];
+function labPanel(flash){
+  const p = $("#labPanel"); if (!p) return;
+  p.innerHTML = LAB_T.map(t=>{ const n = labDb ? countOf(labDb,t) : null;
+    return `<span class="dbt ${n===null?"empty":""} ${flash===t?"flash":""}">${t} · ${n===null?"not created":n+" rows"}</span>`; }).join("");
+}
+function labNorm(rows, ordered){ const r = rows.map(v=>JSON.stringify(v.map(x=>typeof x==="number"?Math.round(x*1000)/1000:x))); if (!ordered) r.sort(); return r.join("\n"); }
+function labCard(st, key, i, n){
+  const id = `lab-${key}-${i}`; const card = document.createElement("div"); card.className = "step-card"; card.id = id;
+  card.innerHTML = `<div class="sh"><span class="n">Step ${n}</span><h3>${esc(st.t)}</h3></div>` + (st.x?`<p class="note">${esc(st.x)}</p>`:"") +
+    (st.predict?`<div class="predict"><span class="note">Predict:</span><button class="opt" data-p="Accepted">Accepted</button><button class="opt" data-p="Rejected">Rejected</button></div>`:"") +
+    `<textarea id="${id}-sql" spellcheck="false" aria-label="SQL for step ${n}" style="min-height:${Math.min(260, 44 + 18*st.sql.split("\n").length)}px">${esc(st.sql)}</textarea>` +
+    `<div class="row"><button class="btn primary" data-run>Run step ${n}</button>${st.expect?'<button class="btn" data-check>Check</button><button class="btn" data-sol>Show a solution</button>':""}</div>` +
+    (st.note?`<label class="f" for="${id}-note">What changed, in one line<input type="text" id="${id}-note"></label>`:"") +
+    `<div data-msg></div><div class="tbl-wrap" data-out hidden></div>`;
+  let guess = null;
+  card.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{ guess = b.dataset.p; card.querySelectorAll("[data-p]").forEach(x=>{ x.classList.toggle("right", x===b); }); }));
+  const noteEl = card.querySelector(`[id="${id}-note"]`);
+  if (noteEl){ noteEl.value = store.get(id+"-note",""); noteEl.addEventListener("input",()=>store.set(id+"-note", noteEl.value)); }
+  const out = card.querySelector("[data-out]"), msg = card.querySelector("[data-msg]"), ta = card.querySelector("textarea");
+  const say = (cls, html) => { msg.innerHTML = `<div class="msg ${cls}">${html}</div>`; };
+  card.querySelector("[data-run]").addEventListener("click",()=>{
+    if (!labDb){ say("info","SQLite is still loading."); return; }
+    if (st.predict && !guess){ say("info","Make a prediction first."); return; }
+    const before = LAB_T.map(t=>countOf(labDb,t));
+    try {
+      const res = labDb.exec(ta.value); const last = res.length ? res[res.length-1] : null;
+      const after = LAB_T.map(t=>countOf(labDb,t)); labPanel(LAB_T.find((t,k)=>before[k]!==after[k]));
+      out.hidden = !last; if (last) showResult(out, {cols:last.columns, rows:last.values});
+      if (st.predict){ const right = guess==="Accepted"; card.classList.toggle("ok", right); say(right?"good":"bad", `SQLite accepted the row. ${right?"Your prediction was right.":"You predicted Rejected."} ${esc(st.why)}`); }
+      else if (st.expect) say("info", `${last?last.values.length:0} rows. Press Check when you are happy with it.`);
+      else { card.classList.toggle("ok", !st.ok || st.ok(labDb)); say("good", `Done.${last?` ${last.values.length} rows returned.`:""}`); }
+    } catch(e){
+      try { labDb.exec("ROLLBACK;"); } catch(_){}
+      labPanel();
+      if (st.predict){ const right = guess==="Rejected"; card.classList.toggle("ok", right); say(right?"good":"bad", `SQLite says: ${esc(e.message)}. ${right?"Your prediction was right.":"You predicted Accepted."} ${esc(st.why)}`); }
+      else { const okAnyway = !!(st.ok && st.ok(labDb)); card.classList.toggle("ok", okAnyway); say(okAnyway?"good":"bad", `SQLite says: ${esc(e.message)}. ${esc(labFriendly(e.message))}`); }
+    } });
+  const chk = card.querySelector("[data-check]");
+  if (chk) chk.addEventListener("click",()=>{ if (!labDb) return;
+    try { const mine = labDb.exec(ta.value), want = labDb.exec(st.expect);
+      const m = mine.length ? mine[mine.length-1] : {columns:[], values:[]}, w = want[0];
+      out.hidden = false; showResult(out, {cols:m.columns, rows:m.values});
+      const sameCols = m.columns.length === w.columns.length;
+      const okc = sameCols && labNorm(m.values, st.ordered) === labNorm(w.values, st.ordered);
+      card.classList.toggle("ok", okc);
+      if (okc) say("good","Correct.");
+      else if (sameCols && labNorm(m.values,false) === labNorm(w.values,false)) say("bad","The right rows in the wrong order. Check ORDER BY.");
+      else say("bad", `Not yet: you returned ${m.values.length} rows and ${m.columns.length} columns; the answer has ${w.values.length} rows and ${w.columns.length} columns.`);
+    } catch(e){ say("bad", `SQLite says: ${esc(e.message)}. ${esc(labFriendly(e.message))}`); } });
+  const sol = card.querySelector("[data-sol]"); if (sol) sol.addEventListener("click",()=>{ ta.value = st.expect; });
+  return card;
+}
+function labRender(){ let n = 0; $$("[data-steps]").forEach(box=>{ box.innerHTML = ""; LAB[box.dataset.steps].forEach((st,i)=>box.appendChild(labCard(st, box.dataset.steps, i, ++n))); }); }
+function labNew(){ if (!SQLlib) return; labDb = new SQLlib.Database(); labDb.exec("PRAGMA foreign_keys = ON;"); labRender(); labPanel(); $("#labStatus").textContent = "Empty database ready. Start with Step 1."; }
+$("#labReset").addEventListener("click", labNew);
+const FULL = "-- week01_lab1.sql: Deccan Teaching Credit Society (fictional data)\nPRAGMA foreign_keys = ON;\n\n" + [...LAB.create, ...LAB.insert].map(x=>x.sql).join("\n\n") + "\n";
+$("#labCopy").addEventListener("click",()=>{ const ta = $("#labScript"); ta.value = FULL; ta.hidden = false; ta.style.minHeight = "220px";
+  const manual = () => { ta.focus(); ta.select(); $("#labStatus").textContent = "The script is selected below: press Ctrl+C to copy it."; };
+  try { navigator.clipboard.writeText(FULL).then(()=>{ $("#labStatus").textContent = "Script copied. Paste it into DB Browser's Execute SQL tab."; }, manual); } catch(e){ manual(); } });
+labRender(); labPanel(); withDb(()=>labNew());
+$$("#tueDone input, #w3 input[type=checkbox]").forEach(cb=>{ cb.checked = !!store.get("w1-"+cb.id, false); cb.addEventListener("change",()=>store.set("w1-"+cb.id, cb.checked)); });
+
+/* ---------------- Wednesday: predict + reflection ---------------- */
+const PRED = [
+  {q:"INNER JOIN borrowers and loans on borrower_id. How many rows?", o:[12,16,17,192], sql:"SELECT COUNT(*) FROM borrowers b JOIN loans l ON l.borrower_id = b.borrower_id;", why:"One row per matching pair. Every loan has exactly one borrower, so 16."},
+  {q:"LEFT JOIN from borrowers to loans. How many rows?", o:[12,16,17,28], sql:"SELECT COUNT(*) FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id;", why:"The 16 matches, plus Pooja with NULLs because she has no loan."},
+  {q:"You forget the ON condition (a CROSS JOIN). How many rows?", o:[16,28,192,12], sql:"SELECT COUNT(*) FROM borrowers CROSS JOIN loans;", why:"Every borrower is paired with every loan: 12 × 16 = 192. A missing ON is the most common join bug."},
+  {q:"LEFT JOIN, then WHERE l.loan_id IS NULL. How many rows?", o:[0,1,4,12], sql:"SELECT COUNT(*) FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id WHERE l.loan_id IS NULL;", why:"Only borrowers without any loan survive: Pooja."}
+];
+PRED.forEach((p,i)=>{ const d = document.createElement("div"); d.className = "q-card"; let g = null;
+  d.innerHTML = `<div><b>${i+1}.</b> ${esc(p.q)}</div><div class="row">${p.o.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}<button class="btn small" data-r>Run in SQLite</button></div><div class="sql">${hlSql(p.sql)}</div><div class="why"></div>`;
+  d.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{ g = +b.dataset.o; d.querySelectorAll("[data-o]").forEach(x=>x.classList.remove("right","wrong")); b.classList.add("right"); }));
+  d.querySelector("[data-r]").addEventListener("click",()=>{
+    if (g===null){ d.querySelector(".why").textContent = "Pick a number first."; return; }
+    if (!db){ d.querySelector(".why").textContent = "SQLite is still loading."; return; }
+    const n = db.exec(p.sql)[0].values[0][0];
+    d.querySelectorAll("[data-o]").forEach(x=>{ x.classList.remove("right","wrong"); if (+x.dataset.o===n) x.classList.add("right"); else if (+x.dataset.o===g) x.classList.add("wrong"); });
+    d.querySelector(".why").textContent = `SQLite returns ${n}. ${g===n?"You predicted it.":"You predicted "+g+"."} ${p.why}`; });
+  $("#predictBox").appendChild(d); });
+$("#refl").value = store.get("w1-refl", ""); $("#refl").addEventListener("input",()=>store.set("w1-refl", $("#refl").value));
+$("#reflRun").addEventListener("click",()=>{ if (!db){ $("#reflNote").textContent = "SQLite is still loading."; return; }
+  const m = $("#refl").value.match(/select[\s\S]*/i);
+  if (!m){ $("#reflNote").textContent = "Write a query starting with SELECT after your question."; return; }
+  try { const r = runQuery(m[0]); showResult($("#reflOut"), r); $("#reflNote").textContent = `${r.rows.length} rows.`; } catch(e){ $("#reflNote").textContent = "SQLite says: " + e.message; } });
+
+/* ---------------- Teach mode, reveal, keyboard, materials ---------------- */
+let setPoints = function(block, n){ const lis = block.querySelectorAll(".points li"); block.dataset.shown = n;
+  lis.forEach((li,i)=>li.classList.toggle("pending", i >= n));
+  const b = block.querySelector(".nextpt"); if (b) b.textContent = n >= lis.length ? "All points shown" : `Next point (${n} of ${lis.length})`; };
+function teachOn(on){ document.body.classList.toggle("teaching", on); $("#teachBtn").setAttribute("aria-pressed", on); store.set("w1-teach", on);
+  $$(".teach").forEach(t=>setPoints(t, on ? 1 : 99)); }
+$$(".teach").forEach(t=>{ const nb = t.querySelector(".nextpt");
+  nb.addEventListener("click",()=>setPoints(t, Math.min(+t.dataset.shown + 1, t.querySelectorAll(".points li").length)));
+  const rv = t.querySelector(".reveal"), ans = t.querySelector(".ans");
+  rv.addEventListener("click",()=>{ ans.hidden = !ans.hidden; rv.textContent = ans.hidden ? "Show the answer" : "Hide the answer"; }); });
+$("#teachBtn").addEventListener("click",()=>teachOn(!document.body.classList.contains("teaching")));
+function curStation(){ const ss = $$(`.day[data-day="${curDay}"] section.station`); let cur = ss[0];
+  ss.forEach(s=>{ if (s.getBoundingClientRect().top < window.innerHeight*0.35) cur = s; }); return {ss, cur}; }
+document.addEventListener("keydown", e=>{
+  if (!document.body.classList.contains("teaching")) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+  const {ss, cur} = curStation(); const i = ss.indexOf(cur);
+  if (e.key === "ArrowRight" || e.key === "PageDown"){
+    e.preventDefault(); const t = cur && cur.querySelector(".teach");
+    if (t && +t.dataset.shown < t.querySelectorAll(".points li").length) setPoints(t, +t.dataset.shown + 1);
+    else if (ss[i+1]) ss[i+1].scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+  } else if (e.key === "ArrowLeft" || e.key === "PageUp"){
+    e.preventDefault(); if (ss[i-1]) ss[i-1].scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+  } else if (e.key === "a" || e.key === "A"){ const rv = cur && cur.querySelector(".reveal"); if (rv) rv.click(); }
+});
+teachOn(!!store.get("w1-teach", false));
+["mon","tue","wed"].forEach(d=>{ const head = $(`.day[data-day="${d}"] .dayhead`); if (!head) return;
+  const box = document.createElement("div"); box.className = "mats";
+  box.innerHTML = `<div class="lab-title">Your materials for this day (saved in this browser)</div><ul></ul>
+    <form><input type="text" placeholder="Title, e.g. Slides for Monday" aria-label="Material title"><input type="text" placeholder="https://…" aria-label="Material link"><button class="btn small" type="submit">Add</button></form>`;
+  head.appendChild(box); const key = "w1-mats-"+d;
+  const draw = () => { const items = store.get(key, []);
+    box.querySelector("ul").innerHTML = items.length ? items.map((m,i)=>`<li><a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a><button class="btn small" data-x="${i}" type="button" aria-label="Remove ${esc(m.t)}">Remove</button></li>`).join("") : '<li class="note">Add links to slides, videos, readings or LMS pages you use with this session.</li>';
+    box.querySelectorAll("[data-x]").forEach(b=>b.addEventListener("click",()=>{ const it = store.get(key, []); it.splice(+b.dataset.x,1); store.set(key,it); draw(); })); };
+  box.querySelector("form").addEventListener("submit", e=>{ e.preventDefault(); const [t,u] = box.querySelectorAll("input");
+    const url = u.value.trim(); if (!/^https?:\/\//i.test(url)){ u.value = ""; u.placeholder = "Start the link with https://"; u.focus(); return; }
+    const it = store.get(key, []); it.push({t: t.value.trim() || url, u: url}); store.set(key, it); t.value = ""; u.value = ""; draw(); });
+  draw(); });
+
+/* ---------------- entrance animation, keyword sweep, lesson plan follows timer ---------------- */
+if (!reduce && "IntersectionObserver" in window){
+  const io = new IntersectionObserver(es=>es.forEach(en=>{ if (en.isIntersecting){ en.target.classList.add("enter","sweep"); io.unobserve(en.target); } }), {threshold:.12});
+  $$("section.station").forEach(sec=>io.observe(sec));
+}
+const _setPoints = setPoints;
+setPoints = function(block, n){ const before = +block.dataset.shown || 0; _setPoints(block, n);
+  if (n > before && n < 99){ const li = block.querySelectorAll(".points li")[n-1]; if (li){ li.classList.remove("fresh-pt"); void li.offsetWidth; li.classList.add("fresh-pt"); } } };
+setInterval(()=>{ if (curDay !== "mon") return; const t = $("#clock").textContent.split(":"); const m = +t[0] + (+t[1])/60;
+  const rows = $$(".lessonplan tbody tr"); let cur = null; rows.forEach(r=>{ if (m >= +r.dataset.from) cur = r; }); rows.forEach(r=>r.classList.toggle("now", r===cur && m>0)); }, 1000);
+
+route();
+})();
+</script>
+
+</html>

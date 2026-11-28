@@ -4,8 +4,8 @@
 .points{margin:0;padding-left:1.3em;display:grid;gap:6px}
 .points li{transition:opacity .35s}
 .points li::marker{color:var(--accent);font-weight:700;font-family:var(--f-display)}
-body:not(.teach) .nextpt{display:none}
-body.teach .points li.pending{opacity:.06}
+body:not(.teaching) .nextpt{display:none}
+body.teaching .points li.pending{opacity:.06}
 .ex{background:var(--sunk);border-radius:8px;padding:10px 12px;font-size:.93rem}
 .teach-side{display:grid;gap:10px;align-content:start}
 .teach-side > div{border-radius:var(--r);padding:10px 12px;font-size:.92rem;display:grid;gap:4px}
@@ -17,13 +17,13 @@ body.teach .points li.pending{opacity:.06}
 .tnote{grid-column:1/-1;display:none;border:1px dashed var(--pk);border-radius:var(--r);padding:8px 12px;background:var(--pk-soft)}
 .tnote summary{cursor:pointer;font-weight:600;color:var(--pk)}
 .tnote ul{margin:6px 0 0;padding-left:1.2em;display:grid;gap:4px}
-body.teach .tnote{display:block}
-body.teach{font-size:18px}
-body.teach .wrap{max-width:1280px}
-body.teach h2{font-size:clamp(1.8rem,3.4vw,2.5rem)}
+body.teaching .tnote{display:block}
+body.teaching{font-size:18px}
+body.teaching .wrap{max-width:1280px}
+body.teaching h2{font-size:clamp(1.8rem,3.4vw,2.5rem)}
 .teachbtn[aria-pressed="true"]{background:var(--pk);border-color:var(--pk);color:var(--surface)}
 .keys{font-size:.78rem;color:var(--ink-2)}
-body:not(.teach) .keys{display:none}
+body:not(.teaching) .keys{display:none}
 .mats{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:10px 12px;display:grid;gap:8px;max-width:760px}
 .mats ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .mats li{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:.9rem;border-bottom:1px solid var(--line);padding:3px 0}

@@ -3,17 +3,17 @@
 function setPoints(block, n){ const lis = block.querySelectorAll(".points li"); block.dataset.shown = n;
   lis.forEach((li,i)=>li.classList.toggle("pending", i >= n));
   const b = block.querySelector(".nextpt"); if (b) b.textContent = n >= lis.length ? "All points shown" : `Next point (${n} of ${lis.length})`; }
-function teachOn(on){ document.body.classList.toggle("teach", on); $("#teachBtn").setAttribute("aria-pressed", on); store.set("w1-teach", on);
+function teachOn(on){ document.body.classList.toggle("teaching", on); $("#teachBtn").setAttribute("aria-pressed", on); store.set("w1-teach", on);
   $$(".teach").forEach(t=>setPoints(t, on ? 1 : 99)); }
 $$(".teach").forEach(t=>{ const nb = t.querySelector(".nextpt");
   nb.addEventListener("click",()=>setPoints(t, Math.min(+t.dataset.shown + 1, t.querySelectorAll(".points li").length)));
   const rv = t.querySelector(".reveal"), ans = t.querySelector(".ans");
   rv.addEventListener("click",()=>{ ans.hidden = !ans.hidden; rv.textContent = ans.hidden ? "Show the answer" : "Hide the answer"; }); });
-$("#teachBtn").addEventListener("click",()=>teachOn(!document.body.classList.contains("teach")));
+$("#teachBtn").addEventListener("click",()=>teachOn(!document.body.classList.contains("teaching")));
 function curStation(){ const ss = $$(`.day[data-day="${curDay}"] section.station`); let cur = ss[0];
   ss.forEach(s=>{ if (s.getBoundingClientRect().top < window.innerHeight*0.35) cur = s; }); return {ss, cur}; }
 document.addEventListener("keydown", e=>{
-  if (!document.body.classList.contains("teach")) return;
+  if (!document.body.classList.contains("teaching")) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
   const {ss, cur} = curStation(); const i = ss.indexOf(cur);
   if (e.key === "ArrowRight" || e.key === "PageDown"){
