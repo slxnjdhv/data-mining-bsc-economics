@@ -217,7 +217,8 @@ footer{padding-block:30px 50px;border-top:1px solid var(--line);color:var(--ink-
 .points li{transition:opacity .35s}
 .points li::marker{color:var(--accent);font-weight:700;font-family:var(--f-display)}
 body:not(.teaching) .nextpt{display:none}
-body.teaching .points li.pending{opacity:.06}
+body.teaching .points li.pending{display:none}
+section.station,.day{scroll-margin-top:64px}
 .ex{background:var(--sunk);border-radius:8px;padding:10px 12px;font-size:.93rem}
 .teach-side{display:grid;gap:10px;align-content:start}
 .teach-side > div{border-radius:var(--r);padding:10px 12px;font-size:.92rem;display:grid;gap:4px}
@@ -563,7 +564,7 @@ li.fresh-pt{animation:ptin .5s cubic-bezier(.2,.8,.2,1) both}
   <div class="lab">
     <div class="console">
       <div class="chlist" id="chList"></div>
-      <div style="display:grid;gap:10px">
+      <div style="display:grid;gap:10px;align-content:start">
         <div class="msg info" id="chTask"></div>
         <textarea id="sqlIn" spellcheck="false" aria-label="SQL query"></textarea>
         <div class="row"><button class="btn primary" id="runSql">Run</button><button class="btn" id="checkSql">Check</button><button class="btn" id="hintSql">Hint</button><button class="btn" id="showSol">Show a solution</button><span class="status" id="engine">Loading SQLite…</span></div>
@@ -2999,7 +3000,15 @@ setPoints = function(block, n){ const before = +block.dataset.shown || 0; _setPo
 setInterval(()=>{ if (curDay !== "mon") return; const t = $("#clock").textContent.split(":"); const m = +t[0] + (+t[1])/60;
   const rows = $$(".lessonplan tbody tr"); let cur = null; rows.forEach(r=>{ if (m >= +r.dataset.from) cur = r; }); rows.forEach(r=>r.classList.toggle("now", r===cur && m>0)); }, 1000);
 
+/* navFollow: when the class timer is not running, the bar highlights the station on screen */
+function navFollow(){ if (tStart) return; const ss = $$(`.day[data-day="${curDay}"] section.station`); let cur = null;
+  ss.forEach(x=>{ if (x.getBoundingClientRect().top < window.innerHeight*0.4) cur = x; });
+  $$("#nav a").forEach(a=>{ const on = !!cur && a.dataset.s === cur.id; a.classList.toggle("now", on); if (on && a.scrollIntoView) { const n = $("#nav"); n.scrollLeft = a.offsetLeft - n.clientWidth/2 + a.clientWidth/2; } }); }
+let navT = null; window.addEventListener("scroll", ()=>{ clearTimeout(navT); navT = setTimeout(navFollow, 80); }, {passive:true});
+window.addEventListener("hashchange", ()=>setTimeout(navFollow, 120));
+
 route();
+setTimeout(navFollow, 150);
 })();
 </script>
 

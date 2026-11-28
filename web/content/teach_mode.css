@@ -5,7 +5,8 @@
 .points li{transition:opacity .35s}
 .points li::marker{color:var(--accent);font-weight:700;font-family:var(--f-display)}
 body:not(.teaching) .nextpt{display:none}
-body.teaching .points li.pending{opacity:.06}
+body.teaching .points li.pending{display:none}
+section.station,.day{scroll-margin-top:64px}
 .ex{background:var(--sunk);border-radius:8px;padding:10px 12px;font-size:.93rem}
 .teach-side{display:grid;gap:10px;align-content:start}
 .teach-side > div{border-radius:var(--r);padding:10px 12px;font-size:.92rem;display:grid;gap:4px}
