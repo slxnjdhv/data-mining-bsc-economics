@@ -30,7 +30,7 @@ def tbl(x, y, widths, rows, h=26, tcls=None):
     """A small table. Row 0 is the header. tcls: {(r,c): extra text class}."""
     tcls = tcls or {}
     W, H = sum(widths), h * len(rows)
-    out = [R(x, y, W, H, "ebox", rx=5), f'<rect x="{x}" y="{y}" width="{W}" height="{h}" class="ehdr"/>']
+    out = [R(x, y, W, H, "etbl", rx=5), f'<rect x="{x}" y="{y}" width="{W}" height="{h}" class="ehdr"/>']
     for r in range(1, len(rows)):
         out.append(f'<line x1="{x}" y1="{y+r*h}" x2="{x+W}" y2="{y+r*h}" class="egl"/>')
     cx = x
@@ -69,9 +69,9 @@ def fig_s1():
              T(330, 148, "loans", "es"),
              tbl(330, 154, [52, 44, 46], [["loan", "id", "₹k"], ["L101", "B01", "150"], ["L102", "B01", "220"], ["L103", "B02", "80"]])]
     b.append(G("a-mv", "".join(right), d=3.4, fx=-30))
-    b.append(PATH("M426,193 C565,193 580,63 540,63", "eln a-draw", d=4.3, marker="ah-s1"))
-    b.append(PATH("M426,219 C575,219 590,63 540,63", "eln a-draw", d=4.6, marker="ah-s1"))
-    b.append(T(330, 272, "Change Asha's state once, in one place → every loan sees it", "et eb egood a-fi", d=5.2))
+    b.append(PATH("M474,193 C560,193 572,63 544,63", "eln a-draw", d=4.3, marker="ah-s1"))
+    b.append(PATH("M474,219 C578,219 590,63 544,63", "eln a-draw", d=4.6, marker="ah-s1"))
+    b.append(T(330, 272, "Change her state once → both loans see it", "et eb egood a-fi", d=5.2))
     return svg("s1", "0 0 600 282", "".join(b))
 
 # ---------------------------------------------------------------- S2 DBMS as librarian
@@ -90,12 +90,12 @@ def fig_s2():
     b.append(T(525, 112, "Data files", "et eb", anchor="middle")); b.append(T(525, 130, "on disk", "es", anchor="middle"))
     b.append(PATH("M430,110 L476,110", "eln a-draw", d=3.2, marker="ah-s2"))
     # query slip travels in
-    b.append(G("a-mv", R(124, 150, 150, 26, "eslip") + T(132, 167, "SELECT name …", "et em"), d=0.4, fx=-110, fy=0))
+    b.append(G("a-mv", R(176, 148, 130, 26, "eslip") + T(184, 165, "SELECT name …", "et em"), d=0.4, fx=-166, fy=0))
     # answer travels back
     b.append(G("a-fi", G("a-go", R(470, 186, 110, 26, "eans") + T(480, 203, "Asha, Imran", "et eb"), d=3.9, tx=-460), d=3.6))
     b.append(T(65, 232, "answer comes back", "es a-fi", d=4.6, anchor="middle"))
     # forbidden direct path
-    b.append(G("a-fi", PATH("M65,66 C65,10 525,10 525,56", "elnb") + T(295, 26, "✗ you never open the data files yourself", "et eb ebad", anchor="middle"), d=5.0))
+    b.append(G("a-fi", PATH("M65,66 C65,30 525,30 525,56", "elnb") + T(295, 22, "✗ you never open the data files yourself", "et eb ebad", anchor="middle"), d=5.0))
     return svg("s2", "0 0 600 245", "".join(b))
 
 # ---------------------------------------------------------------- S3 relational vocabulary
@@ -124,10 +124,10 @@ def fig_s4():
     b.append(T(10, 30, "borrowers", "es"))
     b.append(tbl(10, 40, [70, 70], [["id (PK)", "name"], ["B01", "Asha"], ["B02", "Ravi"]], tcls={(0, 0): "epk", (1, 0): "eb", (2, 0): "eb"}))
     b.append(T(300, 30, "loans", "es"))
-    b.append(tbl(300, 40, [84, 112, 44], [["loan_id (PK)", "borrower_id (FK)", "₹k"], ["L101", "B01", "150"],
-                                         ["L102", "B01", "220"], ["L103", "B02", "80"]], tcls={(0, 0): "epk", (0, 1): "efk"}))
+    b.append(tbl(300, 40, [112, 84, 44], [["borrower_id (FK)", "loan_id (PK)", "₹k"], ["B01", "L101", "150"],
+                                         ["B01", "L102", "220"], ["B02", "L103", "80"]], tcls={(0, 0): "efk", (0, 1): "epk", (1, 0): "eb", (2, 0): "eb", (3, 0): "eb"}))
     for i, (yf, yp) in enumerate([(79, 79), (105, 79), (131, 105)]):
-        b.append(PATH(f"M382,{yf} C300,{yf} 230,{yp} 152,{yp}", "elnf a-draw", d=0.4 + 0.3 * i, marker="ah-s4"))
+        b.append(PATH(f"M298,{yf} C240,{yf} 210,{yp} 154,{yp}", "elnf a-draw", d=0.4 + 0.3 * i, marker="ah-s4"))
     b.append(T(10, 160, "PK = roll number: unique, never blank", "et a-fi", d=1.0))
     b.append(T(10, 180, "FK = roll number written on a library card:", "et a-fi", d=1.2))
     b.append(T(26, 198, "it must match a real student", "et a-fi", d=1.2))
@@ -203,19 +203,21 @@ def fig_s6():
     b.append(T(300, 300, "Combine: 12 loan rows become 3 summary rows", "et eb egood a-fi", d=4.6, anchor="middle"))
     b.append(T(100, 98, "one ₹650k loan pulls", "es a-fi", d=5.2, anchor="middle"))
     b.append(T(100, 113, "the average up", "es a-fi", d=5.2, anchor="middle"))
+    b.append(R(21, 168, 52, 34, "ewarn a-fi", d=5.2, rx=6))
+    b.append(PATH("M92,120 C92,140 70,150 58,164", "elnb a-draw", d=5.3))
     return svg("s6", "0 0 600 310", "".join(b))
 
 # ---------------------------------------------------------------- S7 WHERE vs HAVING gates
 def fig_s7():
-    chips = [("Agri 150", "cA", 166, 50), ("Agri 650", "cA", 240, 50), ("MSME 80 · Default", "cM", None, None),
-             ("MSME 260", "cM", 166, 142), ("MSME 120", "cM", 240, 142)]
+    chips = [("Agri 150", "cA", 166, 62), ("Agri 650", "cA", 240, 62), ("MSME 80 · Default", "cM", None, None),
+             ("MSME 260", "cM", 166, 158), ("MSME 120", "cM", 240, 158)]
     b = [T(66, 20, "WHERE: checks each ROW", "ettl", anchor="middle"), T(348, 20, "HAVING: checks each GROUP", "ettl", anchor="middle")]
-    b.append('<line x1="128" y1="30" x2="128" y2="226" class="egate"/>')
-    b.append('<line x1="346" y1="30" x2="346" y2="226" class="egate"/>')
-    b.append(T(132, 222, "status &lt;&gt; 'Default'", "es em"))
-    b.append(T(350, 222, "AVG(amount) &gt; 200", "es em"))
+    b.append('<line x1="128" y1="44" x2="128" y2="236" class="egate"/>')
+    b.append('<line x1="346" y1="44" x2="346" y2="236" class="egate"/>')
+    b.append(T(128, 38, "status &lt;&gt; 'Default'", "es em", anchor="middle"))
+    b.append(T(346, 38, "AVG(amount) &gt; 200", "es em", anchor="middle"))
     def chip(i, lab, c):
-        sx, sy = 6, 40 + i * 36
+        sx, sy = 6, 52 + i * 36
         w = 112 if "Default" in lab else 66
         return sx, sy, R(sx, sy, w, 28, f"echip {c}") + T(sx + 8, sy + 18, lab, "et eb")
     groups = {"A": [], "M": []}
@@ -224,17 +226,17 @@ def fig_s7():
         g = G("a-fi", g, d=0.2 + i * 0.1)
         if tx_ is None:
             moved = G("a-shake", g, d=1.6)
-            b.append(G("a-dim", moved, d=2.2) + T(18, sy + 48, "✗ stopped at the door", "es ebad a-fi", d=2.2))
+            b.append(G("a-dim", moved, d=2.2) + T(6, 250, "✗ the Default loan is", "es ebad a-fi", d=2.2) + T(6, 264, "stopped at the door", "es ebad a-fi", d=2.2))
         else:
             groups["A" if c == "cA" else "M"].append(G("a-go", g, d=1.0 + i * 0.15, tx=tx_ - sx, ty=ty_ - sy))
-    boxA = G("a-fi", R(158, 40, 160, 76, "egroup"), d=0.9) + "".join(groups["A"]) + T(238, 104, "AVG = 400", "et eb a-fi", d=2.8, anchor="middle")
-    boxM = G("a-fi", R(158, 132, 160, 76, "egroup"), d=0.9) + "".join(groups["M"]) + T(238, 196, "AVG = 190", "et eb a-fi", d=2.8, anchor="middle")
+    boxA = G("a-fi", R(158, 52, 160, 76, "egroup"), d=0.9) + "".join(groups["A"]) + T(238, 116, "AVG = 400", "et eb a-fi", d=2.8, anchor="middle")
+    boxM = G("a-fi", R(158, 148, 160, 76, "egroup"), d=0.9) + "".join(groups["M"]) + T(238, 212, "AVG = 190", "et eb a-fi", d=2.8, anchor="middle")
     b.append(G("a-go", boxA, d=4.4, tx=232, ty=0))
     b.append(G("a-dim", G("a-shake", boxM, d=3.6), d=4.2))
-    b.append(T(420, 196, "✗ 190 is not above 200:", "es ebad a-fi", d=4.2))
-    b.append(T(420, 212, "the whole group is dropped", "es ebad a-fi", d=4.2))
-    b.append(T(470, 140, "✓ Agriculture passes", "et eb egood a-fi", d=5.0, anchor="middle"))
-    return svg("s7", "0 0 600 236", "".join(b))
+    b.append(T(238, 250, "✗ 190 is not above 200:", "es ebad a-fi", d=4.2, anchor="middle"))
+    b.append(T(238, 264, "the whole MSME group is dropped", "es ebad a-fi", d=4.2, anchor="middle"))
+    b.append(T(470, 152, "✓ Agriculture passes", "et eb egood a-fi", d=5.0, anchor="middle"))
+    return svg("s7", "0 0 600 272", "".join(b))
 
 # ---------------------------------------------------------------- S8 JOIN
 def fig_s8():
@@ -278,31 +280,31 @@ def fig_s10():
 
 # ---------------------------------------------------------------- text of each block
 EASY = {
- "s1": dict(fig=fig_s1, story="Think of a class register where, next to every test mark, the clerk also writes the student's full home address. When a student moves house, the clerk must find and change <b>every copy</b>. Miss one and the register gives two addresses for the same student. A loan spreadsheet has exactly this problem: each loan row repeats the borrower's name and state.",
+ "s1": dict(marks=[0.6, 1.9, 3.4], fig=fig_s1, story="Think of a class register where, next to every test mark, the clerk also writes the student's full home address. When a student moves house, the clerk must find and change <b>every copy</b>. Miss one and the register gives two addresses for the same student. A loan spreadsheet has exactly this problem: each loan row repeats the borrower's name and state.",
             steps=["Asha's state is typed on both of her loan rows.", "She moves to Gujarat. Only one row gets changed, so the sheet now disagrees with itself (an <b>update anomaly</b>).", "A database stores Asha <b>once</b>, in borrowers. Each loan only carries her ID, B01, which points to her row."],
             words=[("redundancy", "the same fact typed many times"), ("anomaly", "an error caused by that repetition"), ("normalisation", "splitting a table so each fact is stored once")]),
- "s2": dict(fig=fig_s2, story="A database works like a big library. You do not walk into the stacks and search the shelves yourself. You write a request slip and hand it to the librarian, who checks that the slip makes sense, works out the quickest way to the book, fetches it and hands it back. The <b>DBMS</b> is the librarian, and <b>SQL</b> is the language you write the slip in.",
+ "s2": dict(marks=[0.4, 1.4, 3.6], fig=fig_s2, story="A database works like a big library. You do not walk into the stacks and search the shelves yourself. You write a request slip and hand it to the librarian, who checks that the slip makes sense, works out the quickest way to the book, fetches it and hands it back. The <b>DBMS</b> is the librarian, and <b>SQL</b> is the language you write the slip in.",
             steps=["Your app or Python notebook sends a SQL question (a <b>query</b>).", "The DBMS checks it, plans the fastest route, and fetches the rows.", "Only the answer comes back. You never open the data files yourself, which is why many people can safely use the same data at once."],
             words=[("database", "the data itself"), ("DBMS", "the software that looks after it: SQLite, MySQL, PostgreSQL"), ("query", "a question written in SQL")]),
- "s3": dict(fig=fig_s3, story="A relational table is simply a well-kept register. Each row is one thing (one borrower), each column is one fact about it (age), and each cell holds exactly one value. The official words sound difficult, but you already know every idea from your statistics and econometrics classes.",
+ "s3": dict(marks=[0.4, 1.4, 2.4, 4.2], fig=fig_s3, story="A relational table is simply a well-kept register. Each row is one thing (one borrower), each column is one fact about it (age), and each cell holds exactly one value. The official words sound difficult, but you already know every idea from your statistics and econometrics classes.",
             steps=["The whole table is a <b>relation</b>.", "One row is a <b>tuple</b>: one observation.", "One column is an <b>attribute</b>: one variable. Its <b>domain</b> is the set of values it may take.", "<b>Degree</b> = number of columns (your k); <b>cardinality</b> = number of rows (your n)."],
             words=[("relation", "table"), ("tuple", "row = observation"), ("attribute", "column = variable"), ("domain", "allowed values")]),
- "s4": dict(fig=fig_s4, story="Your college gives every student a <b>roll number</b>. No two students share one and nobody is without one: that is a <b>primary key</b>. When the library lends you a book it writes your roll number on the card, not your name and address, and it will not accept a card with a roll number that does not exist. The roll number on the card is a <b>foreign key</b>.",
+ "s4": dict(marks=[0.4, 1.6, 4.1, 6.6], fig=fig_s4, story="Your college gives every student a <b>roll number</b>. No two students share one and nobody is without one: that is a <b>primary key</b>. When the library lends you a book it writes your roll number on the card, not your name and address, and it will not accept a card with a roll number that does not exist. The roll number on the card is a <b>foreign key</b>.",
             steps=["Each loan carries its borrower's ID (the foreign key), which points to exactly one borrower (the primary key).", "A loan for B99 is refused: there is no such borrower.", "A second loan called L101 is refused: that ID is already taken.", "A loan that passes every rule is let in. The DBMS checks these rules on <b>every</b> change, like a guard at the door."],
             words=[("primary key (PK)", "identifies each row; unique, never blank"), ("foreign key (FK)", "must match a PK in another table"), ("constraint", "a rule the DBMS checks on every change")]),
- "s5": dict(fig=fig_s5, story="Shopping online, you tick filters (only phones under ₹15,000), choose which details to show, and sort by price. A SQL query does the same three jobs: <b>WHERE</b> is the filter, <b>SELECT</b> chooses the columns, and <b>ORDER BY</b> sorts.",
+ "s5": dict(marks=[0.3, 1.3, 2.4, 3.6], fig=fig_s5, story="Shopping online, you tick filters (only phones under ₹15,000), choose which details to show, and sort by price. A SQL query does the same three jobs: <b>WHERE</b> is the filter, <b>SELECT</b> chooses the columns, and <b>ORDER BY</b> sorts.",
             steps=["FROM loans: start with the whole table.", "WHERE status = 'Active': rows that fail the test drop out.", "SELECT loan_id, amount: only the columns you name stay.", "ORDER BY amount DESC: the biggest loan comes first."],
             words=[("condition", "a test each row passes or fails"), ("DESC", "descending, largest first; ASC is the opposite")]),
- "s6": dict(fig=fig_s6, story="Empty a bag of coins on the table, sort them into jars by value, then count each jar. <b>GROUP BY</b> is the sorting into jars; <b>COUNT</b>, <b>SUM</b> and <b>AVG</b> are the counting. You end with one line per jar instead of one line per coin. This is exactly what a pivot table does.",
+ "s6": dict(marks=[0.6, 3.4, 4.6], fig=fig_s6, story="Empty a bag of coins on the table, sort them into jars by value, then count each jar. <b>GROUP BY</b> is the sorting into jars; <b>COUNT</b>, <b>SUM</b> and <b>AVG</b> are the counting. You end with one line per jar instead of one line per coin. This is exactly what a pivot table does.",
             steps=["Split: each loan drops into the jar for its purpose.", "Apply: work out COUNT and AVG inside each jar.", "Combine: one result row per jar. Look at Agriculture: one large loan of ₹650k pulls its average up to 259."],
             words=[("aggregate function", "turns many values into one: COUNT, SUM, AVG, MIN, MAX"), ("group", "all rows that share a value")]),
- "s7": dict(fig=fig_s7, story="Think of an exam. At the hall door an invigilator checks each student's admit card, one person at a time: that is <b>WHERE</b>. Later the results office looks at each class's average mark and decides which classes get a prize: that is <b>HAVING</b>. The door check cannot use class averages, because the classes have not been put together yet.",
+ "s7": dict(marks=[0.2, 2.3, 3.6], fig=fig_s7, story="Think of an exam. At the hall door an invigilator checks each student's admit card, one person at a time: that is <b>WHERE</b>. Later the results office looks at each class's average mark and decides which classes get a prize: that is <b>HAVING</b>. The door check cannot use class averages, because the classes have not been put together yet.",
             steps=["WHERE checks each row: the defaulted loan is stopped at the door.", "GROUP BY forms the groups, and AVG is worked out for each one.", "HAVING checks each group: MSME's average of 190 is not above 200, so the whole group is dropped."],
             words=[("WHERE", "row filter, runs before grouping"), ("HAVING", "group filter, runs after grouping")], order=True),
- "s8": dict(fig=fig_s8, story="Your marks sheet has roll numbers and marks; the class list has roll numbers and names. To print names next to marks you match the two lists on roll number. That matching is a <b>JOIN</b>. If a student has no marks yet, you choose: leave them out (<b>INNER JOIN</b>) or keep them with a blank (<b>LEFT JOIN</b>).",
+ "s8": dict(marks=[0.6, 2.5, 4.3], fig=fig_s8, story="Your marks sheet has roll numbers and marks; the class list has roll numbers and names. To print names next to marks you match the two lists on roll number. That matching is a <b>JOIN</b>. If a student has no marks yet, you choose: leave them out (<b>INNER JOIN</b>) or keep them with a blank (<b>LEFT JOIN</b>).",
             steps=["Each loan is matched to its borrower through borrower_id.", "Asha has two loans, so she appears in two result rows.", "Pooja has no loan. INNER JOIN drops her; LEFT JOIN keeps her with NULL (an empty value)."],
             words=[("join key", "the column both tables share"), ("NULL", "no value; not zero, not blank text")]),
- "s10": dict(fig=fig_s10, story="Today's whole story in one picture. A messy sheet becomes linked tables, keys keep them clean, and four SQL ideas let you ask questions of the data. Tuesday, you build all of it yourself.",
+ "s10": dict(marks=[], fig=fig_s10, story="Today's whole story in one picture. A messy sheet becomes linked tables, keys keep them clean, and four SQL ideas let you ask questions of the data. Tuesday, you build all of it yourself.",
             steps=[], words=[]),
 }
 
@@ -315,14 +317,20 @@ RUN_ORDER = ('<div class="eorder a-fi" style="--d:.2s"><span class="es-l">Writte
 def block(sid, e):
     words = "".join(f'<span class="eword"><b>{w}</b> = {m}</span>' for w, m in e["words"])
     words = f'<div class="ewords"><span class="lab-title">Words to know</span>{words}</div>' if words else ""
-    steps = "".join(f'<li class="a-fi" style="--d:{0.6+1.1*i:.1f}s">{t}</li>' for i, t in enumerate(e["steps"]))
+    steps = "".join(f'<li class="a-fi" data-t="{m}" style="--d:{m}s" tabindex="0" title="Jump to this step">{t}</li>'
+                    for t, m in zip(e["steps"], e["marks"]))
     steps = f'<ol class="esteps">{steps}</ol>' if steps else ""
     order = RUN_ORDER if e.get("order") else ""
     return (f'<!--easy-start {sid}--><div class="easy"><div class="easy-head"><span class="easy-tag">In plain words</span>'
             f'<span class="note">Show this picture first, then the key points.</span>'
             f'<button class="btn small replay" type="button">Replay animation</button></div>'
             f'<div class="easy-grid"><div class="easy-text"><p class="story">{e["story"]}</p>{words}</div>'
-            f'<figure class="fig"><div class="anim">{e["fig"]()}{order}{steps}</div></figure></div></div><!--easy-end {sid}-->')
+            f'<figure class="fig" data-marks="{",".join(str(m) for m in e["marks"])}"><div class="anim">{e["fig"]()}{order}'
+            f'<div class="eplay" hidden><button type="button" class="ep-play" aria-label="Pause">❚❚</button>'
+            f'<button type="button" class="ep-step" title="Play the next step, then stop">Step ›</button>'
+            f'<input type="range" class="ep-bar" min="0" max="1000" value="0" aria-label="Animation position">'
+            f'<button type="button" class="ep-speed" title="Slow motion for class">0.5×</button></div>'
+            f'{steps}</div></figure></div></div><!--easy-end {sid}-->')
 
 CSS = r"""/*easy-css-start*/
 .easy{margin:14px 0 6px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r);padding:14px 16px;background:var(--surface)}
@@ -338,7 +346,17 @@ CSS = r"""/*easy-css-start*/
 .easy .fig{margin:0}
 .easy svg{width:100%;height:auto;display:block;font-family:var(--f-body);overflow:visible}
 .esteps{margin:10px 0 0;padding-left:1.4em;display:grid;gap:4px}
-.esteps li{padding-left:2px}
+.esteps li{padding:2px 6px;margin-left:-6px;border-radius:6px;cursor:pointer;transition:background .25s}
+.esteps li:hover{background:var(--sunk)}
+.esteps li.now{background:var(--hl);box-shadow:inset 3px 0 0 var(--accent)}
+.eplay{display:flex;align-items:center;gap:6px;margin-top:8px}
+.eplay[hidden]{display:none}
+.eplay button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:2px 9px;cursor:pointer;min-width:2.4em}
+.eplay button:hover{border-color:var(--accent);color:var(--accent)}
+.eplay button[hidden]{display:none}
+.eplay .ep-speed.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.eplay .ep-bar{flex:1;accent-color:var(--accent);min-width:60px}
+@media print{.eplay{display:none!important}}
 .eorder{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
 .es-l{font-size:.8rem;color:var(--ink-2);width:4.6em}
 .eo{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--surface)}
@@ -351,6 +369,7 @@ CSS = r"""/*easy-css-start*/
 .easy svg .eacc{fill:var(--accent)} .easy svg .epk{fill:var(--pk)} .easy svg .efk{fill:var(--fk)}
 .easy svg .ebox{fill:var(--surface);stroke:var(--line);stroke-width:1.3}
 .easy svg .eboxl{fill:none;stroke:var(--line);stroke-width:1.2}
+.easy svg .etbl{fill:none;stroke:var(--line);stroke-width:1.3}
 .easy svg .ebig{stroke:var(--accent);stroke-width:2}
 .easy svg .ehdr{fill:var(--sunk)}
 .easy svg .egl{stroke:var(--line);stroke-width:1}
@@ -403,13 +422,78 @@ body.teaching .easy .esteps{font-size:1.1rem}
 
 JS = r"""<script>/*easy-js-start*/
 (function(){
-  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const figs = Array.from(document.querySelectorAll(".easy .fig"));
-  const play = f => { const a = f.querySelector(".anim"); const c = a.cloneNode(true); a.replaceWith(c); f.classList.add("play"); };
-  if (reduce || !("IntersectionObserver" in window)) figs.forEach(f => f.classList.add("play"));
-  else { const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ play(en.target); io.unobserve(en.target); } }), {threshold:.35});
-    figs.forEach(f => io.observe(f)); }
-  document.querySelectorAll(".easy .replay").forEach(b => b.addEventListener("click", () => play(b.closest(".easy").querySelector(".fig"))));
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".easy").forEach(function(box){
+    var fig = box.querySelector(".fig"), root = fig.querySelector(".anim");
+    var bar = fig.querySelector(".eplay"), bPlay = bar.querySelector(".ep-play"), bStep = bar.querySelector(".ep-step"),
+        bSpeed = bar.querySelector(".ep-speed"), range = bar.querySelector(".ep-bar");
+    var steps = Array.prototype.slice.call(fig.querySelectorAll(".esteps li"));
+    var marks = (fig.dataset.marks || "").split(",").filter(Boolean).map(Number);
+    var rate = 1, stopAt = null, raf = 0, total = 0;
+    if (!marks.length) bStep.hidden = true;
+    function anims(){ return root.getAnimations ? root.getAnimations({subtree:true}) : []; }
+    function end(){ var m = 0; anims().forEach(function(a){ var e = a.effect.getComputedTiming().endTime; if (e > m) m = e; }); return m / 1000; }
+    function now(){ var a = anims(); return a.length ? (a[0].currentTime || 0) / 1000 : 0; }
+    function playing(){ return anims().some(function(a){ return a.playState === "running"; }); }
+    function seek(sec){ anims().forEach(function(a){ a.currentTime = sec * 1000; }); paint(sec); }
+    function pause(){ anims().forEach(function(a){ a.pause(); }); cancelAnimationFrame(raf); paint(now()); }
+    function run(){ anims().forEach(function(a){ a.playbackRate = rate; a.play(); }); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); paint(now()); }
+    function paint(sec){
+      if (!total) total = end();
+      range.value = total ? Math.round(1000 * Math.min(sec, total) / total) : 0;
+      var k = -1; marks.forEach(function(m, i){ if (sec + 0.05 >= m) k = i; });
+      steps.forEach(function(li, i){ li.classList.toggle("now", i === k); });
+      var on = playing(), done = total && sec >= total - 0.05;
+      bPlay.textContent = on ? "❚❚" : (done ? "⟲" : "▶");
+      bPlay.setAttribute("aria-label", on ? "Pause" : (done ? "Replay" : "Play"));
+    }
+    function tick(){
+      var sec = now();
+      if (stopAt != null && sec >= stopAt){ var s = stopAt; stopAt = null; pause(); seek(s); return; }
+      if (sec >= total){ pause(); return; }
+      paint(sec); raf = requestAnimationFrame(tick);
+    }
+    function replay(){ stopAt = null; seek(0); run(); }
+    bPlay.addEventListener("click", function(){
+      fig.classList.add("play");
+      if (playing()){ stopAt = null; pause(); }
+      else if (now() >= total - 0.05) replay();
+      else { stopAt = null; run(); }
+    });
+    bStep.addEventListener("click", function(){
+      fig.classList.add("play");
+      var sec = now(), bounds = marks.slice(1).concat([total]);
+      if (sec >= total - 0.05){ seek(0); sec = 0; }
+      stopAt = bounds.filter(function(b){ return b > sec + 0.05; })[0];
+      if (stopAt == null) stopAt = total;
+      run();
+    });
+    bSpeed.addEventListener("click", function(){
+      rate = rate === 1 ? 0.5 : 1; bSpeed.classList.toggle("on", rate !== 1);
+      bSpeed.setAttribute("aria-pressed", rate !== 1 ? "true" : "false");
+      anims().forEach(function(a){ a.playbackRate = rate; });
+    });
+    range.addEventListener("input", function(){ fig.classList.add("play"); stopAt = null; pause(); seek(total * range.value / 1000); });
+    steps.forEach(function(li, i){
+      // show the step once its main motion has happened (or just before the next step starts)
+      function jump(){
+        fig.classList.add("play"); stopAt = null; pause();
+        var next = i + 1 < marks.length ? marks[i + 1] : total;
+        seek(Math.min(marks[i] + 0.9, next - 0.05));
+      }
+      li.addEventListener("click", jump);
+      li.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); jump(); } });
+    });
+    var rb = box.querySelector(".replay");
+    if (rb) rb.addEventListener("click", function(){ fig.classList.add("play"); replay(); });
+    if (reduce || !root.getAnimations){ fig.classList.add("play"); return; }
+    bar.hidden = false;
+    function start(){ fig.classList.add("play"); total = end(); seek(0); run(); }
+    if ("IntersectionObserver" in window){
+      var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if (en.isIntersecting){ start(); io.disconnect(); } }); }, {threshold:.35});
+      io.observe(fig);
+    } else start();
+  });
 })();
 /*easy-js-end*/</script>"""
 
