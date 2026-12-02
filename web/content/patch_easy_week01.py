@@ -212,13 +212,13 @@ def fig_s7():
     chips = [("Agri 150", "cA", 166, 62), ("Agri 650", "cA", 240, 62), ("MSME 80 · Default", "cM", None, None),
              ("MSME 260", "cM", 166, 158), ("MSME 120", "cM", 240, 158)]
     b = [T(66, 20, "WHERE: checks each ROW", "ettl", anchor="middle"), T(348, 20, "HAVING: checks each GROUP", "ettl", anchor="middle")]
-    b.append('<line x1="128" y1="44" x2="128" y2="236" class="egate"/>')
+    b.append('<line x1="140" y1="44" x2="140" y2="236" class="egate"/>')
     b.append('<line x1="346" y1="44" x2="346" y2="236" class="egate"/>')
-    b.append(T(128, 38, "status &lt;&gt; 'Default'", "es em", anchor="middle"))
+    b.append(T(140, 38, "status &lt;&gt; 'Default'", "es em", anchor="middle"))
     b.append(T(346, 38, "AVG(amount) &gt; 200", "es em", anchor="middle"))
     def chip(i, lab, c):
         sx, sy = 6, 52 + i * 36
-        w = 112 if "Default" in lab else 66
+        w = 128 if "Default" in lab else 66
         return sx, sy, R(sx, sy, w, 28, f"echip {c}") + T(sx + 8, sy + 18, lab, "et eb")
     groups = {"A": [], "M": []}
     for i, (lab, c, tx_, ty_) in enumerate(chips):
@@ -429,7 +429,9 @@ JS = r"""<script>/*easy-js-start*/
         bSpeed = bar.querySelector(".ep-speed"), range = bar.querySelector(".ep-bar");
     var steps = Array.prototype.slice.call(fig.querySelectorAll(".esteps li"));
     var marks = (fig.dataset.marks || "").split(",").filter(Boolean).map(Number);
-    var rate = 1, stopAt = null, raf = 0, total = 0, clock = 0, t0 = null;
+    var rate = 1, stopAt = null, raf = 0, total = 0, clock = 0, t0 = null, io = null;
+    bar.addEventListener("pointerdown", function(){ if (io){ io.disconnect(); io = null; } }, true);
+    steps.forEach(function(li){ li.addEventListener("pointerdown", function(){ if (io){ io.disconnect(); io = null; } }); });
     if (!marks.length) bStep.hidden = true;
     function anims(){ return root.getAnimations ? root.getAnimations({subtree:true}) : []; }
     function endOf(a){ return a.effect.getComputedTiming().endTime; }
@@ -472,8 +474,8 @@ JS = r"""<script>/*easy-js-start*/
       fig.classList.add("play");
       var sec = now(), bounds = marks.slice(1).concat([total]);
       if (sec >= total - 0.05){ seek(0); sec = 0; }
-      stopAt = bounds.filter(function(b){ return b > sec + 0.05; })[0];
-      if (stopAt == null) stopAt = total;
+      var nb = bounds.filter(function(b){ return b > sec + 0.2; })[0];
+      stopAt = nb == null ? total : (nb === total ? total : nb - 0.12);
       run();
     });
     bSpeed.addEventListener("click", function(){
@@ -499,7 +501,7 @@ JS = r"""<script>/*easy-js-start*/
     bar.hidden = false;
     function start(){ fig.classList.add("play"); total = end(); seek(0); run(); }
     if ("IntersectionObserver" in window){
-      var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if (en.isIntersecting){ start(); io.disconnect(); } }); }, {threshold:.35});
+      io = new IntersectionObserver(function(es){ es.forEach(function(en){ if (en.isIntersecting && io){ io.disconnect(); io = null; start(); } }); }, {threshold:.35});
       io.observe(fig);
     } else start();
   });
