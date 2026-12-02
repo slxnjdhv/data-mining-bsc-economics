@@ -350,7 +350,7 @@ body.teaching .cx-code pre code{font-size:1rem}
 
 JS = r"""<script>/*cx-js-start*/
 (function(){
-  document.querySelectorAll(".cx").forEach(function(box){
+  document.querySelectorAll(".cx:not(.cx-live)").forEach(function(box){
     var lines = Array.prototype.slice.call(box.querySelectorAll(".cx-l[data-k]"));
     var notes = box.querySelectorAll(".cx-note"), intro = box.querySelector(".cx-intro");
     var prev = box.querySelector(".cx-prev"), next = box.querySelector(".cx-next"), all = box.querySelector(".cx-all");
