@@ -15,6 +15,9 @@ CSS = """/*cxl-css-start*/
 .cx-live{margin:8px 0}
 .cx-live .cx-left{min-width:0}
 .cx-live .cx-left textarea{width:100%}
+.cx-tawrap{position:relative;background:var(--surface);border-radius:6px}
+.cx-tawrap textarea{position:relative;z-index:1;background:transparent!important;display:block}
+.cx-band{position:absolute;z-index:0;pointer-events:none;background:var(--hl);box-shadow:inset 4px 0 0 var(--accent)}
 .cx-live .sql{margin:0}
 .cx-live .sql .cx-l{padding:1px 6px;margin:0 -6px;border-left:0;border-radius:3px}
 .cx-l.cx-sel{background:var(--hl);border-left-color:var(--accent)}
@@ -340,8 +343,35 @@ function wrap(el){
 function attachTA(ta){
   if (ta.dataset.cx) return; ta.dataset.cx = "1";
   var p = wrap(ta), cur = -1;
+  // highlight band behind the clicked line (a textarea cannot colour one line itself)
+  var holder = document.createElement("div"); holder.className = "cx-tawrap";
+  ta.parentNode.insertBefore(holder, ta); holder.appendChild(ta);
+  var band = document.createElement("div"); band.className = "cx-band"; band.hidden = true; holder.insertBefore(band, ta);
+  function mark(){
+    if (cur < 0){ band.hidden = true; return; }
+    var cs = getComputedStyle(ta), mir = document.createElement("div");
+    ["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft",
+     "borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","boxSizing","tabSize","wordSpacing"].forEach(function(k){ mir.style[k] = cs[k]; });
+    mir.style.cssText += ";position:absolute;visibility:hidden;top:0;left:-9999px;white-space:pre-wrap;overflow-wrap:break-word;border-style:solid";
+    mir.style.width = ta.clientWidth + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) + "px";
+    var ls = ta.value.split("\n"), before = ls.slice(0, cur).join("\n");
+    mir.appendChild(document.createTextNode(before + (cur > 0 ? "\n" : "")));
+    var sp = document.createElement("span"); sp.textContent = (ls[cur] || "") + "​"; mir.appendChild(sp);
+    document.body.appendChild(mir);
+    var top = sp.offsetTop - ta.scrollTop, h = sp.offsetHeight;
+    document.body.removeChild(mir);
+    var bt = parseFloat(cs.borderTopWidth), vis = ta.clientHeight + bt;
+    if (top + h <= bt || top >= vis){ band.hidden = true; return; }
+    band.hidden = false;
+    band.style.top = (ta.offsetTop + Math.max(top, bt)) + "px";
+    band.style.height = (Math.min(top + h, vis) - Math.max(top, bt)) + "px";
+    band.style.left = (ta.offsetLeft + parseFloat(cs.borderLeftWidth)) + "px";
+    band.style.width = ta.clientWidth + "px";
+  }
   function lineAt(){ return ta.value.slice(0, ta.selectionStart).split("\n").length - 1; }
-  function show(li){ cur = li; paint(p, ta.value, li); }
+  function show(li){ cur = li; paint(p, ta.value, li); mark(); }
+  ta.addEventListener("scroll", mark);
+  if (window.ResizeObserver) new ResizeObserver(mark).observe(ta);
   function go(li){
     var starts = 0, ls = ta.value.split("\n");
     for (var i = 0; i < li; i++) starts += ls[i].length + 1;
