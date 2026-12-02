@@ -41,8 +41,8 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Lab report</div><h1>Lab report: joins and HAVING practice</h1><div class="meta">Week 1 · Wednesday · Lab L1 (guided) · Solutions with real output · Deccan Teaching Credit Society (fictional data)</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>1 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter</td></tr>
-<tr><td>Version</td><td>28 November 2026</td></tr></table>
-<div class="toc"><h3>Contents</h3><ul><li><a href="#about-this-report">About this report</a></li><li><a href="#part-1-predict-the-row-counts">Part 1 · Predict the row counts</a></li><li><a href="#part-2-the-twelve-challenges">Part 2 · The twelve challenges</a></li><li><a href="#part-3-reflection-an-example">Part 3 · Reflection: an example</a></li><li><a href="#common-errors-real-output">Common errors (real output)</a></li></ul></div></section>
+<tr><td>Version</td><td>01 December 2026</td></tr></table>
+<div class="toc"><h3>Contents</h3><ul><li><a href="#about-this-report">About this report</a></li><li><a href="#part-1-predict-the-row-counts">Part 1 · Predict the row counts</a></li><li><a href="#part-2-the-twelve-challenges">Part 2 · The twelve challenges</a></li><li><a href="#part-3-reflection-an-example">Part 3 · Reflection: an example</a></li><li><a href="#common-errors-real-output">Common errors (real output)</a></li><li><a href="#the-same-lab-on-db-fiddle-postgresql-16">The same lab on DB Fiddle (PostgreSQL 16)</a></li></ul></div></section>
 <main><h2 id="about-this-report">About this report</h2>
 <p>This is the <strong>solution manual</strong> for the Wednesday lab. Every query was run by the script <code>code/lab2_joins_having.py</code> (Python 3.12, its built-in SQLite 3.42.0, pandas), and the tables below are the <strong>real output</strong>, copied from the CSV files in <code>outputs/</code>.</p>
 <p><strong>Which database.</strong> The script builds the database from <code>data/week01_society.sql</code>: Tuesday's Steps 1–6, so <strong>12 borrowers, 16 loans and 10 states</strong>, without Pooja's test loan L119 from Tuesday's Step 10. This is the same database the website's Wed tab loads. Pooja Sharma (B12) therefore has <strong>no loan</strong> today, and that is what several answers turn on. The script stops with an error if the loans table does not have exactly 16 rows.</p>
@@ -52,6 +52,7 @@ python labs/week01/lab2_joins_having/code/make_docs.py
 </code></pre>
 <p>The website's <strong>Check</strong> button compares your rows with the model solution's rows, ignoring column names, and ignoring row order unless the task asks for an order (Challenges 4 and 12). So a different query that returns the same rows also passes.</p>
 <p>All names, places and amounts are <strong>fictional</strong>.</p>
+<p><strong>Did the lab on DB Fiddle?</strong> Every query was also run on <strong>DB Fiddle with PostgreSQL 16</strong> (www.db-fiddle.com, 1 December 2026), on the same 16-loan database. Those real outputs are in the section <em>The same lab on DB Fiddle (PostgreSQL 16)</em> near the end. Every count, total and rate agrees with the SQLite run; only column names, decimals, row order and error wording differ.</p>
 <h2 id="part-1-predict-the-row-counts">Part 1 · Predict the row counts</h2>
 <p>Output (4 rows):</p>
 <table>
@@ -959,5 +960,727 @@ ORDER BY l.amount DESC;
 <li><strong><code>no such column: l.amount</code></strong>: the alias <code>l</code> was used but never defined. Write <code>FROM loans l</code>.</li>
 <li><strong><code>= NULL</code></strong> runs with no error but returns 0 rows. Use <code>IS NULL</code>.</li>
 <li><strong>Forgetting an <code>ON</code></strong> runs with no error and inflates every total (Checkpoint 10). Always check the row count after a join.</li>
-</ol></main>
+</ol>
+<h2 id="the-same-lab-on-db-fiddle-postgresql-16">The same lab on DB Fiddle (PostgreSQL 16)</h2>
+<p>Every query below ran on <strong>www.db-fiddle.com</strong>, <strong>Database: PostgreSQL v16</strong> (server 16.11), on 1 December 2026. The Schema SQL box held <code>data/week01_society_postgres.sql</code> (12 borrowers, 16 loans, 10 states, <strong>no</strong> L119); the Query SQL box held one query at a time. The answers were copied from DB Fiddle's replies by a script and checked against them, not typed by hand.</p>
+<p>Some solutions have an extra <code>ORDER BY</code>, an <code>AS</code> name or a <code>ROUND</code>: PostgreSQL does not promise any row order without <code>ORDER BY</code>, names unnamed columns <code>count</code> or <code>avg</code>, and prints averages with 16 decimals. None of these changes a number.</p>
+<h3 id="part-1-predict-the-row-counts_1">Part 1 · Predict the row counts</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Query</th>
+<th>DB Fiddle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>INNER JOIN borrowers–loans</td>
+<td>16</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LEFT JOIN borrowers–loans</td>
+<td>17</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CROSS JOIN</td>
+<td>192</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LEFT JOIN … <code>WHERE l.loan_id IS NULL</code></td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>The LEFT JOIN rows, to see where the 17th row comes from:</p>
+<p>Output (17 rows):</p>
+<table>
+<thead>
+<tr>
+<th>borrower_id</th>
+<th>name</th>
+<th>loan_id</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>Asha Patil</td>
+<td>L101</td>
+<td>150</td>
+</tr>
+<tr>
+<td>B01</td>
+<td>Asha Patil</td>
+<td>L102</td>
+<td>220</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>Ravi Kumar</td>
+<td>L103</td>
+<td>80</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>Meena Iyer</td>
+<td>L104</td>
+<td>400</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>Imran Shaikh</td>
+<td>L105</td>
+<td>260</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>Imran Shaikh</td>
+<td>L106</td>
+<td>120</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>Lakshmi Reddy</td>
+<td>L107</td>
+<td>180</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>Lakshmi Reddy</td>
+<td>L116</td>
+<td>95</td>
+</tr>
+<tr>
+<td>B06</td>
+<td>Gurpreet Singh</td>
+<td>L108</td>
+<td>650</td>
+</tr>
+<tr>
+<td>B07</td>
+<td>Anita Das</td>
+<td>L109</td>
+<td>60</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>Suresh Yadav</td>
+<td>L110</td>
+<td>300</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>Suresh Yadav</td>
+<td>L115</td>
+<td>110</td>
+</tr>
+<tr>
+<td>B09</td>
+<td>Fatima Khan</td>
+<td>L111</td>
+<td>90</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>Kiran Joshi</td>
+<td>L112</td>
+<td>520</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>Kiran Joshi</td>
+<td>L113</td>
+<td>140</td>
+</tr>
+<tr>
+<td>B11</td>
+<td>Deepak Nair</td>
+<td>L114</td>
+<td>350</td>
+</tr>
+<tr>
+<td>B12</td>
+<td>Pooja Sharma</td>
+<td>NULL</td>
+<td>NULL</td>
+</tr>
+</tbody>
+</table>
+<h3 id="part-2-the-twelve-challenges_1">Part 2 · The twelve challenges</h3>
+<p><strong>Challenge 1</strong> (<code>SELECT name, state FROM borrowers WHERE state = 'Maharashtra';</code>)</p>
+<p>Output (2 rows):</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asha Patil</td>
+<td>Maharashtra</td>
+</tr>
+<tr>
+<td>Imran Shaikh</td>
+<td>Maharashtra</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 2</strong> (<code>SELECT loan_id, amount FROM loans WHERE amount &gt; 200;</code>)</p>
+<p>Output (7 rows):</p>
+<table>
+<thead>
+<tr>
+<th>loan_id</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L102</td>
+<td>220</td>
+</tr>
+<tr>
+<td>L104</td>
+<td>400</td>
+</tr>
+<tr>
+<td>L105</td>
+<td>260</td>
+</tr>
+<tr>
+<td>L108</td>
+<td>650</td>
+</tr>
+<tr>
+<td>L110</td>
+<td>300</td>
+</tr>
+<tr>
+<td>L112</td>
+<td>520</td>
+</tr>
+<tr>
+<td>L114</td>
+<td>350</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 3</strong>, with the alias of Checkpoint 3 (<code>SELECT COUNT(*) AS n_default FROM loans WHERE status = 'Default';</code>)</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>n_default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>Without <code>AS n_default</code>, PostgreSQL calls the column <code>count</code>:</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 4</strong>, with <code>ROUND</code>:</p>
+<pre><code class="language-sql">SELECT purpose, ROUND(AVG(amount), 1) AS avg_amount
+FROM loans
+GROUP BY purpose
+ORDER BY avg_amount DESC;
+</code></pre>
+<p>Output (5 rows):</p>
+<table>
+<thead>
+<tr>
+<th>purpose</th>
+<th>avg_amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Housing</td>
+<td>460.0</td>
+</tr>
+<tr>
+<td>Agriculture</td>
+<td>259.0</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>230.0</td>
+</tr>
+<tr>
+<td>Vehicle</td>
+<td>220.0</td>
+</tr>
+<tr>
+<td>MSME</td>
+<td>122.0</td>
+</tr>
+</tbody>
+</table>
+<p>The same query without <code>ROUND</code>: right numbers, long decimals.</p>
+<p>Output (5 rows):</p>
+<table>
+<thead>
+<tr>
+<th>purpose</th>
+<th>avg_amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Housing</td>
+<td>460.0000000000000000</td>
+</tr>
+<tr>
+<td>Agriculture</td>
+<td>259.0000000000000000</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>230.0000000000000000</td>
+</tr>
+<tr>
+<td>Vehicle</td>
+<td>220.0000000000000000</td>
+</tr>
+<tr>
+<td>MSME</td>
+<td>122.0000000000000000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 5</strong> (plus <code>ORDER BY purpose</code>)</p>
+<p>Output (3 rows):</p>
+<table>
+<thead>
+<tr>
+<th>purpose</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agriculture</td>
+<td>1295</td>
+</tr>
+<tr>
+<td>Housing</td>
+<td>920</td>
+</tr>
+<tr>
+<td>MSME</td>
+<td>610</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 6</strong> (plus <code>ORDER BY borrower_id</code>)</p>
+<p>Output (5 rows):</p>
+<table>
+<thead>
+<tr>
+<th>borrower_id</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>2</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>2</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>2</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>2</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 7</strong> (plus <code>ORDER BY l.loan_id</code>): 16 rows, one per loan.</p>
+<p>Output (16 rows):</p>
+<table>
+<thead>
+<tr>
+<th>loan_id</th>
+<th>name</th>
+<th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L101</td>
+<td>Asha Patil</td>
+<td>150</td>
+</tr>
+<tr>
+<td>L102</td>
+<td>Asha Patil</td>
+<td>220</td>
+</tr>
+<tr>
+<td>L103</td>
+<td>Ravi Kumar</td>
+<td>80</td>
+</tr>
+<tr>
+<td>L104</td>
+<td>Meena Iyer</td>
+<td>400</td>
+</tr>
+<tr>
+<td>L105</td>
+<td>Imran Shaikh</td>
+<td>260</td>
+</tr>
+<tr>
+<td>L106</td>
+<td>Imran Shaikh</td>
+<td>120</td>
+</tr>
+<tr>
+<td>L107</td>
+<td>Lakshmi Reddy</td>
+<td>180</td>
+</tr>
+<tr>
+<td>L108</td>
+<td>Gurpreet Singh</td>
+<td>650</td>
+</tr>
+<tr>
+<td>L109</td>
+<td>Anita Das</td>
+<td>60</td>
+</tr>
+<tr>
+<td>L110</td>
+<td>Suresh Yadav</td>
+<td>300</td>
+</tr>
+<tr>
+<td>L111</td>
+<td>Fatima Khan</td>
+<td>90</td>
+</tr>
+<tr>
+<td>L112</td>
+<td>Kiran Joshi</td>
+<td>520</td>
+</tr>
+<tr>
+<td>L113</td>
+<td>Kiran Joshi</td>
+<td>140</td>
+</tr>
+<tr>
+<td>L114</td>
+<td>Deepak Nair</td>
+<td>350</td>
+</tr>
+<tr>
+<td>L115</td>
+<td>Suresh Yadav</td>
+<td>110</td>
+</tr>
+<tr>
+<td>L116</td>
+<td>Lakshmi Reddy</td>
+<td>95</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 8</strong>, with <code>ROUND(…, 2)</code> and <code>ORDER BY b.state</code>:</p>
+<pre><code class="language-sql">SELECT b.state,
+       ROUND(AVG(CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END), 2) AS default_rate
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+GROUP BY b.state
+ORDER BY b.state;
+</code></pre>
+<p>Output (9 rows):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>default_rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bihar</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>Gujarat</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Kerala</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Maharashtra</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Punjab</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Tamil Nadu</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>Telangana</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>0.33</td>
+</tr>
+<tr>
+<td>West Bengal</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>Bihar and West Bengal show a rate of 1.00 from <strong>one</strong> loan each (Checkpoint 7).</p>
+<p><strong>Challenge 9</strong></p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pooja Sharma</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 10</strong> (plus <code>ORDER BY total DESC</code>)</p>
+<p>Output (4 rows):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maharashtra</td>
+<td>750</td>
+</tr>
+<tr>
+<td>Gujarat</td>
+<td>660</td>
+</tr>
+<tr>
+<td>Punjab</td>
+<td>650</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>500</td>
+</tr>
+</tbody>
+</table>
+<p>All the state totals, for comparison: Tamil Nadu's 400 is not <em>above</em> 400.</p>
+<p>Output (9 rows):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maharashtra</td>
+<td>750</td>
+</tr>
+<tr>
+<td>Gujarat</td>
+<td>660</td>
+</tr>
+<tr>
+<td>Punjab</td>
+<td>650</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>500</td>
+</tr>
+<tr>
+<td>Tamil Nadu</td>
+<td>400</td>
+</tr>
+<tr>
+<td>Kerala</td>
+<td>350</td>
+</tr>
+<tr>
+<td>Telangana</td>
+<td>275</td>
+</tr>
+<tr>
+<td>Bihar</td>
+<td>80</td>
+</tr>
+<tr>
+<td>West Bengal</td>
+<td>60</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 11</strong></p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>purpose</th>
+<th>defaults</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MSME</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge 12</strong></p>
+<p>Output (5 rows):</p>
+<table>
+<thead>
+<tr>
+<th>region</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>West</td>
+<td>1410</td>
+</tr>
+<tr>
+<td>South</td>
+<td>1025</td>
+</tr>
+<tr>
+<td>North</td>
+<td>650</td>
+</tr>
+<tr>
+<td>Central</td>
+<td>500</td>
+</tr>
+<tr>
+<td>East</td>
+<td>140</td>
+</tr>
+</tbody>
+</table>
+<h3 id="common-errors-on-db-fiddle-real-output">Common errors on DB Fiddle (real output)</h3>
+<p><strong>Unqualified <code>borrower_id</code> in a join:</strong></p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>column reference "borrower_id" is ambiguous</code></p>
+<p><strong><code>SUM</code> in <code>WHERE</code>:</strong></p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>aggregate functions are not allowed in WHERE</code></p>
+<p><strong>An alias that was never defined</strong> (<code>SELECT l.amount FROM loans;</code>):</p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>missing FROM-clause entry for table "l"</code></p>
+<p><strong><code>= NULL</code> instead of <code>IS NULL</code></strong>: no error, and no rows. The silent mistake is the same in PostgreSQL.</p>
+<p>Output: <strong>0 rows</strong> (only the column headings):</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lower-case text</strong> (<code>WHERE state = 'maharashtra'</code>): no error, no rows.</p>
+<p>Output: <strong>0 rows</strong> (only the column headings):</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Checkpoint 10 on DB Fiddle.</strong> In PostgreSQL, a <code>JOIN</code> with its <code>ON</code> left out is not run at all:</p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>syntax error at or near "GROUP"</code></p>
+<p>That is safer than SQLite, which quietly pairs every row with every row. The trap still exists if you write <code>CROSS JOIN</code> (or list two tables with a comma and no condition). With <code>CROSS JOIN states s</code> in Challenge 12, each loan is counted once <strong>per state in its region</strong>:</p>
+<p>Output (5 rows):</p>
+<table>
+<thead>
+<tr>
+<th>region</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>South</td>
+<td>11175</td>
+</tr>
+<tr>
+<td>East</td>
+<td>7450</td>
+</tr>
+<tr>
+<td>West</td>
+<td>7450</td>
+</tr>
+<tr>
+<td>North</td>
+<td>7450</td>
+</tr>
+<tr>
+<td>Central</td>
+<td>3725</td>
+</tr>
+</tbody>
+</table>
+<p>These totals add up to 37,250, ten times the true 3,725, exactly as in the SQLite run: every loan was paired with all 10 states.</p></main>
 </td></tr></tbody></table></body></html>

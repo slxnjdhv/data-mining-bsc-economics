@@ -41,7 +41,7 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Lab manual</div><h1>Build the loan database</h1><div class="meta">Week 1 · Tuesday · Lab L1 (guided) · 60 minutes · Deccan Teaching Credit Society (fictional data)</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>1 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter</td></tr>
-<tr><td>Version</td><td>28 November 2026</td></tr></table>
+<tr><td>Version</td><td>01 December 2026</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul><li><a href="#aim">Aim</a></li><li><a href="#learning-outcomes">Learning outcomes</a></li><li><a href="#tools-you-need-all-free-and-open-source">Tools you need (all free and open source)</a></li><li><a href="#background-recap-from-monday">Background recap (from Monday)</a></li><li><a href="#the-plan-for-the-hour">The plan for the hour</a></li><li><a href="#part-1-your-empty-database-5-min">Part 1 · Your empty database (5 min)</a></li><li><a href="#part-2-create-the-tables-12-min">Part 2 · Create the tables (12 min)</a></li><li><a href="#part-3-insert-the-data-8-min">Part 3 · Insert the data (8 min)</a></li><li><a href="#part-4-try-to-break-the-rules-8-min">Part 4 · Try to break the rules (8 min)</a></li><li><a href="#part-5-first-queries-10-min">Part 5 · First queries (10 min)</a></li><li><a href="#part-6-group-by-and-the-managers-question-12-min">Part 6 · GROUP BY and the manager's question (12 min)</a></li><li><a href="#part-7-change-one-thing-then-save-5-min">Part 7 · Change one thing, then save (5 min)</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li></ul></div></section>
 <main><h2 id="aim">Aim</h2>
 <p>You will build a small loan database for the <strong>Deccan Teaching Credit Society</strong> from an empty file: three linked tables, 38 rows of data, rules that refuse bad data, and the first queries a manager would ask. At the end you answer the manager's question: <strong>what is the average loan size in each state?</strong></p>
@@ -51,7 +51,7 @@ a{color:var(--sse)}
 <ol>
 <li>Create a table with column <strong>types</strong>, a <strong>primary key</strong>, a <strong>foreign key</strong>, <code>NOT NULL</code> and <code>CHECK</code> rules.</li>
 <li>Insert rows inside a <strong>transaction</strong> (<code>BEGIN … COMMIT</code>) and explain why the order of inserts matters.</li>
-<li>Read SQLite's error messages and say which rule a bad row broke.</li>
+<li>Read the database's error messages and say which rule a bad row broke.</li>
 <li>Write <code>SELECT … WHERE … ORDER BY</code> queries and a <code>GROUP BY</code> summary.</li>
 <li>Run a two-table <code>JOIN</code> to answer an economic question, and read the answer with care (small groups).</li>
 </ol>
@@ -65,6 +65,11 @@ a{color:var(--sse)}
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>DB Fiddle</strong> (recommended)</td>
+<td>A free website where you type SQL and press <strong>Run</strong>. Nothing to install, no sign-in. Works on any computer or phone with a browser.</td>
+<td>Open <strong>www.db-fiddle.com</strong> and choose <strong>Database: PostgreSQL v16</strong> (see Part 1, Route A)</td>
+</tr>
 <tr>
 <td><strong>DB Browser for SQLite</strong></td>
 <td>A window program for SQLite databases. You type SQL and see tables. Installed on the lab PCs.</td>
@@ -87,7 +92,8 @@ a{color:var(--sse)}
 </tr>
 </tbody>
 </table>
-<p>You do the lab <strong>once</strong>, in DB Browser <strong>or</strong> in Jupyter. Both routes are given for every step. The SQL is the same.</p>
+<p>You do the lab <strong>once</strong>, in <strong>DB Fiddle</strong> (online, recommended), in DB Browser <strong>or</strong> in Jupyter. All three routes are given for every step, and the SQL is almost the same. Where DB Fiddle needs something different, the step has a line that starts with <strong>DB Fiddle:</strong>.</p>
+<p><strong>Why PostgreSQL on DB Fiddle, not SQLite?</strong> DB Fiddle lists SQLite too, but when this manual was tested (1 December 2026) its SQLite engine did not run any query. PostgreSQL is a free, open-source database used by many banks and government systems. For this lab it behaves like SQLite, with three small differences you will meet: it uses <code>NUMERIC(4,1)</code> for decimals instead of <code>REAL</code>, its error messages are worded differently, and it always checks foreign keys (no <code>PRAGMA</code> needed).</p>
 <h2 id="background-recap-from-monday">Background recap (from Monday)</h2>
 <ul>
 <li>A <strong>table</strong> stores one kind of thing: one row (a <strong>record</strong>, an <em>observation</em> in econometrics) per borrower, or per loan.</li>
@@ -112,7 +118,7 @@ a{color:var(--sse)}
 <tr>
 <td>00–05</td>
 <td>1 Your empty database</td>
-<td>Open DB Browser, make <code>loans.db</code> (or open Jupyter)</td>
+<td>Open DB Fiddle and choose PostgreSQL v16 (or DB Browser / Jupyter)</td>
 </tr>
 <tr>
 <td>05–17</td>
@@ -142,13 +148,29 @@ a{color:var(--sse)}
 <tr>
 <td>55–60</td>
 <td>7 Change one thing, save</td>
-<td>Step 17, Write Changes, hand-in checklist</td>
+<td>Step 17, save (DB Fiddle: <strong>Save</strong> and copy the link), hand-in checklist</td>
 </tr>
 </tbody>
 </table>
 <p>Work in <strong>pairs</strong>: one types, one checks against this manual. Swap after each part.</p>
 <h2 id="part-1-your-empty-database-5-min">Part 1 · Your empty database (5 min)</h2>
-<h3 id="route-a-db-browser-for-sqlite-lab-pcs">Route A: DB Browser for SQLite (lab PCs)</h3>
+<h3 id="route-a-db-fiddle-in-your-browser-recommended-no-installation">Route A: DB Fiddle in your browser (recommended, no installation)</h3>
+<ol>
+<li>Open <strong>www.db-fiddle.com</strong> in Chrome, Edge or Firefox. Close any pop-up box (the small ✕ in its corner).</li>
+<li>Click the blue <strong>Database:</strong> button at the top left (it says <em>MySQL v9</em> at first). Scroll down the list to <strong>PostgreSQL</strong> and click <strong>16</strong>. The button now says <strong>Database: PostgreSQL v16</strong>.</li>
+<li>You see two boxes. The left one, <strong>Schema SQL</strong>, is for the statements that <strong>build</strong> the database (CREATE TABLE and INSERT). The right one, <strong>Query SQL</strong>, is for the <strong>question</strong> you are asking now (SELECT, or one test INSERT).</li>
+<li>Click <strong>Run</strong> (top bar), or press <strong>Ctrl+Enter</strong>. The answer appears under the boxes, in the <strong>Results</strong> panel, as <em>Query #1</em>, <em>Query #2</em> … one table per statement in the Query SQL box.</li>
+</ol>
+<p><img alt="DB Fiddle with the database built in the Schema SQL box (left), a question in the Query SQL box (right) and the answer in the Results panel. This is Step 16." src="img/dbfiddle_result.png" /></p>
+<p><strong>The one rule to remember: every Run starts again from an empty database.</strong> DB Fiddle does not remember earlier runs. Each time you press Run it builds the database from the whole <strong>Schema SQL</strong> box, top to bottom, and then runs the <strong>Query SQL</strong> box. So in this lab:</p>
+<ul>
+<li>you <strong>add</strong> each building step (Steps 1–6) <strong>below</strong> the previous ones in the Schema SQL box, and never delete them;</li>
+<li>you <strong>replace</strong> the Query SQL box with each new question (Steps 7–17).</li>
+</ul>
+<p>When something is wrong, DB Fiddle shows a red box with the database's message, and <strong>only</strong> that message: the other results of that run are hidden. Fix the problem (or delete the test statement) and press Run again.</p>
+<p><img alt="A refused insert: the red Query Error box shows PostgreSQL's message. This is Step 8." src="img/dbfiddle_error.png" /></p>
+<p>Tip: keep this manual and DB Fiddle side by side, or on two screens. Copy each code block from the manual's PDF and paste it into the right box.</p>
+<h3 id="route-b-db-browser-for-sqlite-lab-pcs">Route B: DB Browser for SQLite (lab PCs)</h3>
 <ol>
 <li>Open <strong>DB Browser for SQLite</strong> from the Start menu.</li>
 <li>Click <strong>New Database</strong> on the toolbar (or <strong>File → New Database</strong>, or <strong>Ctrl+N</strong>).</li>
@@ -160,7 +182,7 @@ a{color:var(--sse)}
 <li>The small pane at the bottom shows the message. <code>Execution finished without errors.</code> means it worked. A <code>SELECT</code> shows its result as a grid between the editor and the message pane.</li>
 </ol>
 <p>Tip: clear the editor (Ctrl+A, then Delete) before you paste the next step, so you do not run old steps again.</p>
-<h3 id="route-b-python-in-jupyter">Route B: Python in Jupyter</h3>
+<h3 id="route-c-python-in-jupyter">Route C: Python in Jupyter</h3>
 <p>Open Jupyter Notebook, make a new notebook in your <code>week01</code> folder, and run this in the first cell:</p>
 <pre><code class="language-python">import sqlite3
 import pandas as pd
@@ -177,7 +199,7 @@ def show(sql):                                # for SELECT steps: the answer as 
     return pd.read_sql_query(sql, con)
 </code></pre>
 <p>Python makes <code>loans.db</code> in the notebook's folder. In every step below, a DB Browser user pastes the SQL into Execute SQL; a Jupyter user puts the same SQL inside <code>run("""…""")</code> or <code>show("""…""")</code> as shown.</p>
-<p><strong>Checkpoint 1.</strong> Where on your computer is <code>loans.db</code>? Write the full folder path.</p>
+<p><strong>Checkpoint 1.</strong> DB Browser or Jupyter: where on your computer is <code>loans.db</code>? Write the full folder path. DB Fiddle: where does your database live, and what happens to it when you press Run again?</p>
 <h2 id="part-2-create-the-tables-12-min">Part 2 · Create the tables (12 min)</h2>
 <h3 id="step-1-create-borrowers">Step 1 · Create borrowers</h3>
 <pre><code class="language-sql">CREATE TABLE borrowers(
@@ -191,6 +213,7 @@ def show(sql):                                # for SELECT steps: the answer as 
 <p>Jupyter: <code>run("""</code> + the SQL above + <code>""")</code></p>
 <p>What to look for: DB Browser shows <code>Execution finished without errors.</code> Click the <strong>Database Structure</strong> tab: <code>borrowers</code> is listed with six columns. Go back to <strong>Execute SQL</strong> for the next step.</p>
 <p>Each column has a <strong>type</strong>: <code>TEXT</code> (words), <code>INTEGER</code> (whole numbers) or <code>REAL</code> (numbers with decimals).</p>
+<p><strong>DB Fiddle:</strong> paste the SQL into the <strong>Schema SQL</strong> box, but change one word: write <code>income_lakh NUMERIC(4,1),</code> instead of <code>income_lakh REAL,</code>. <code>NUMERIC(4,1)</code> means "a number with up to 4 digits, 1 of them after the decimal point", such as 12.0 or 4.8. PostgreSQL stores it exactly, so averages come out clean. In the <strong>Query SQL</strong> box type <code>SELECT * FROM borrowers;</code> and press <strong>Run</strong>. You see the six column headings and <strong>0 rows</strong>: the table exists and is empty.</p>
 <h3 id="step-2-create-loans-linked-to-borrowers">Step 2 · Create loans, linked to borrowers</h3>
 <pre><code class="language-sql">CREATE TABLE loans(
   loan_id     TEXT PRIMARY KEY,
@@ -200,18 +223,25 @@ def show(sql):                                # for SELECT steps: the answer as 
   rate        REAL,                                  -- % a year
   status      TEXT CHECK (status IN ('Active','Repaid','Default')));
 </code></pre>
-<p><code>--</code> starts a <strong>comment</strong>: SQLite ignores the rest of the line. <code>REFERENCES borrowers(borrower_id)</code> makes <code>borrower_id</code> a foreign key.</p>
+<p><code>--</code> starts a <strong>comment</strong>: the database ignores the rest of the line. <code>REFERENCES borrowers(borrower_id)</code> makes <code>borrower_id</code> a foreign key.</p>
+<p><strong>DB Fiddle:</strong> paste it into the Schema SQL box <strong>below</strong> Step 1 (leave an empty line between them), with <code>rate NUMERIC(4,1),</code> instead of <code>rate REAL,</code>. Change the Query SQL box to <code>SELECT * FROM loans;</code> and press <strong>Run</strong>: six headings, 0 rows.</p>
 <h3 id="step-3-create-states">Step 3 · Create states</h3>
 <pre><code class="language-sql">CREATE TABLE states(
   state  TEXT PRIMARY KEY,
   region TEXT NOT NULL);
 </code></pre>
 <p>A small <strong>lookup table</strong>: which region each state is in.</p>
+<p><strong>DB Fiddle:</strong> paste it below Step 2 in the Schema SQL box (no change needed). To list your tables, put this in the Query SQL box and press <strong>Run</strong>; you should see <code>borrowers</code>, <code>loans</code> and <code>states</code>:</p>
+<pre><code class="language-sql">SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public'
+ORDER BY table_name;
+</code></pre>
 <p><strong>Checkpoint 2.</strong> Why is <code>borrower_id</code> a better primary key than <code>name</code>?</p>
 <p><strong>Checkpoint 3.</strong> Which column links <code>loans</code> to <code>borrowers</code>, and what does <code>REFERENCES</code> promise?</p>
-<p><strong>Checkpoint 4.</strong> Give one economic variable that you would store as <code>TEXT</code>, one as <code>INTEGER</code> and one as <code>REAL</code>.</p>
+<p><strong>Checkpoint 4.</strong> Give one economic variable that you would store as <code>TEXT</code>, one as <code>INTEGER</code> and one as <code>REAL</code> (in PostgreSQL, <code>NUMERIC</code>).</p>
 <h2 id="part-3-insert-the-data-8-min">Part 3 · Insert the data (8 min)</h2>
 <p><strong>Do not type the 38 rows.</strong> Copy each block below from this manual's PDF, or from the matching Step box in the website's Tue tab, and paste it. (The same rows are in the course file <code>data/week01_society.sql</code>, and the website's <strong>Copy the full script for DB Browser</strong> button copies Steps 1–6 in one go.) Paste one step at a time so you see each table fill, and read the rows as you paste: who borrows, how much, for what.</p>
+<p><strong>DB Fiddle:</strong> paste Steps 4, 5 and 6, one at a time, at the <strong>bottom of the Schema SQL box</strong>, below the CREATE TABLE statements. After each one, put the count query (it is just after Step 6) in the Query SQL box and press <strong>Run</strong>: you should see 12 / 0 / 0, then 12 / 16 / 0, then 12 / 16 / 10. There is no <strong>Write Changes</strong> in DB Fiddle; the Schema SQL box <em>is</em> your saved work. (If you lose your place, the course file <code>data/week01_society_postgres.sql</code> holds Steps 1–6 for PostgreSQL in one go.)</p>
 <h3 id="step-4-insert-the-12-borrowers">Step 4 · Insert the 12 borrowers</h3>
 <pre><code class="language-sql">BEGIN;
 INSERT INTO borrowers VALUES('B01', 'Asha Patil', 'Maharashtra', 34, 4.8, 'Farmer');
@@ -263,7 +293,7 @@ INSERT INTO states VALUES('Telangana', 'South');
 INSERT INTO states VALUES('Kerala', 'South');
 COMMIT;
 </code></pre>
-<p>Now save: in DB Browser click <strong>Write Changes</strong> (toolbar, or <strong>Ctrl+S</strong>). Until you do, the rows exist only in DB Browser's memory. (Jupyter saves to <code>loans.db</code> straight away.)</p>
+<p>Now save (DB Fiddle: nothing to do): in DB Browser click <strong>Write Changes</strong> (toolbar, or <strong>Ctrl+S</strong>). Until you do, the rows exist only in DB Browser's memory. (Jupyter saves to <code>loans.db</code> straight away.)</p>
 <p>Check the counts with one query:</p>
 <pre><code class="language-sql">SELECT (SELECT COUNT(*) FROM borrowers) AS borrowers,
        (SELECT COUNT(*) FROM loans)     AS loans,
@@ -275,7 +305,8 @@ COMMIT;
 <p><strong>Checkpoint 6.</strong> What does <code>BEGIN … COMMIT</code> protect you from if one row has a typo?</p>
 <p><strong>Checkpoint 7.</strong> How many rows does your database hold now, in all three tables together?</p>
 <h2 id="part-4-try-to-break-the-rules-8-min">Part 4 · Try to break the rules (8 min)</h2>
-<p>For each insert, <strong>write your prediction first</strong> (Accepted or Rejected, and which rule), then run it <strong>on its own</strong>. If it is rejected, copy SQLite's message.</p>
+<p>For each insert, <strong>write your prediction first</strong> (Accepted or Rejected, and which rule), then run it <strong>on its own</strong>. If it is rejected, copy the database's message.</p>
+<p><strong>DB Fiddle:</strong> put each test, alone, in the <strong>Query SQL</strong> box (replace what was there) and press <strong>Run</strong>. Leave the Schema SQL box as it is. A refused row gives a red <strong>Query Error</strong> box with PostgreSQL's message; an accepted row gives no error. Because every Run starts again from the Schema SQL box, a test row in the Query SQL box is <strong>forgotten at the next Run</strong>, so the bad rows never stay in your database.</p>
 <h3 id="step-7-reuse-loan-id-l101">Step 7 · Reuse loan ID L101</h3>
 <pre><code class="language-sql">INSERT INTO loans VALUES('L101','B03',100,'MSME',10.0,'Active');
 </code></pre>
@@ -300,8 +331,8 @@ except sqlite3.Error as e:
 <tr>
 <th>Step</th>
 <th>My prediction</th>
-<th>What SQLite did</th>
-<th>SQLite's message</th>
+<th>What the database did</th>
+<th>The database's message</th>
 </tr>
 </thead>
 <tbody>
@@ -332,6 +363,7 @@ except sqlite3.Error as e:
 </tbody>
 </table>
 <p><strong>Important:</strong> if Step 10 is accepted, your loans table now has one more loan. <strong>Keep it.</strong> Every later step in this lab uses the database <em>with</em> Pooja's loan. Click <strong>Write Changes</strong>.</p>
+<p><strong>DB Fiddle:</strong> this is the one place where DB Fiddle needs an extra move. Pooja's loan is in the Query SQL box, so the next Run would forget it. <strong>Cut</strong> the line <code>INSERT INTO loans VALUES('L119','B12',75,'Education',10.0,'Active');</code> from the Query SQL box and <strong>paste it at the very bottom of the Schema SQL box</strong>. Check with the count query: it must now say 12 / <strong>17</strong> / 10.</p>
 <p><strong>Checkpoint 8.</strong> In economic terms, why does a lender want the database to refuse a loan for a borrower who does not exist?</p>
 <h2 id="part-5-first-queries-10-min">Part 5 · First queries (10 min)</h2>
 <h3 id="step-11-see-every-borrower">Step 11 · See every borrower</h3>
@@ -356,8 +388,10 @@ FROM loans
 GROUP BY purpose;
 </code></pre>
 <p><code>AS n_loans</code> gives the result column a readable name.</p>
+<p><strong>DB Fiddle:</strong> from here on, every query goes in the <strong>Query SQL</strong> box. PostgreSQL may list the groups in any order (SQLite happens to sort them), so add <code>ORDER BY purpose</code> as a last line to get them A to Z. Without <code>AS</code>, PostgreSQL names a <code>COUNT(*)</code> column just <code>count</code>.</p>
 <h3 id="step-15-your-turn-average-income-by-state">Step 15 · Your turn: average income by state</h3>
 <p>Write a query that returns each <strong>state</strong> and the <strong>average <code>income_lakh</code></strong> of its borrowers. Hint: it looks like Step 14, on the <code>borrowers</code> table, with <code>AVG(…)</code> in place of <code>COUNT(*)</code>.</p>
+<p><strong>DB Fiddle:</strong> PostgreSQL prints averages with 16 decimal places, such as <code>5.4500000000000000</code>. That is correct, just long. Wrap the average in <code>ROUND(…, 2)</code> to show 2 decimals, and add <code>ORDER BY state</code>.</p>
 <h3 id="step-16-the-managers-question-average-loan-size-by-state">Step 16 · The manager's question: average loan size by state</h3>
 <pre><code class="language-sql">SELECT b.state,
        COUNT(*)                AS n_loans,
@@ -382,6 +416,15 @@ ORDER BY avg_loan_k DESC;
 <p>Run it and write one line: <strong>what changed, and why?</strong></p>
 <p><strong>Checkpoint 14.</strong> With change (a), which states disappear from the table, and why?</p>
 <h3 id="save-and-hand-in">Save and hand in</h3>
+<p><strong>DB Fiddle:</strong></p>
+<ol>
+<li>Put your Step 17 query in the Query SQL box and press <strong>Run</strong> once more.</li>
+<li>Click <strong>Save</strong> in the top bar. The address in your browser's address bar changes to a link for your fiddle. <strong>Copy that link</strong>: anyone who opens it sees your Schema SQL, your query and can press Run. That link is what you hand in. Do not put real personal data in a fiddle: a saved fiddle can be opened by anyone with the link.</li>
+<li>Also copy both boxes into one text file, <code>week01_lab1.sql</code> (Schema SQL first, then your Step 11–17 queries), so you have your own copy.</li>
+<li>To keep a result table: click <strong>Copy as Markdown</strong> (top right of the Results panel) and paste it into your notes.</li>
+<li>Push <code>week01_lab1.sql</code> to your GitHub lab portfolio, folder <code>week01/</code>, and put the fiddle link in your reflection log with your one line from Step 17.</li>
+</ol>
+<p><strong>DB Browser or Jupyter:</strong></p>
 <ol>
 <li>DB Browser: click <strong>Write Changes</strong>. Then in <strong>Execute SQL</strong>, click the <strong>Save SQL file</strong> button (the disk icon above the editor) and save your steps as <code>week01_lab1.sql</code>. Jupyter: save the notebook; <code>loans.db</code> is already saved.</li>
 <li>To keep a query result: in DB Browser, click the <strong>Save the results view</strong> button below the result grid and choose <strong>Export to CSV</strong>. Open the CSV in LibreOffice Calc.</li>
@@ -427,6 +470,78 @@ ORDER BY avg_loan_k DESC;
 <td>You want to start again</td>
 <td></td>
 <td>DB Browser: Close Database without saving, delete <code>loans.db</code>, start Part 1 again. Jupyter: <code>con.close()</code>, delete <code>loans.db</code>, rerun from the first cell</td>
+</tr>
+</tbody>
+</table>
+<p><strong>DB Fiddle (PostgreSQL) messages.</strong> The words differ from SQLite, but each one names the rule. All of these were produced on DB Fiddle while testing this lab:</p>
+<table>
+<thead>
+<tr>
+<th>DB Fiddle shows</th>
+<th>It means</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Query Error:</strong> <code>duplicate key value violates unique constraint "loans_pkey"</code></td>
+<td>That <code>loan_id</code> is already used (primary key)</td>
+<td>Expected in Step 7. Elsewhere: use a new ID</td>
+</tr>
+<tr>
+<td><strong>Query Error:</strong> <code>insert or update on table "loans" violates foreign key constraint "loans_borrower_id_fkey"</code></td>
+<td>The loan points to a borrower who does not exist</td>
+<td>Expected in Step 8. Elsewhere: check the borrower ID</td>
+</tr>
+<tr>
+<td><strong>Query Error:</strong> <code>new row for relation "loans" violates check constraint "loans_amount_check"</code></td>
+<td>A <code>CHECK</code> rule failed (here <code>amount &gt; 0</code>)</td>
+<td>Expected in Step 9</td>
+</tr>
+<tr>
+<td>A schema error: <code>relation "borrowers" already exists</code></td>
+<td>The same CREATE TABLE is twice in the Schema SQL box</td>
+<td>Delete the second copy</td>
+</tr>
+<tr>
+<td>A schema error about a foreign key, then many <code>current transaction is aborted</code> messages</td>
+<td>The loans (Step 5) are above the borrowers (Step 4) in the Schema SQL box</td>
+<td>Move Step 4 above Step 5</td>
+</tr>
+<tr>
+<td><code>relation "loan" does not exist</code></td>
+<td>A spelling mistake in a table name</td>
+<td>The table is <code>loans</code></td>
+</tr>
+<tr>
+<td><code>column "Default" does not exist</code></td>
+<td>You wrote text in double quotes: <code>"Default"</code></td>
+<td>Text goes in single quotes: <code>'Default'</code></td>
+</tr>
+<tr>
+<td><code>column "borrowers.state" must appear in the GROUP BY clause …</code></td>
+<td>A column in <code>SELECT</code> is neither grouped nor inside <code>COUNT</code>/<code>AVG</code>/<code>SUM</code></td>
+<td>Add <code>GROUP BY state</code> (SQLite runs this query and gives a wrong answer; PostgreSQL refuses it, which is safer)</td>
+</tr>
+<tr>
+<td><code>syntax error at or near "SELECT"</code></td>
+<td>A <code>;</code> is missing at the end of the line before</td>
+<td>End every statement with <code>;</code></td>
+</tr>
+<tr>
+<td>Your earlier results vanished</td>
+<td>Every Run starts again from the Schema SQL box</td>
+<td>Keep all building steps in the Schema SQL box; only questions go in Query SQL</td>
+</tr>
+<tr>
+<td>Averages such as <code>259.0000000000000000</code></td>
+<td>PostgreSQL prints exact decimals</td>
+<td>Use <code>ROUND(AVG(amount), 1)</code></td>
+</tr>
+<tr>
+<td>The page is stuck or nothing happens on Run</td>
+<td>A pop-up or the network</td>
+<td>Close pop-ups, wait 10 seconds, press Run again; if it still fails, use the course website's Tue tab, which runs the same lab in your browser</td>
 </tr>
 </tbody>
 </table></main>

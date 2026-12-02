@@ -52,3 +52,22 @@ The patched page was driven in headless Edge (Playwright): all 17 Tuesday steps 
 
 - DB Browser for SQLite is not installed on this machine, so the menu clicks and its handling of `BEGIN`/`COMMIT` follow the documented interface of version 3.12/3.13 and were not tried by hand. Worth a 5-minute check on one lab PC before class.
 - Re-running `web/build_week01.py` (tested on a copy) changes some Monday teaching blocks compared with the current page, probably because later patches edited them after the last build. This was already so before this work; the owner should rerun the later patches after any rebuild. The lab additions survive a rebuild (tested on a copy); run `patch_labs_week01.py` again after any rebuild anyway.
+
+## 2026-12-01 · DB Fiddle route added to both Week 1 labs
+
+- The owner chose DB Fiddle (www.db-fiddle.com) as the online route for the Week 1 labs.
+- DB Fiddle's SQLite engine did not run that day: every SQLite version gave the server error "Cannot read properties of undefined (reading 'version')". The labs therefore use **PostgreSQL 16** on DB Fiddle, which enforces every key and CHECK rule.
+- Every step of both labs (52 runs) was executed on DB Fiddle. The raw answers are in `dbfiddle/results_dbfiddle.txt`; they were checked against the browser copy with a SHA-1 fingerprint per run.
+  - `dbfiddle/make_runs.py` holds the run list and writes `data/week01_society_postgres.sql` (REAL becomes NUMERIC(4,1)).
+  - `dbfiddle/fiddle_md.py` renders the answers through the `{{F:run_id}}` placeholder in both `make_docs.py` files.
+- **Manuals:** DB Fiddle is now Route A (DB Browser is B, Jupyter is C).
+  - Steps that differ have a "DB Fiddle:" line. The main ones: the Schema box vs Query box, Pooja's L119 moved into the Schema box, ORDER BY, ROUND, and hand-in through Save.
+  - Each manual has a table of PostgreSQL error messages, and two screenshots are in `img/`.
+  - The Lab 2 manual has the PostgreSQL setup script as an appendix.
+- **Reports:** a new section, "The same lab on DB Fiddle (PostgreSQL 16)", with real outputs, the errors and the changed checkpoint notes.
+- Differences worth teaching:
+  - PostgreSQL refuses an aggregate without GROUP BY (SQLite answers wrongly).
+  - PostgreSQL refuses a JOIN with no ON (syntax error); the inflated totals then only happen with CROSS JOIN.
+  - Averages print with 16 decimals unless ROUND is used.
+- Not verified: what DB Fiddle's **Save** button does (it would create a public fiddle, so it was not clicked).
+- Website: the Tue and Wed docs boxes got an "Open DB Fiddle" button and a button that copies the PostgreSQL setup script. These boxes sit inside the labdocs markers, so re-running `patch_labs_week01.py` may drop them.

@@ -41,8 +41,8 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Lab report</div><h1>Lab report: build the loan database</h1><div class="meta">Week 1 · Tuesday · Lab L1 (guided) · Solutions with real output · Deccan Teaching Credit Society (fictional data)</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>1 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter</td></tr>
-<tr><td>Version</td><td>28 November 2026</td></tr></table>
-<div class="toc"><h3>Contents</h3><ul><li><a href="#about-this-report">About this report</a></li><li><a href="#part-1-your-empty-database">Part 1 · Your empty database</a></li><li><a href="#part-2-create-the-tables-steps-13">Part 2 · Create the tables (Steps 1–3)</a></li><li><a href="#part-3-insert-the-data-steps-46">Part 3 · Insert the data (Steps 4–6)</a></li><li><a href="#part-4-try-to-break-the-rules-steps-710">Part 4 · Try to break the rules (Steps 7–10)</a></li><li><a href="#part-5-first-queries-steps-1113">Part 5 · First queries (Steps 11–13)</a></li><li><a href="#part-6-group-by-and-the-managers-question-steps-1416">Part 6 · GROUP BY and the manager's question (Steps 14–16)</a></li><li><a href="#part-7-change-one-thing-step-17">Part 7 · Change one thing (Step 17)</a></li><li><a href="#common-errors-real-output">Common errors (real output)</a></li><li><a href="#db-browser-jupyter-and-the-website-what-looks-different">DB Browser, Jupyter and the website: what looks different</a></li></ul></div></section>
+<tr><td>Version</td><td>01 December 2026</td></tr></table>
+<div class="toc"><h3>Contents</h3><ul><li><a href="#about-this-report">About this report</a></li><li><a href="#part-1-your-empty-database">Part 1 · Your empty database</a></li><li><a href="#part-2-create-the-tables-steps-13">Part 2 · Create the tables (Steps 1–3)</a></li><li><a href="#part-3-insert-the-data-steps-46">Part 3 · Insert the data (Steps 4–6)</a></li><li><a href="#part-4-try-to-break-the-rules-steps-710">Part 4 · Try to break the rules (Steps 7–10)</a></li><li><a href="#part-5-first-queries-steps-1113">Part 5 · First queries (Steps 11–13)</a></li><li><a href="#part-6-group-by-and-the-managers-question-steps-1416">Part 6 · GROUP BY and the manager's question (Steps 14–16)</a></li><li><a href="#part-7-change-one-thing-step-17">Part 7 · Change one thing (Step 17)</a></li><li><a href="#common-errors-real-output">Common errors (real output)</a></li><li><a href="#the-same-lab-on-db-fiddle-postgresql-16">The same lab on DB Fiddle (PostgreSQL 16)</a></li><li><a href="#db-browser-jupyter-and-the-website-what-looks-different">DB Browser, Jupyter and the website: what looks different</a></li></ul></div></section>
 <main><h2 id="about-this-report">About this report</h2>
 <p>This is the <strong>solution manual</strong> for the Tuesday lab. Every step of the lab manual was run, in order, by the script <code>code/lab1_build_database.py</code> (Python 3.12, its built-in SQLite 3.42.0, pandas). The tables below are the <strong>real output</strong> of that run, copied from the CSV files in <code>outputs/</code>. Nothing was typed by hand.</p>
 <p><strong>Run order matters.</strong> Step 10 adds Pooja Sharma's loan L119 (₹75 thousand, Education). From Step 10 on, the loans table has <strong>17 loans</strong>, not 16, and every result in Parts 5 to 7 includes Pooja's loan. If you ran the steps in a different order, or skipped Step 10, some of your numbers will differ: the report points out where.</p>
@@ -52,6 +52,7 @@ python labs/week01/lab1_build_database/code/make_docs.py
 </code></pre>
 <p>The first command rebuilds <code>outputs/loans.db</code>, every CSV, the chart and <code>outputs/week01_lab1.sql</code> (all the SQL in one file, for DB Browser). The second fills this report with the outputs.</p>
 <p>All names, places and amounts are <strong>fictional</strong>.</p>
+<p><strong>Did the lab on DB Fiddle?</strong> The whole lab was also run on <strong>DB Fiddle with PostgreSQL 16</strong> (www.db-fiddle.com, 1 December 2026). Its real outputs, step by step, are in the section <em>The same lab on DB Fiddle (PostgreSQL 16)</em> near the end. Every number agrees with the SQLite run below; only the error wording, decimals and row order differ, and that section explains each difference.</p>
 <h2 id="part-1-your-empty-database">Part 1 · Your empty database</h2>
 <p>A new database file has no tables. The script starts by deleting any old <code>loans.db</code>, connecting, and switching the foreign-key rule on:</p>
 <pre><code class="language-python">con = sqlite3.connect(DB, isolation_level=None)
@@ -59,6 +60,7 @@ con.execute(&quot;PRAGMA foreign_keys = ON&quot;)
 </code></pre>
 <p><strong>Why <code>PRAGMA foreign_keys = ON</code>?</strong> For historical reasons SQLite does <strong>not</strong> check foreign keys unless you ask it to, on every new connection. DB Browser ticks this for you (Edit Pragmas tab); Python does not. The section <em>Common errors</em> below shows what goes wrong without it.</p>
 <p><strong>Checkpoint 1.</strong> The answer is your own folder, for example <code>C:\Users\&lt;you&gt;\Documents\week01\loans.db</code>. Knowing where the file is matters because the database <strong>is</strong> that one file: you copy it, hand it in and push it to GitHub.</p>
+<p>On <strong>DB Fiddle</strong> there is no file on your computer. The database lives on DB Fiddle's server only while one Run lasts. Each new Run throws it away and builds it again from the Schema SQL box, so your real work is the <strong>text in the two boxes</strong> (and the link you get from <strong>Save</strong>).</p>
 <h2 id="part-2-create-the-tables-steps-13">Part 2 · Create the tables (Steps 1–3)</h2>
 <h3 id="step-1-create-borrowers">Step 1 · Create borrowers</h3>
 <pre><code class="language-sql">CREATE TABLE borrowers(
@@ -1071,11 +1073,698 @@ ORDER BY avg_loan_k DESC;
 </tbody>
 </table>
 <p>SQLite returns <strong>one row</strong>: the average income of <strong>all 12</strong> borrowers (78.1 / 12 = 6.508), next to a state taken from one arbitrary row. It looks like "the average for Maharashtra", but it is not (Maharashtra's is 5.45, Step 15). Most other databases refuse this query; SQLite runs it, so always check that every column in <code>SELECT</code> that is not inside <code>COUNT</code>, <code>AVG</code>, <code>SUM</code>, <code>MIN</code> or <code>MAX</code> also appears in <code>GROUP BY</code>.</p>
+<h2 id="the-same-lab-on-db-fiddle-postgresql-16">The same lab on DB Fiddle (PostgreSQL 16)</h2>
+<p>Every step of the manual's DB Fiddle route was run on <strong>www.db-fiddle.com</strong> with <strong>Database: PostgreSQL v16</strong> (server version 16.11) on 1 December 2026. The answers below were copied from DB Fiddle's replies by a script and checked against them, not typed by hand. The PostgreSQL setup script (Steps 1–6 in one file) is <code>data/week01_society_postgres.sql</code>.</p>
+<p>How each run was set up, exactly as the manual asks:</p>
+<ul>
+<li>the <strong>Schema SQL</strong> box held the building steps done so far (Steps 1–6, and from Step 10 on also Pooja's loan L119);</li>
+<li>the <strong>Query SQL</strong> box held only the step being tested;</li>
+<li>every Run started again from an empty database, so the test inserts of Steps 7–9 never stayed.</li>
+</ul>
+<p><img alt="The DB Fiddle screen during Step 16: Schema SQL on the left, Query SQL on the right, the answer in the Results panel." src="img/dbfiddle_result.png" /></p>
+<h3 id="steps-13-create-the-tables">Steps 1–3 · Create the tables</h3>
+<p>In PostgreSQL the two decimal columns are <code>NUMERIC(4,1)</code> instead of <code>REAL</code> (see the manual, Step 1). After Step 1, with <code>SELECT * FROM borrowers;</code> in the Query SQL box:</p>
+<p>Output: <strong>0 rows</strong> (only the column headings):</p>
+<table>
+<thead>
+<tr>
+<th>borrower_id</th>
+<th>name</th>
+<th>state</th>
+<th>age</th>
+<th>income_lakh</th>
+<th>occupation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>After Step 2, <code>SELECT * FROM loans;</code>:</p>
+<p>Output: <strong>0 rows</strong> (only the column headings):</p>
+<table>
+<thead>
+<tr>
+<th>loan_id</th>
+<th>borrower_id</th>
+<th>amount</th>
+<th>purpose</th>
+<th>rate</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>After Step 3, the list of tables (<code>information_schema.tables</code> is PostgreSQL's own catalogue of tables):</p>
+<p>Output (3 rows):</p>
+<table>
+<thead>
+<tr>
+<th>table_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>borrowers</td>
+</tr>
+<tr>
+<td>loans</td>
+</tr>
+<tr>
+<td>states</td>
+</tr>
+</tbody>
+</table>
+<h3 id="steps-46-insert-the-data">Steps 4–6 · Insert the data</h3>
+<p>The count query after each step, with the inserts added at the bottom of the Schema SQL box. <code>BEGIN … COMMIT</code> works in the Schema SQL box as it does in SQLite.</p>
+<p>After Step 4:</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>borrowers</th>
+<th>loans</th>
+<th>states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>After Step 5:</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>borrowers</th>
+<th>loans</th>
+<th>states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>16</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>After Step 6:</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>borrowers</th>
+<th>loans</th>
+<th>states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>16</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<h3 id="steps-710-try-to-break-the-rules">Steps 7–10 · Try to break the rules</h3>
+<p>Each test ran alone in the Query SQL box.</p>
+<p><strong>Step 7 · Reuse loan ID L101: rejected.</strong></p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>duplicate key value violates unique constraint "loans_pkey"</code></p>
+<p><code>loans_pkey</code> is the name PostgreSQL gave the primary key of <code>loans</code>. SQLite's version of the same message is <code>UNIQUE constraint failed: loans.loan_id</code>.</p>
+<p><strong>Step 8 · A loan for borrower B99: rejected.</strong></p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>insert or update on table "loans" violates foreign key constraint "loans_borrower_id_fkey"</code></p>
+<p><img alt="The red Query Error box for Step 8." src="img/dbfiddle_error.png" /></p>
+<p>PostgreSQL checks foreign keys <strong>always</strong>: no <code>PRAGMA</code> is needed, and you cannot forget to switch the rule on.</p>
+<p><strong>Step 9 · A negative amount: rejected.</strong></p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>new row for relation "loans" violates check constraint "loans_amount_check"</code></p>
+<p><code>loans_amount_check</code> is the name PostgreSQL gave the rule <code>CHECK (amount &gt; 0)</code>.</p>
+<p><strong>Step 10 · Pooja's first loan: accepted.</strong> The insert, followed by a look at Pooja's loans, in the Query SQL box:</p>
+<p>The statement ran without an error; it returns no rows.</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>loan_id</th>
+<th>borrower_id</th>
+<th>amount</th>
+<th>purpose</th>
+<th>rate</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L119</td>
+<td>B12</td>
+<td>75</td>
+<td>Education</td>
+<td>10.0</td>
+<td>Active</td>
+</tr>
+</tbody>
+</table>
+<p>Then the insert line was moved to the bottom of the Schema SQL box, as the manual says, so it stays for Steps 11–17. The count query now gives:</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>borrowers</th>
+<th>loans</th>
+<th>states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>17</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<h3 id="steps-1113-first-queries">Steps 11–13 · First queries</h3>
+<p><strong>Step 11</strong> (<code>SELECT * FROM borrowers;</code>):</p>
+<p>Output (12 rows):</p>
+<table>
+<thead>
+<tr>
+<th>borrower_id</th>
+<th>name</th>
+<th>state</th>
+<th>age</th>
+<th>income_lakh</th>
+<th>occupation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>Asha Patil</td>
+<td>Maharashtra</td>
+<td>34</td>
+<td>4.8</td>
+<td>Farmer</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>Ravi Kumar</td>
+<td>Bihar</td>
+<td>29</td>
+<td>3.2</td>
+<td>Shopkeeper</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>Meena Iyer</td>
+<td>Tamil Nadu</td>
+<td>41</td>
+<td>9.5</td>
+<td>Teacher</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>Imran Shaikh</td>
+<td>Maharashtra</td>
+<td>38</td>
+<td>6.1</td>
+<td>Tailoring unit</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>Lakshmi Reddy</td>
+<td>Telangana</td>
+<td>45</td>
+<td>7.4</td>
+<td>Dairy farmer</td>
+</tr>
+<tr>
+<td>B06</td>
+<td>Gurpreet Singh</td>
+<td>Punjab</td>
+<td>52</td>
+<td>12.0</td>
+<td>Farmer</td>
+</tr>
+<tr>
+<td>B07</td>
+<td>Anita Das</td>
+<td>West Bengal</td>
+<td>27</td>
+<td>3.9</td>
+<td>Weaver</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>Suresh Yadav</td>
+<td>Uttar Pradesh</td>
+<td>36</td>
+<td>4.2</td>
+<td>Driver</td>
+</tr>
+<tr>
+<td>B09</td>
+<td>Fatima Khan</td>
+<td>Uttar Pradesh</td>
+<td>31</td>
+<td>5.0</td>
+<td>Beautician</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>Kiran Joshi</td>
+<td>Gujarat</td>
+<td>47</td>
+<td>10.8</td>
+<td>Trader</td>
+</tr>
+<tr>
+<td>B11</td>
+<td>Deepak Nair</td>
+<td>Kerala</td>
+<td>33</td>
+<td>8.6</td>
+<td>Software tester</td>
+</tr>
+<tr>
+<td>B12</td>
+<td>Pooja Sharma</td>
+<td>Rajasthan</td>
+<td>24</td>
+<td>2.6</td>
+<td>Student</td>
+</tr>
+</tbody>
+</table>
+<p>PostgreSQL shows <code>NUMERIC(4,1)</code> values with their one decimal, so Gurpreet Singh's income is <code>12.0</code>, not <code>12</code>.</p>
+<p><strong>Step 12</strong> (income above ₹6 lakh, highest first):</p>
+<p>Output (6 rows):</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>state</th>
+<th>income_lakh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gurpreet Singh</td>
+<td>Punjab</td>
+<td>12.0</td>
+</tr>
+<tr>
+<td>Kiran Joshi</td>
+<td>Gujarat</td>
+<td>10.8</td>
+</tr>
+<tr>
+<td>Meena Iyer</td>
+<td>Tamil Nadu</td>
+<td>9.5</td>
+</tr>
+<tr>
+<td>Deepak Nair</td>
+<td>Kerala</td>
+<td>8.6</td>
+</tr>
+<tr>
+<td>Lakshmi Reddy</td>
+<td>Telangana</td>
+<td>7.4</td>
+</tr>
+<tr>
+<td>Imran Shaikh</td>
+<td>Maharashtra</td>
+<td>6.1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 13</strong> (the solution: <code>SELECT name, age FROM borrowers WHERE age &gt; 40 ORDER BY age DESC;</code>):</p>
+<p>Output (4 rows):</p>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>age</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gurpreet Singh</td>
+<td>52</td>
+</tr>
+<tr>
+<td>Kiran Joshi</td>
+<td>47</td>
+</tr>
+<tr>
+<td>Lakshmi Reddy</td>
+<td>45</td>
+</tr>
+<tr>
+<td>Meena Iyer</td>
+<td>41</td>
+</tr>
+</tbody>
+</table>
+<h3 id="steps-1416-group-by-and-the-managers-question">Steps 14–16 · GROUP BY and the manager's question</h3>
+<p><strong>Step 14</strong>, with <code>ORDER BY purpose</code> added so the order is fixed (PostgreSQL does not promise any order for groups without it):</p>
+<p>Output (5 rows):</p>
+<table>
+<thead>
+<tr>
+<th>purpose</th>
+<th>n_loans</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agriculture</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Housing</td>
+<td>2</td>
+</tr>
+<tr>
+<td>MSME</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Vehicle</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 15</strong> written exactly like the SQLite solution, <code>SELECT state, AVG(income_lakh) FROM borrowers GROUP BY state</code> (plus <code>ORDER BY state</code>):</p>
+<p>Output (10 rows):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>avg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bihar</td>
+<td>3.2000000000000000</td>
+</tr>
+<tr>
+<td>Gujarat</td>
+<td>10.8000000000000000</td>
+</tr>
+<tr>
+<td>Kerala</td>
+<td>8.6000000000000000</td>
+</tr>
+<tr>
+<td>Maharashtra</td>
+<td>5.4500000000000000</td>
+</tr>
+<tr>
+<td>Punjab</td>
+<td>12.0000000000000000</td>
+</tr>
+<tr>
+<td>Rajasthan</td>
+<td>2.6000000000000000</td>
+</tr>
+<tr>
+<td>Tamil Nadu</td>
+<td>9.5000000000000000</td>
+</tr>
+<tr>
+<td>Telangana</td>
+<td>7.4000000000000000</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>4.6000000000000000</td>
+</tr>
+<tr>
+<td>West Bengal</td>
+<td>3.9000000000000000</td>
+</tr>
+</tbody>
+</table>
+<p>The numbers are right; PostgreSQL just prints exact decimals, and calls an unnamed average <code>avg</code>. The tidy version, <code>SELECT state, ROUND(AVG(income_lakh), 2) AS avg_income_lakh FROM borrowers GROUP BY state ORDER BY state;</code>:</p>
+<p>Output (10 rows):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>avg_income_lakh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bihar</td>
+<td>3.20</td>
+</tr>
+<tr>
+<td>Gujarat</td>
+<td>10.80</td>
+</tr>
+<tr>
+<td>Kerala</td>
+<td>8.60</td>
+</tr>
+<tr>
+<td>Maharashtra</td>
+<td>5.45</td>
+</tr>
+<tr>
+<td>Punjab</td>
+<td>12.00</td>
+</tr>
+<tr>
+<td>Rajasthan</td>
+<td>2.60</td>
+</tr>
+<tr>
+<td>Tamil Nadu</td>
+<td>9.50</td>
+</tr>
+<tr>
+<td>Telangana</td>
+<td>7.40</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>4.60</td>
+</tr>
+<tr>
+<td>West Bengal</td>
+<td>3.90</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 16</strong>, the manager's question. The query ran with <code>ORDER BY avg_loan_k DESC, b.state</code>: the extra <code>b.state</code> only decides the order of states with equal averages, and there are none here, so the result is the same as the manual's query.</p>
+<p>Output (10 rows):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>n_loans</th>
+<th>avg_loan_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Punjab</td>
+<td>1</td>
+<td>650.0</td>
+</tr>
+<tr>
+<td>Tamil Nadu</td>
+<td>1</td>
+<td>400.0</td>
+</tr>
+<tr>
+<td>Kerala</td>
+<td>1</td>
+<td>350.0</td>
+</tr>
+<tr>
+<td>Gujarat</td>
+<td>2</td>
+<td>330.0</td>
+</tr>
+<tr>
+<td>Maharashtra</td>
+<td>4</td>
+<td>187.5</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>3</td>
+<td>166.7</td>
+</tr>
+<tr>
+<td>Telangana</td>
+<td>2</td>
+<td>137.5</td>
+</tr>
+<tr>
+<td>Bihar</td>
+<td>1</td>
+<td>80.0</td>
+</tr>
+<tr>
+<td>Rajasthan</td>
+<td>1</td>
+<td>75.0</td>
+</tr>
+<tr>
+<td>West Bengal</td>
+<td>1</td>
+<td>60.0</td>
+</tr>
+</tbody>
+</table>
+<p>The same ten states and the same averages as the SQLite run (Part 6): Punjab first with <strong>one</strong> loan.</p>
+<h3 id="step-17-change-one-thing">Step 17 · Change one thing</h3>
+<p>Change (a), <code>WHERE l.status = 'Active'</code> before <code>GROUP BY</code>:</p>
+<p>Output (7 rows):</p>
+<table>
+<thead>
+<tr>
+<th>state</th>
+<th>n_loans</th>
+<th>avg_loan_k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gujarat</td>
+<td>1</td>
+<td>520.0</td>
+</tr>
+<tr>
+<td>Tamil Nadu</td>
+<td>1</td>
+<td>400.0</td>
+</tr>
+<tr>
+<td>Kerala</td>
+<td>1</td>
+<td>350.0</td>
+</tr>
+<tr>
+<td>Maharashtra</td>
+<td>2</td>
+<td>240.0</td>
+</tr>
+<tr>
+<td>Uttar Pradesh</td>
+<td>2</td>
+<td>195.0</td>
+</tr>
+<tr>
+<td>Telangana</td>
+<td>1</td>
+<td>180.0</td>
+</tr>
+<tr>
+<td>Rajasthan</td>
+<td>1</td>
+<td>75.0</td>
+</tr>
+</tbody>
+</table>
+<p>Seven states, as in SQLite: Punjab, Bihar and West Bengal drop out because none of their loans is Active.</p>
+<h3 id="common-errors-on-db-fiddle-real-output">Common errors on DB Fiddle (real output)</h3>
+<p><strong>Loans above borrowers in the Schema SQL box</strong> (Step 5 pasted before Step 4). The count query still ran:</p>
+<p>The Schema SQL box fails with the error <code>insert or update on table "loans" violates foreign key constraint "loans_borrower_id_fkey"</code></p>
+<p>The first statement that failed: <code>INSERT INTO loans VALUES('L101', 'B01', 150, 'Agriculture', 7.0, 'Repaid');</code></p>
+<p>Every later statement in the same transaction then fails with <code>current transaction is aborted, commands ignored until end of transaction block</code>.</p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>borrowers</th>
+<th>loans</th>
+<th>states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The first loan (L101, for B01) failed the foreign key because B01 was not there yet. Inside <code>BEGIN … COMMIT</code>, PostgreSQL then refuses everything until the transaction ends, so <strong>no</strong> loan went in (0 loans), while the borrowers, in their own transaction, did (12). The transaction protected the table from a half-load, exactly as in SQLite.</p>
+<p><strong>A CREATE TABLE pasted twice</strong> in the Schema SQL box:</p>
+<p>The Schema SQL box fails with the error <code>relation "borrowers" already exists</code></p>
+<p>The first statement that failed: <code>CREATE TABLE borrowers(</code></p>
+<p>Output (1 row):</p>
+<table>
+<thead>
+<tr>
+<th>borrowers</th>
+<th>loans</th>
+<th>states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>16</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<p>Harmless: the first table is there and the rest of the box ran.</p>
+<p><strong>A misspelt table name</strong> (<code>SELECT * FROM loan;</code>):</p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>relation "loan" does not exist</code></p>
+<p><strong>Text in double quotes</strong> (<code>WHERE status = "Default"</code>):</p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>column "Default" does not exist</code></p>
+<p>PostgreSQL reads <code>"Default"</code> as the name of a column. Text goes in single quotes.</p>
+<p><strong>An aggregate without GROUP BY</strong> (<code>SELECT state, AVG(income_lakh) AS avg_income_lakh FROM borrowers;</code>):</p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>column "borrowers.state" must appear in the GROUP BY clause or be used in an aggregate function</code></p>
+<p>This is the <em>silent</em> mistake of the SQLite section above. SQLite answers with a misleading row; PostgreSQL <strong>refuses</strong> the query and says why. A refusal is better than a wrong number.</p>
+<p><strong>A missing semicolon</strong> between two queries:</p>
+<p>DB Fiddle shows a red box: <strong>Query Error:</strong> <code>syntax error at or near "SELECT"</code></p>
+<h3 id="answers-that-change-on-db-fiddle">Answers that change on DB Fiddle</h3>
+<p>The checkpoint answers above hold on DB Fiddle too, with these notes:</p>
+<ul>
+<li><strong>Checkpoint 4.</strong> In PostgreSQL the decimal type for income or interest rates is <code>NUMERIC</code> (exact), not <code>REAL</code>.</li>
+<li><strong>Checkpoint 8.</strong> Same answer. On DB Fiddle the rule cannot be switched off by mistake, because PostgreSQL always checks foreign keys.</li>
+<li><strong>Checkpoint 10.</strong> Without <code>ORDER BY</code>, PostgreSQL may return the same four rows in a different order from SQLite, and the order can change between runs. Only <code>ORDER BY</code> fixes it.</li>
+</ul>
 <h2 id="db-browser-jupyter-and-the-website-what-looks-different">DB Browser, Jupyter and the website: what looks different</h2>
 <ul>
 <li><strong>Messages.</strong> DB Browser writes <code>Execution finished with errors.</code> then <code>Result: UNIQUE constraint failed: loans.loan_id</code>, then <code>At line 1:</code> and your statement. Python raises <code>sqlite3.IntegrityError: UNIQUE constraint failed: loans.loan_id</code>. The website writes <code>SQLite says: UNIQUE constraint failed: loans.loan_id</code>. The message itself is the same in all three.</li>
 <li><strong>Decimals.</strong> <code>ROUND(AVG(l.amount), 1)</code> gives <code>650.0</code> in DB Browser and Python; this report prints it as <code>650</code>. Long decimals such as <code>5.449999999999999</code> are binary rounding, not an error.</li>
 <li><strong>Saving.</strong> DB Browser keeps changes in memory until you click <strong>Write Changes</strong>; closing without it loses them. Python with <code>isolation_level=None</code> writes each committed change to <code>loans.db</code> at once.</li>
 <li><strong>The website</strong> runs its own database inside your browser: <strong>Start again with an empty database</strong> wipes it. Your real work is the <code>loans.db</code> file.</li>
+<li><strong>DB Fiddle</strong> runs PostgreSQL 16 on its server and starts from an empty database on every Run. Errors appear in a red <strong>Query Error</strong> box (or a schema error for the left box) with PostgreSQL's wording, and they hide the other results of that run. Averages print with 16 decimals unless you use <code>ROUND</code>. Your real work is the text in the two boxes and the link from <strong>Save</strong>.</li>
 </ul></main>
 </td></tr></tbody></table></body></html>

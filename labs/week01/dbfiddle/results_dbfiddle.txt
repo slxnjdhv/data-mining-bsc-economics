@@ -1,0 +1,335 @@
+l1_s1
+Q1 borrower_id ¦ name ¦ state ¦ age ¦ income_lakh ¦ occupation
+#####
+l1_s2
+Q1 loan_id ¦ borrower_id ¦ amount ¦ purpose ¦ rate ¦ status
+#####
+l1_s3
+Q1 table_name
+borrowers
+loans
+states
+#####
+l1_s4
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 0 ¦ 0
+#####
+l1_s5
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 16 ¦ 0
+#####
+l1_s6
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 16 ¦ 10
+#####
+l1_s7
+Q1 ERR: duplicate key value violates unique constraint "loans_pkey"
+#####
+l1_s8
+Q1 ERR: insert or update on table "loans" violates foreign key constraint "loans_borrower_id_fkey"
+#####
+l1_s9
+Q1 ERR: new row for relation "loans" violates check constraint "loans_amount_check"
+#####
+l1_s10
+Q1
+Q2 loan_id ¦ borrower_id ¦ amount ¦ purpose ¦ rate ¦ status
+L119 ¦ B12 ¦ 75 ¦ Education ¦ 10.0 ¦ Active
+#####
+l1_s10b
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 17 ¦ 10
+#####
+l1_s11
+Q1 borrower_id ¦ name ¦ state ¦ age ¦ income_lakh ¦ occupation
+B01 ¦ Asha Patil ¦ Maharashtra ¦ 34 ¦ 4.8 ¦ Farmer
+B02 ¦ Ravi Kumar ¦ Bihar ¦ 29 ¦ 3.2 ¦ Shopkeeper
+B03 ¦ Meena Iyer ¦ Tamil Nadu ¦ 41 ¦ 9.5 ¦ Teacher
+B04 ¦ Imran Shaikh ¦ Maharashtra ¦ 38 ¦ 6.1 ¦ Tailoring unit
+B05 ¦ Lakshmi Reddy ¦ Telangana ¦ 45 ¦ 7.4 ¦ Dairy farmer
+B06 ¦ Gurpreet Singh ¦ Punjab ¦ 52 ¦ 12.0 ¦ Farmer
+B07 ¦ Anita Das ¦ West Bengal ¦ 27 ¦ 3.9 ¦ Weaver
+B08 ¦ Suresh Yadav ¦ Uttar Pradesh ¦ 36 ¦ 4.2 ¦ Driver
+B09 ¦ Fatima Khan ¦ Uttar Pradesh ¦ 31 ¦ 5.0 ¦ Beautician
+B10 ¦ Kiran Joshi ¦ Gujarat ¦ 47 ¦ 10.8 ¦ Trader
+B11 ¦ Deepak Nair ¦ Kerala ¦ 33 ¦ 8.6 ¦ Software tester
+B12 ¦ Pooja Sharma ¦ Rajasthan ¦ 24 ¦ 2.6 ¦ Student
+#####
+l1_s12
+Q1 name ¦ state ¦ income_lakh
+Gurpreet Singh ¦ Punjab ¦ 12.0
+Kiran Joshi ¦ Gujarat ¦ 10.8
+Meena Iyer ¦ Tamil Nadu ¦ 9.5
+Deepak Nair ¦ Kerala ¦ 8.6
+Lakshmi Reddy ¦ Telangana ¦ 7.4
+Imran Shaikh ¦ Maharashtra ¦ 6.1
+#####
+l1_s13
+Q1 name ¦ age
+Gurpreet Singh ¦ 52
+Kiran Joshi ¦ 47
+Lakshmi Reddy ¦ 45
+Meena Iyer ¦ 41
+#####
+l1_s14
+Q1 purpose ¦ n_loans
+Agriculture ¦ 5
+Education ¦ 3
+Housing ¦ 2
+MSME ¦ 5
+Vehicle ¦ 2
+#####
+l1_s15raw
+Q1 state ¦ avg
+Bihar ¦ 3.2000000000000000
+Gujarat ¦ 10.8000000000000000
+Kerala ¦ 8.6000000000000000
+Maharashtra ¦ 5.4500000000000000
+Punjab ¦ 12.0000000000000000
+Rajasthan ¦ 2.6000000000000000
+Tamil Nadu ¦ 9.5000000000000000
+Telangana ¦ 7.4000000000000000
+Uttar Pradesh ¦ 4.6000000000000000
+West Bengal ¦ 3.9000000000000000
+#####
+l1_s15
+Q1 state ¦ avg_income_lakh
+Bihar ¦ 3.20
+Gujarat ¦ 10.80
+Kerala ¦ 8.60
+Maharashtra ¦ 5.45
+Punjab ¦ 12.00
+Rajasthan ¦ 2.60
+Tamil Nadu ¦ 9.50
+Telangana ¦ 7.40
+Uttar Pradesh ¦ 4.60
+West Bengal ¦ 3.90
+#####
+l1_s16
+Q1 state ¦ n_loans ¦ avg_loan_k
+Punjab ¦ 1 ¦ 650.0
+Tamil Nadu ¦ 1 ¦ 400.0
+Kerala ¦ 1 ¦ 350.0
+Gujarat ¦ 2 ¦ 330.0
+Maharashtra ¦ 4 ¦ 187.5
+Uttar Pradesh ¦ 3 ¦ 166.7
+Telangana ¦ 2 ¦ 137.5
+Bihar ¦ 1 ¦ 80.0
+Rajasthan ¦ 1 ¦ 75.0
+West Bengal ¦ 1 ¦ 60.0
+#####
+l1_s17a
+Q1 state ¦ n_loans ¦ avg_loan_k
+Gujarat ¦ 1 ¦ 520.0
+Tamil Nadu ¦ 1 ¦ 400.0
+Kerala ¦ 1 ¦ 350.0
+Maharashtra ¦ 2 ¦ 240.0
+Uttar Pradesh ¦ 2 ¦ 195.0
+Telangana ¦ 1 ¦ 180.0
+Rajasthan ¦ 1 ¦ 75.0
+#####
+l1_e_order
+SCHEMA_ERR: insert or update on table "loans" violates foreign key constraint "loans_borrower_id_fkey" (x1) || current transaction is aborted, commands ignored until end of transaction block (x15)
+FIRST_FAILED: INSERT INTO loans VALUES('L101', 'B01', 150, 'Agriculture', 7.0, 'Repaid');
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 0 ¦ 0
+#####
+l1_e_twice
+SCHEMA_ERR: relation "borrowers" already exists (x1)
+FIRST_FAILED: CREATE TABLE borrowers(
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 16 ¦ 10
+#####
+l1_e_typo
+Q1 ERR: relation "loan" does not exist
+#####
+l1_e_dquote
+Q1 ERR: column "Default" does not exist
+#####
+l1_e_nogroup
+Q1 ERR: column "borrowers.state" must appear in the GROUP BY clause or be used in an aggregate function
+#####
+l1_e_semicolon
+Q1 ERR: syntax error at or near "SELECT"
+#####
+l2_p1
+Q1 count
+16
+#####
+l2_p2
+Q1 count
+17
+#####
+l2_p3
+Q1 count
+192
+#####
+l2_p4
+Q1 count
+1
+#####
+l2_p2rows
+Q1 borrower_id ¦ name ¦ loan_id ¦ amount
+B01 ¦ Asha Patil ¦ L101 ¦ 150
+B01 ¦ Asha Patil ¦ L102 ¦ 220
+B02 ¦ Ravi Kumar ¦ L103 ¦ 80
+B03 ¦ Meena Iyer ¦ L104 ¦ 400
+B04 ¦ Imran Shaikh ¦ L105 ¦ 260
+B04 ¦ Imran Shaikh ¦ L106 ¦ 120
+B05 ¦ Lakshmi Reddy ¦ L107 ¦ 180
+B05 ¦ Lakshmi Reddy ¦ L116 ¦ 95
+B06 ¦ Gurpreet Singh ¦ L108 ¦ 650
+B07 ¦ Anita Das ¦ L109 ¦ 60
+B08 ¦ Suresh Yadav ¦ L110 ¦ 300
+B08 ¦ Suresh Yadav ¦ L115 ¦ 110
+B09 ¦ Fatima Khan ¦ L111 ¦ 90
+B10 ¦ Kiran Joshi ¦ L112 ¦ 520
+B10 ¦ Kiran Joshi ¦ L113 ¦ 140
+B11 ¦ Deepak Nair ¦ L114 ¦ 350
+B12 ¦ Pooja Sharma ¦ NULL ¦ NULL
+#####
+l2_ch01
+Q1 name ¦ state
+Asha Patil ¦ Maharashtra
+Imran Shaikh ¦ Maharashtra
+#####
+l2_ch02
+Q1 loan_id ¦ amount
+L102 ¦ 220
+L104 ¦ 400
+L105 ¦ 260
+L108 ¦ 650
+L110 ¦ 300
+L112 ¦ 520
+L114 ¦ 350
+#####
+l2_ch03
+Q1 n_default
+4
+#####
+l2_ch04
+Q1 purpose ¦ avg_amount
+Housing ¦ 460.0
+Agriculture ¦ 259.0
+Education ¦ 230.0
+Vehicle ¦ 220.0
+MSME ¦ 122.0
+#####
+l2_ch05
+Q1 purpose ¦ total
+Agriculture ¦ 1295
+Housing ¦ 920
+MSME ¦ 610
+#####
+l2_ch06
+Q1 borrower_id ¦ n
+B01 ¦ 2
+B04 ¦ 2
+B05 ¦ 2
+B08 ¦ 2
+B10 ¦ 2
+#####
+l2_ch07
+Q1 loan_id ¦ name ¦ amount
+L101 ¦ Asha Patil ¦ 150
+L102 ¦ Asha Patil ¦ 220
+L103 ¦ Ravi Kumar ¦ 80
+L104 ¦ Meena Iyer ¦ 400
+L105 ¦ Imran Shaikh ¦ 260
+L106 ¦ Imran Shaikh ¦ 120
+L107 ¦ Lakshmi Reddy ¦ 180
+L108 ¦ Gurpreet Singh ¦ 650
+L109 ¦ Anita Das ¦ 60
+L110 ¦ Suresh Yadav ¦ 300
+L111 ¦ Fatima Khan ¦ 90
+L112 ¦ Kiran Joshi ¦ 520
+L113 ¦ Kiran Joshi ¦ 140
+L114 ¦ Deepak Nair ¦ 350
+L115 ¦ Suresh Yadav ¦ 110
+L116 ¦ Lakshmi Reddy ¦ 95
+#####
+l2_ch08
+Q1 state ¦ default_rate
+Bihar ¦ 1.00
+Gujarat ¦ 0.00
+Kerala ¦ 0.00
+Maharashtra ¦ 0.00
+Punjab ¦ 0.00
+Tamil Nadu ¦ 0.00
+Telangana ¦ 0.50
+Uttar Pradesh ¦ 0.33
+West Bengal ¦ 1.00
+#####
+l2_ch09
+Q1 name
+Pooja Sharma
+#####
+l2_ch10
+Q1 state ¦ total
+Maharashtra ¦ 750
+Gujarat ¦ 660
+Punjab ¦ 650
+Uttar Pradesh ¦ 500
+#####
+l2_ch11
+Q1 purpose ¦ defaults
+MSME ¦ 2
+#####
+l2_ch12
+Q1 region ¦ total
+West ¦ 1410
+South ¦ 1025
+North ¦ 650
+Central ¦ 500
+East ¦ 140
+#####
+l2_ch03_noalias
+Q1 count
+4
+#####
+l2_ch04_raw
+Q1 purpose ¦ avg_amount
+Housing ¦ 460.0000000000000000
+Agriculture ¦ 259.0000000000000000
+Education ¦ 230.0000000000000000
+Vehicle ¦ 220.0000000000000000
+MSME ¦ 122.0000000000000000
+#####
+l2_ch10_all
+Q1 state ¦ total
+Maharashtra ¦ 750
+Gujarat ¦ 660
+Punjab ¦ 650
+Uttar Pradesh ¦ 500
+Tamil Nadu ¦ 400
+Kerala ¦ 350
+Telangana ¦ 275
+Bihar ¦ 80
+West Bengal ¦ 60
+#####
+l2_e_ambiguous
+Q1 ERR: column reference "borrower_id" is ambiguous
+#####
+l2_e_aggwhere
+Q1 ERR: aggregate functions are not allowed in WHERE
+#####
+l2_e_alias
+Q1 ERR: missing FROM-clause entry for table "l"
+#####
+l2_e_eqnull
+Q1 name
+#####
+l2_e_noon
+Q1 region ¦ total
+South ¦ 11175
+East ¦ 7450
+West ¦ 7450
+North ¦ 7450
+Central ¦ 3725
+#####
+l2_e_lower
+Q1 name
+
+#####
+l2_e_joinnoon
+Q1 ERR: syntax error at or near "GROUP"

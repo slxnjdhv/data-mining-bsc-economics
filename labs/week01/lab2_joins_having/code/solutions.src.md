@@ -19,6 +19,8 @@ The website's **Check** button compares your rows with the model solution's rows
 
 All names, places and amounts are **fictional**.
 
+**Did the lab on DB Fiddle?** Every query was also run on **DB Fiddle with PostgreSQL 16** (www.db-fiddle.com, 1 December 2026), on the same 16-loan database. Those real outputs are in the section *The same lab on DB Fiddle (PostgreSQL 16)* near the end. Every count, total and rate agrees with the SQLite run; only column names, decimals, row order and error wording differ.
+
 ## Part 1 · Predict the row counts
 
 {{T:part1_row_counts.csv}}
@@ -274,3 +276,134 @@ The four defaults are all small loans (₹60–110 thousand) to people in inform
 3. **`no such column: l.amount`**: the alias `l` was used but never defined. Write `FROM loans l`.
 4. **`= NULL`** runs with no error but returns 0 rows. Use `IS NULL`.
 5. **Forgetting an `ON`** runs with no error and inflates every total (Checkpoint 10). Always check the row count after a join.
+
+## The same lab on DB Fiddle (PostgreSQL 16)
+
+Every query below ran on **www.db-fiddle.com**, **Database: PostgreSQL v16** (server 16.11), on 1 December 2026. The Schema SQL box held `data/week01_society_postgres.sql` (12 borrowers, 16 loans, 10 states, **no** L119); the Query SQL box held one query at a time. The answers were copied from DB Fiddle's replies by a script and checked against them, not typed by hand.
+
+Some solutions have an extra `ORDER BY`, an `AS` name or a `ROUND`: PostgreSQL does not promise any row order without `ORDER BY`, names unnamed columns `count` or `avg`, and prints averages with 16 decimals. None of these changes a number.
+
+### Part 1 · Predict the row counts
+
+| # | Query | DB Fiddle |
+| --- | --- | --- |
+| 1 | INNER JOIN borrowers–loans | {{F:l2_p1:v}} |
+| 2 | LEFT JOIN borrowers–loans | {{F:l2_p2:v}} |
+| 3 | CROSS JOIN | {{F:l2_p3:v}} |
+| 4 | LEFT JOIN … `WHERE l.loan_id IS NULL` | {{F:l2_p4:v}} |
+
+The LEFT JOIN rows, to see where the 17th row comes from:
+
+{{F:l2_p2rows}}
+
+### Part 2 · The twelve challenges
+
+**Challenge 1** (`SELECT name, state FROM borrowers WHERE state = 'Maharashtra';`)
+
+{{F:l2_ch01}}
+
+**Challenge 2** (`SELECT loan_id, amount FROM loans WHERE amount > 200;`)
+
+{{F:l2_ch02}}
+
+**Challenge 3**, with the alias of Checkpoint 3 (`SELECT COUNT(*) AS n_default FROM loans WHERE status = 'Default';`)
+
+{{F:l2_ch03}}
+
+Without `AS n_default`, PostgreSQL calls the column `count`:
+
+{{F:l2_ch03_noalias}}
+
+**Challenge 4**, with `ROUND`:
+
+```sql
+SELECT purpose, ROUND(AVG(amount), 1) AS avg_amount
+FROM loans
+GROUP BY purpose
+ORDER BY avg_amount DESC;
+```
+
+{{F:l2_ch04}}
+
+The same query without `ROUND`: right numbers, long decimals.
+
+{{F:l2_ch04_raw}}
+
+**Challenge 5** (plus `ORDER BY purpose`)
+
+{{F:l2_ch05}}
+
+**Challenge 6** (plus `ORDER BY borrower_id`)
+
+{{F:l2_ch06}}
+
+**Challenge 7** (plus `ORDER BY l.loan_id`): 16 rows, one per loan.
+
+{{F:l2_ch07}}
+
+**Challenge 8**, with `ROUND(…, 2)` and `ORDER BY b.state`:
+
+```sql
+SELECT b.state,
+       ROUND(AVG(CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END), 2) AS default_rate
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+GROUP BY b.state
+ORDER BY b.state;
+```
+
+{{F:l2_ch08}}
+
+Bihar and West Bengal show a rate of 1.00 from **one** loan each (Checkpoint 7).
+
+**Challenge 9**
+
+{{F:l2_ch09}}
+
+**Challenge 10** (plus `ORDER BY total DESC`)
+
+{{F:l2_ch10}}
+
+All the state totals, for comparison: Tamil Nadu's 400 is not *above* 400.
+
+{{F:l2_ch10_all}}
+
+**Challenge 11**
+
+{{F:l2_ch11}}
+
+**Challenge 12**
+
+{{F:l2_ch12}}
+
+### Common errors on DB Fiddle (real output)
+
+**Unqualified `borrower_id` in a join:**
+
+{{F:l2_e_ambiguous}}
+
+**`SUM` in `WHERE`:**
+
+{{F:l2_e_aggwhere}}
+
+**An alias that was never defined** (`SELECT l.amount FROM loans;`):
+
+{{F:l2_e_alias}}
+
+**`= NULL` instead of `IS NULL`**: no error, and no rows. The silent mistake is the same in PostgreSQL.
+
+{{F:l2_e_eqnull}}
+
+**Lower-case text** (`WHERE state = 'maharashtra'`): no error, no rows.
+
+{{F:l2_e_lower}}
+
+**Checkpoint 10 on DB Fiddle.** In PostgreSQL, a `JOIN` with its `ON` left out is not run at all:
+
+{{F:l2_e_joinnoon}}
+
+That is safer than SQLite, which quietly pairs every row with every row. The trap still exists if you write `CROSS JOIN` (or list two tables with a comma and no condition). With `CROSS JOIN states s` in Challenge 12, each loan is counted once **per state in its region**:
+
+{{F:l2_e_noon}}
+
+These totals add up to 37,250, ten times the true 3,725, exactly as in the SQLite run: every loan was paired with all 10 states.

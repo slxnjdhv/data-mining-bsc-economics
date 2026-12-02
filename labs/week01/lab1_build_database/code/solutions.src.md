@@ -19,6 +19,8 @@ The first command rebuilds `outputs/loans.db`, every CSV, the chart and `outputs
 
 All names, places and amounts are **fictional**.
 
+**Did the lab on DB Fiddle?** The whole lab was also run on **DB Fiddle with PostgreSQL 16** (www.db-fiddle.com, 1 December 2026). Its real outputs, step by step, are in the section *The same lab on DB Fiddle (PostgreSQL 16)* near the end. Every number agrees with the SQLite run below; only the error wording, decimals and row order differ, and that section explains each difference.
+
 ## Part 1 · Your empty database
 
 A new database file has no tables. The script starts by deleting any old `loans.db`, connecting, and switching the foreign-key rule on:
@@ -31,6 +33,8 @@ con.execute("PRAGMA foreign_keys = ON")
 **Why `PRAGMA foreign_keys = ON`?** For historical reasons SQLite does **not** check foreign keys unless you ask it to, on every new connection. DB Browser ticks this for you (Edit Pragmas tab); Python does not. The section *Common errors* below shows what goes wrong without it.
 
 **Checkpoint 1.** The answer is your own folder, for example `C:\Users\<you>\Documents\week01\loans.db`. Knowing where the file is matters because the database **is** that one file: you copy it, hand it in and push it to GitHub.
+
+On **DB Fiddle** there is no file on your computer. The database lives on DB Fiddle's server only while one Run lasts. Each new Run throws it away and builds it again from the Schema SQL box, so your real work is the **text in the two boxes** (and the link you get from **Save**).
 
 ## Part 2 · Create the tables (Steps 1–3)
 
@@ -395,9 +399,170 @@ SELECT state, AVG(income_lakh) AS avg_income_lakh FROM borrowers;
 
 SQLite returns **one row**: the average income of **all 12** borrowers (78.1 / 12 = 6.508), next to a state taken from one arbitrary row. It looks like "the average for Maharashtra", but it is not (Maharashtra's is 5.45, Step 15). Most other databases refuse this query; SQLite runs it, so always check that every column in `SELECT` that is not inside `COUNT`, `AVG`, `SUM`, `MIN` or `MAX` also appears in `GROUP BY`.
 
+## The same lab on DB Fiddle (PostgreSQL 16)
+
+Every step of the manual's DB Fiddle route was run on **www.db-fiddle.com** with **Database: PostgreSQL v16** (server version 16.11) on 1 December 2026. The answers below were copied from DB Fiddle's replies by a script and checked against them, not typed by hand. The PostgreSQL setup script (Steps 1–6 in one file) is `data/week01_society_postgres.sql`.
+
+How each run was set up, exactly as the manual asks:
+
+- the **Schema SQL** box held the building steps done so far (Steps 1–6, and from Step 10 on also Pooja's loan L119);
+- the **Query SQL** box held only the step being tested;
+- every Run started again from an empty database, so the test inserts of Steps 7–9 never stayed.
+
+![The DB Fiddle screen during Step 16: Schema SQL on the left, Query SQL on the right, the answer in the Results panel.](img/dbfiddle_result.png)
+
+### Steps 1–3 · Create the tables
+
+In PostgreSQL the two decimal columns are `NUMERIC(4,1)` instead of `REAL` (see the manual, Step 1). After Step 1, with `SELECT * FROM borrowers;` in the Query SQL box:
+
+{{F:l1_s1}}
+
+After Step 2, `SELECT * FROM loans;`:
+
+{{F:l1_s2}}
+
+After Step 3, the list of tables (`information_schema.tables` is PostgreSQL's own catalogue of tables):
+
+{{F:l1_s3}}
+
+### Steps 4–6 · Insert the data
+
+The count query after each step, with the inserts added at the bottom of the Schema SQL box. `BEGIN … COMMIT` works in the Schema SQL box as it does in SQLite.
+
+After Step 4:
+
+{{F:l1_s4}}
+
+After Step 5:
+
+{{F:l1_s5}}
+
+After Step 6:
+
+{{F:l1_s6}}
+
+### Steps 7–10 · Try to break the rules
+
+Each test ran alone in the Query SQL box.
+
+**Step 7 · Reuse loan ID L101: rejected.**
+
+{{F:l1_s7}}
+
+`loans_pkey` is the name PostgreSQL gave the primary key of `loans`. SQLite's version of the same message is `UNIQUE constraint failed: loans.loan_id`.
+
+**Step 8 · A loan for borrower B99: rejected.**
+
+{{F:l1_s8}}
+
+![The red Query Error box for Step 8.](img/dbfiddle_error.png)
+
+PostgreSQL checks foreign keys **always**: no `PRAGMA` is needed, and you cannot forget to switch the rule on.
+
+**Step 9 · A negative amount: rejected.**
+
+{{F:l1_s9}}
+
+`loans_amount_check` is the name PostgreSQL gave the rule `CHECK (amount > 0)`.
+
+**Step 10 · Pooja's first loan: accepted.** The insert, followed by a look at Pooja's loans, in the Query SQL box:
+
+{{F:l1_s10}}
+
+Then the insert line was moved to the bottom of the Schema SQL box, as the manual says, so it stays for Steps 11–17. The count query now gives:
+
+{{F:l1_s10b}}
+
+### Steps 11–13 · First queries
+
+**Step 11** (`SELECT * FROM borrowers;`):
+
+{{F:l1_s11}}
+
+PostgreSQL shows `NUMERIC(4,1)` values with their one decimal, so Gurpreet Singh's income is `12.0`, not `12`.
+
+**Step 12** (income above ₹6 lakh, highest first):
+
+{{F:l1_s12}}
+
+**Step 13** (the solution: `SELECT name, age FROM borrowers WHERE age > 40 ORDER BY age DESC;`):
+
+{{F:l1_s13}}
+
+### Steps 14–16 · GROUP BY and the manager's question
+
+**Step 14**, with `ORDER BY purpose` added so the order is fixed (PostgreSQL does not promise any order for groups without it):
+
+{{F:l1_s14}}
+
+**Step 15** written exactly like the SQLite solution, `SELECT state, AVG(income_lakh) FROM borrowers GROUP BY state` (plus `ORDER BY state`):
+
+{{F:l1_s15raw}}
+
+The numbers are right; PostgreSQL just prints exact decimals, and calls an unnamed average `avg`. The tidy version, `SELECT state, ROUND(AVG(income_lakh), 2) AS avg_income_lakh FROM borrowers GROUP BY state ORDER BY state;`:
+
+{{F:l1_s15}}
+
+**Step 16**, the manager's question. The query ran with `ORDER BY avg_loan_k DESC, b.state`: the extra `b.state` only decides the order of states with equal averages, and there are none here, so the result is the same as the manual's query.
+
+{{F:l1_s16}}
+
+The same ten states and the same averages as the SQLite run (Part 6): Punjab first with **one** loan.
+
+### Step 17 · Change one thing
+
+Change (a), `WHERE l.status = 'Active'` before `GROUP BY`:
+
+{{F:l1_s17a}}
+
+Seven states, as in SQLite: Punjab, Bihar and West Bengal drop out because none of their loans is Active.
+
+### Common errors on DB Fiddle (real output)
+
+**Loans above borrowers in the Schema SQL box** (Step 5 pasted before Step 4). The count query still ran:
+
+{{F:l1_e_order}}
+
+The first loan (L101, for B01) failed the foreign key because B01 was not there yet. Inside `BEGIN … COMMIT`, PostgreSQL then refuses everything until the transaction ends, so **no** loan went in (0 loans), while the borrowers, in their own transaction, did (12). The transaction protected the table from a half-load, exactly as in SQLite.
+
+**A CREATE TABLE pasted twice** in the Schema SQL box:
+
+{{F:l1_e_twice}}
+
+Harmless: the first table is there and the rest of the box ran.
+
+**A misspelt table name** (`SELECT * FROM loan;`):
+
+{{F:l1_e_typo}}
+
+**Text in double quotes** (`WHERE status = "Default"`):
+
+{{F:l1_e_dquote}}
+
+PostgreSQL reads `"Default"` as the name of a column. Text goes in single quotes.
+
+**An aggregate without GROUP BY** (`SELECT state, AVG(income_lakh) AS avg_income_lakh FROM borrowers;`):
+
+{{F:l1_e_nogroup}}
+
+This is the *silent* mistake of the SQLite section above. SQLite answers with a misleading row; PostgreSQL **refuses** the query and says why. A refusal is better than a wrong number.
+
+**A missing semicolon** between two queries:
+
+{{F:l1_e_semicolon}}
+
+### Answers that change on DB Fiddle
+
+The checkpoint answers above hold on DB Fiddle too, with these notes:
+
+- **Checkpoint 4.** In PostgreSQL the decimal type for income or interest rates is `NUMERIC` (exact), not `REAL`.
+- **Checkpoint 8.** Same answer. On DB Fiddle the rule cannot be switched off by mistake, because PostgreSQL always checks foreign keys.
+- **Checkpoint 10.** Without `ORDER BY`, PostgreSQL may return the same four rows in a different order from SQLite, and the order can change between runs. Only `ORDER BY` fixes it.
+
 ## DB Browser, Jupyter and the website: what looks different
 
 - **Messages.** DB Browser writes `Execution finished with errors.` then `Result: UNIQUE constraint failed: loans.loan_id`, then `At line 1:` and your statement. Python raises `sqlite3.IntegrityError: UNIQUE constraint failed: loans.loan_id`. The website writes `SQLite says: UNIQUE constraint failed: loans.loan_id`. The message itself is the same in all three.
 - **Decimals.** `ROUND(AVG(l.amount), 1)` gives `650.0` in DB Browser and Python; this report prints it as `650`. Long decimals such as `5.449999999999999` are binary rounding, not an error.
 - **Saving.** DB Browser keeps changes in memory until you click **Write Changes**; closing without it loses them. Python with `isolation_level=None` writes each committed change to `loans.db` at once.
 - **The website** runs its own database inside your browser: **Start again with an empty database** wipes it. Your real work is the `loans.db` file.
+- **DB Fiddle** runs PostgreSQL 16 on its server and starts from an empty database on every Run. Errors appear in a red **Query Error** box (or a schema error for the left box) with PostgreSQL's wording, and they hide the other results of that run. Averages print with 16 decimals unless you use `ROUND`. Your real work is the text in the two boxes and the link from **Save**.

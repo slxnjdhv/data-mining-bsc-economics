@@ -19,6 +19,8 @@ The website's **Check** button compares your rows with the model solution's rows
 
 All names, places and amounts are **fictional**.
 
+**Did the lab on DB Fiddle?** Every query was also run on **DB Fiddle with PostgreSQL 16** (www.db-fiddle.com, 1 December 2026), on the same 16-loan database. Those real outputs are in the section *The same lab on DB Fiddle (PostgreSQL 16)* near the end. Every count, total and rate agrees with the SQLite run; only column names, decimals, row order and error wording differ.
+
 ## Part 1 · Predict the row counts
 
 Output (4 rows):
@@ -465,3 +467,310 @@ Output (4 rows):
 3. **`no such column: l.amount`**: the alias `l` was used but never defined. Write `FROM loans l`.
 4. **`= NULL`** runs with no error but returns 0 rows. Use `IS NULL`.
 5. **Forgetting an `ON`** runs with no error and inflates every total (Checkpoint 10). Always check the row count after a join.
+
+## The same lab on DB Fiddle (PostgreSQL 16)
+
+Every query below ran on **www.db-fiddle.com**, **Database: PostgreSQL v16** (server 16.11), on 1 December 2026. The Schema SQL box held `data/week01_society_postgres.sql` (12 borrowers, 16 loans, 10 states, **no** L119); the Query SQL box held one query at a time. The answers were copied from DB Fiddle's replies by a script and checked against them, not typed by hand.
+
+Some solutions have an extra `ORDER BY`, an `AS` name or a `ROUND`: PostgreSQL does not promise any row order without `ORDER BY`, names unnamed columns `count` or `avg`, and prints averages with 16 decimals. None of these changes a number.
+
+### Part 1 · Predict the row counts
+
+| # | Query | DB Fiddle |
+| --- | --- | --- |
+| 1 | INNER JOIN borrowers–loans | 16 |
+| 2 | LEFT JOIN borrowers–loans | 17 |
+| 3 | CROSS JOIN | 192 |
+| 4 | LEFT JOIN … `WHERE l.loan_id IS NULL` | 1 |
+
+The LEFT JOIN rows, to see where the 17th row comes from:
+
+Output (17 rows):
+
+| borrower_id | name | loan_id | amount |
+| --- | --- | --- | --- |
+| B01 | Asha Patil | L101 | 150 |
+| B01 | Asha Patil | L102 | 220 |
+| B02 | Ravi Kumar | L103 | 80 |
+| B03 | Meena Iyer | L104 | 400 |
+| B04 | Imran Shaikh | L105 | 260 |
+| B04 | Imran Shaikh | L106 | 120 |
+| B05 | Lakshmi Reddy | L107 | 180 |
+| B05 | Lakshmi Reddy | L116 | 95 |
+| B06 | Gurpreet Singh | L108 | 650 |
+| B07 | Anita Das | L109 | 60 |
+| B08 | Suresh Yadav | L110 | 300 |
+| B08 | Suresh Yadav | L115 | 110 |
+| B09 | Fatima Khan | L111 | 90 |
+| B10 | Kiran Joshi | L112 | 520 |
+| B10 | Kiran Joshi | L113 | 140 |
+| B11 | Deepak Nair | L114 | 350 |
+| B12 | Pooja Sharma | NULL | NULL |
+
+
+### Part 2 · The twelve challenges
+
+**Challenge 1** (`SELECT name, state FROM borrowers WHERE state = 'Maharashtra';`)
+
+Output (2 rows):
+
+| name | state |
+| --- | --- |
+| Asha Patil | Maharashtra |
+| Imran Shaikh | Maharashtra |
+
+
+**Challenge 2** (`SELECT loan_id, amount FROM loans WHERE amount > 200;`)
+
+Output (7 rows):
+
+| loan_id | amount |
+| --- | --- |
+| L102 | 220 |
+| L104 | 400 |
+| L105 | 260 |
+| L108 | 650 |
+| L110 | 300 |
+| L112 | 520 |
+| L114 | 350 |
+
+
+**Challenge 3**, with the alias of Checkpoint 3 (`SELECT COUNT(*) AS n_default FROM loans WHERE status = 'Default';`)
+
+Output (1 row):
+
+| n_default |
+| --- |
+| 4 |
+
+
+Without `AS n_default`, PostgreSQL calls the column `count`:
+
+Output (1 row):
+
+| count |
+| --- |
+| 4 |
+
+
+**Challenge 4**, with `ROUND`:
+
+```sql
+SELECT purpose, ROUND(AVG(amount), 1) AS avg_amount
+FROM loans
+GROUP BY purpose
+ORDER BY avg_amount DESC;
+```
+
+Output (5 rows):
+
+| purpose | avg_amount |
+| --- | --- |
+| Housing | 460.0 |
+| Agriculture | 259.0 |
+| Education | 230.0 |
+| Vehicle | 220.0 |
+| MSME | 122.0 |
+
+
+The same query without `ROUND`: right numbers, long decimals.
+
+Output (5 rows):
+
+| purpose | avg_amount |
+| --- | --- |
+| Housing | 460.0000000000000000 |
+| Agriculture | 259.0000000000000000 |
+| Education | 230.0000000000000000 |
+| Vehicle | 220.0000000000000000 |
+| MSME | 122.0000000000000000 |
+
+
+**Challenge 5** (plus `ORDER BY purpose`)
+
+Output (3 rows):
+
+| purpose | total |
+| --- | --- |
+| Agriculture | 1295 |
+| Housing | 920 |
+| MSME | 610 |
+
+
+**Challenge 6** (plus `ORDER BY borrower_id`)
+
+Output (5 rows):
+
+| borrower_id | n |
+| --- | --- |
+| B01 | 2 |
+| B04 | 2 |
+| B05 | 2 |
+| B08 | 2 |
+| B10 | 2 |
+
+
+**Challenge 7** (plus `ORDER BY l.loan_id`): 16 rows, one per loan.
+
+Output (16 rows):
+
+| loan_id | name | amount |
+| --- | --- | --- |
+| L101 | Asha Patil | 150 |
+| L102 | Asha Patil | 220 |
+| L103 | Ravi Kumar | 80 |
+| L104 | Meena Iyer | 400 |
+| L105 | Imran Shaikh | 260 |
+| L106 | Imran Shaikh | 120 |
+| L107 | Lakshmi Reddy | 180 |
+| L108 | Gurpreet Singh | 650 |
+| L109 | Anita Das | 60 |
+| L110 | Suresh Yadav | 300 |
+| L111 | Fatima Khan | 90 |
+| L112 | Kiran Joshi | 520 |
+| L113 | Kiran Joshi | 140 |
+| L114 | Deepak Nair | 350 |
+| L115 | Suresh Yadav | 110 |
+| L116 | Lakshmi Reddy | 95 |
+
+
+**Challenge 8**, with `ROUND(…, 2)` and `ORDER BY b.state`:
+
+```sql
+SELECT b.state,
+       ROUND(AVG(CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END), 2) AS default_rate
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+GROUP BY b.state
+ORDER BY b.state;
+```
+
+Output (9 rows):
+
+| state | default_rate |
+| --- | --- |
+| Bihar | 1.00 |
+| Gujarat | 0.00 |
+| Kerala | 0.00 |
+| Maharashtra | 0.00 |
+| Punjab | 0.00 |
+| Tamil Nadu | 0.00 |
+| Telangana | 0.50 |
+| Uttar Pradesh | 0.33 |
+| West Bengal | 1.00 |
+
+
+Bihar and West Bengal show a rate of 1.00 from **one** loan each (Checkpoint 7).
+
+**Challenge 9**
+
+Output (1 row):
+
+| name |
+| --- |
+| Pooja Sharma |
+
+
+**Challenge 10** (plus `ORDER BY total DESC`)
+
+Output (4 rows):
+
+| state | total |
+| --- | --- |
+| Maharashtra | 750 |
+| Gujarat | 660 |
+| Punjab | 650 |
+| Uttar Pradesh | 500 |
+
+
+All the state totals, for comparison: Tamil Nadu's 400 is not *above* 400.
+
+Output (9 rows):
+
+| state | total |
+| --- | --- |
+| Maharashtra | 750 |
+| Gujarat | 660 |
+| Punjab | 650 |
+| Uttar Pradesh | 500 |
+| Tamil Nadu | 400 |
+| Kerala | 350 |
+| Telangana | 275 |
+| Bihar | 80 |
+| West Bengal | 60 |
+
+
+**Challenge 11**
+
+Output (1 row):
+
+| purpose | defaults |
+| --- | --- |
+| MSME | 2 |
+
+
+**Challenge 12**
+
+Output (5 rows):
+
+| region | total |
+| --- | --- |
+| West | 1410 |
+| South | 1025 |
+| North | 650 |
+| Central | 500 |
+| East | 140 |
+
+
+### Common errors on DB Fiddle (real output)
+
+**Unqualified `borrower_id` in a join:**
+
+DB Fiddle shows a red box: **Query Error:** `column reference "borrower_id" is ambiguous`
+
+
+**`SUM` in `WHERE`:**
+
+DB Fiddle shows a red box: **Query Error:** `aggregate functions are not allowed in WHERE`
+
+
+**An alias that was never defined** (`SELECT l.amount FROM loans;`):
+
+DB Fiddle shows a red box: **Query Error:** `missing FROM-clause entry for table "l"`
+
+
+**`= NULL` instead of `IS NULL`**: no error, and no rows. The silent mistake is the same in PostgreSQL.
+
+Output: **0 rows** (only the column headings):
+
+| name |
+| --- |
+
+
+**Lower-case text** (`WHERE state = 'maharashtra'`): no error, no rows.
+
+Output: **0 rows** (only the column headings):
+
+| name |
+| --- |
+
+
+**Checkpoint 10 on DB Fiddle.** In PostgreSQL, a `JOIN` with its `ON` left out is not run at all:
+
+DB Fiddle shows a red box: **Query Error:** `syntax error at or near "GROUP"`
+
+
+That is safer than SQLite, which quietly pairs every row with every row. The trap still exists if you write `CROSS JOIN` (or list two tables with a comma and no condition). With `CROSS JOIN states s` in Challenge 12, each loan is counted once **per state in its region**:
+
+Output (5 rows):
+
+| region | total |
+| --- | --- |
+| South | 11175 |
+| East | 7450 |
+| West | 7450 |
+| North | 7450 |
+| Central | 3725 |
+
+
+These totals add up to 37,250, ten times the true 3,725, exactly as in the SQLite run: every loan was paired with all 10 states.

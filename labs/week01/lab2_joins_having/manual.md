@@ -22,7 +22,8 @@ By the end of this lab you can:
 
 | Tool | What it is for | How to get it |
 | --- | --- | --- |
-| **The course website** | The quickest route: Week 1 page, **Wed · Lab** tab. The database is already loaded, and **Check** marks your answer | Open `week01_databases_sql.html` |
+| **DB Fiddle** (recommended) | A free website: paste the database once, then type each query and press **Run**. No installation, no sign-in | **www.db-fiddle.com**, **Database: PostgreSQL v16** (see below) |
+| **The course website** | Week 1 page, **Wed · Lab** tab. The database is already loaded, and **Check** marks your answer | Open `week01_databases_sql.html` |
 | **DB Browser for SQLite** | The same queries on the lab PCs | Installed on the lab PCs. At home: Windows installer from sqlitebrowser.org |
 | **Python 3 with pandas** (optional) | The same queries in Jupyter | Anaconda (anaconda.com), or `pip install pandas jupyter` |
 
@@ -30,6 +31,12 @@ By the end of this lab you can:
 
 Today's lab uses the society's database **as Tuesday's Steps 1–6 built it: 12 borrowers, 16 loans, 10 states.** It does **not** include Pooja's test loan L119 from Tuesday's Step 10. The row counts you predict in Part 1 depend on this: with L119, Pooja would have a loan and every count would change.
 
+- **DB Fiddle (recommended):**
+  1. Open **www.db-fiddle.com**. Click **Database:** (top left), scroll to **PostgreSQL** and click **16**.
+  2. Open the course file `data/week01_society_postgres.sql` (it is also at the end of this manual), copy **all** of it and paste it into the left box, **Schema SQL**. This is Tuesday's Steps 1–6 for PostgreSQL, **without** Pooja's loan L119.
+  3. In the right box, **Query SQL**, type `SELECT COUNT(*) FROM loans;` and press **Run**. The Results panel must say **16**.
+  4. From now on, leave the Schema SQL box alone. Each query of this lab goes in the Query SQL box; replace it each time and press **Run** (or **Ctrl+Enter**). Every Run rebuilds the database from the Schema SQL box, so you cannot damage it.
+  5. If a query has a mistake, DB Fiddle shows only a red **Query Error** box. Read the message (see *If something goes wrong*), fix the query and run again.
 - **Website:** nothing to do. The Wed tab loads the 16-loan database for you.
 - **DB Browser, fresh start (recommended):** click **New Database**, save it as `week01_wed.db`, click **Cancel** on the Edit table definition window, go to **Execute SQL**, open the course file `data/week01_society.sql` with the **Open SQL file** button (folder icon above the editor), click **Execute all** (▶ or **Ctrl+Return**), then **Write Changes** (**Ctrl+S**). The same script is what the Tue tab's **Copy the full script for DB Browser** button copies.
 - **DB Browser, reusing Tuesday's `loans.db`:** open it (**Open Database**), then run `DELETE FROM loans WHERE loan_id = 'L119';` in Execute SQL and click **Write Changes**.
@@ -72,9 +79,9 @@ The units: `amount` in **₹ thousand** (₹2 lakh = 200), `rate` in % a year.
 
 ## Part 1 · Predict the row counts (8 min)
 
-Write your prediction for each query **before** you run it. On the website, pick a number, then press **Run in SQLite**.
+Write your prediction for each query **before** you run it. On the website, pick a number, then press **Run in SQLite**. On DB Fiddle, paste the query into Query SQL and press **Run** (the answer's column is called `count`).
 
-| # | Query | My prediction | SQLite says |
+| # | Query | My prediction | The database says |
 | --- | --- | --- | --- |
 | 1 | `SELECT COUNT(*) FROM borrowers b JOIN loans l ON l.borrower_id = b.borrower_id;` |  |  |
 | 2 | `SELECT COUNT(*) FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id;` |  |  |
@@ -96,7 +103,13 @@ ORDER BY b.borrower_id, l.loan_id;
 
 ## Part 2 · Join and HAVING challenges (40 min)
 
-On the website: pick a challenge on the left, write your query, press **Run** to see the result, then **Check**. Use **Hint** before **Show a solution**. In DB Browser or Jupyter, write each query and compare your result with a partner's.
+On the website: pick a challenge on the left, write your query, press **Run** to see the result, then **Check**. Use **Hint** before **Show a solution**. On DB Fiddle, in DB Browser or in Jupyter, write each query and compare your result with a partner's.
+
+**Three things that look different on DB Fiddle (PostgreSQL):**
+
+- **Column names.** A column you do not name gets PostgreSQL's own name: `COUNT(*)` is called `count`, `AVG(amount)` is called `avg`. Give every computed column a name with `AS`.
+- **Decimals.** `AVG(amount)` prints 16 decimal places, such as `259.0000000000000000`. The number is right. Write `ROUND(AVG(amount), 1)` to show one decimal.
+- **Order.** Without `ORDER BY`, PostgreSQL may list rows and groups in any order, and the order may change. When order matters, or when you compare with a partner, add `ORDER BY`.
 
 Save every query you write in one file, `week01_lab2.sql`, with a comment line above each: `-- Challenge 4`.
 
@@ -111,7 +124,7 @@ Hint: `WHERE amount > 200`
 **Challenge 3 · Count the defaults.** How many loans are in default? Return one number.
 Hint: `COUNT(*)` with `WHERE status = 'Default'`
 
-**Checkpoint 3.** In Challenge 3 the result column is called `COUNT(*)`. How would you give it the name `n_default`?
+**Checkpoint 3.** In Challenge 3 the result column is called `COUNT(*)` (on DB Fiddle, `count`). How would you give it the name `n_default`?
 
 ### Intermediate (GROUP BY, HAVING, a first join)
 
@@ -170,10 +183,11 @@ Query:    SELECT b.occupation, l.loan_id, l.amount, l.purpose
           ORDER BY l.amount DESC;
 ```
 
-On the website, type it in the box and press **Run my query**. Then:
+On the website, type it in the box and press **Run my query**. On DB Fiddle, put it in the Query SQL box and press **Run**. Then:
 
-1. Check that all seven Basic and Intermediate challenges pass.
-2. Save your queries as `week01_lab2.sql` (DB Browser: **Save SQL file** button above the editor) and push it to your GitHub lab portfolio, folder `week01/`.
+1. Check that all seven Basic and Intermediate challenges pass (on DB Fiddle: compare with a partner, or with the website's **Check**).
+2. Save your queries as `week01_lab2.sql` (DB Browser: **Save SQL file** button above the editor; DB Fiddle: copy each query from the Query SQL box into one text file, with a `-- Challenge n` line above each) and push it to your GitHub lab portfolio, folder `week01/`.
+   DB Fiddle: with your business question's query in the Query SQL box, click **Save** in the top bar and copy the new link from the address bar. Hand in that link with your file.
 3. Add your business question and query to your reflection log.
 
 ## If something goes wrong
@@ -186,3 +200,94 @@ On the website, type it in the box and press **Run my query**. Then:
 | `no such column: l.amount` | You used the alias `l` but did not define it | Write `FROM loans l` (the alias goes right after the table name) |
 | A huge number of rows | A missing `ON` | Every `JOIN` needs its own `ON` |
 | "The right rows, in the wrong order" on the website | Your `ORDER BY` is missing or reversed | Add `ORDER BY … DESC` |
+
+**DB Fiddle (PostgreSQL) messages.** All of these were produced on DB Fiddle while testing this lab:
+
+| DB Fiddle shows | It means | Do this |
+| --- | --- | --- |
+| Part 1 gives 17, 17, 204, 0 | Pooja's L119 is in your Schema SQL box | Delete that line from the Schema SQL box, or paste `week01_society_postgres.sql` again |
+| **Query Error:** `column reference "borrower_id" is ambiguous` | Both tables have `borrower_id` | Write `l.borrower_id` or `b.borrower_id` |
+| **Query Error:** `aggregate functions are not allowed in WHERE` | You put `SUM`, `COUNT` or `AVG` in `WHERE` | Move that condition to `HAVING`, after `GROUP BY` |
+| **Query Error:** `missing FROM-clause entry for table "l"` | You used the alias `l` but did not define it | Write `FROM loans l` |
+| `WHERE … = NULL` returns 0 rows, and no error | `= NULL` is never true | Write `IS NULL` |
+| `WHERE state = 'maharashtra'` returns 0 rows | Text must match exactly, capitals too | Write `'Maharashtra'` |
+| **Query Error:** `syntax error at or near "GROUP"` right after a `JOIN` | That `JOIN` has no `ON` (PostgreSQL refuses it) | Add `ON …` after the table |
+| Totals far too big (for example West = 7450) | A `CROSS JOIN`, or two tables with a comma and no condition | Use `JOIN … ON …` |
+| `259.0000000000000000` | PostgreSQL prints exact decimals | `ROUND(AVG(amount), 1)` |
+
+## Appendix · `week01_society_postgres.sql` for DB Fiddle
+
+Copy all of this into the **Schema SQL** box (Database: PostgreSQL v16).
+
+```sql
+-- week01_society_postgres.sql: Deccan Teaching Credit Society (FICTIONAL data, for teaching only)
+-- PostgreSQL version for DB Fiddle (www.db-fiddle.com, choose Database: PostgreSQL v16).
+-- Paste ALL of this into the left box, Schema SQL. 12 borrowers, 16 loans, 10 states.
+
+CREATE TABLE borrowers(
+  borrower_id TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  state       TEXT NOT NULL,
+  age         INTEGER CHECK (age >= 18),
+  income_lakh NUMERIC(4,1),
+  occupation  TEXT);
+
+CREATE TABLE loans(
+  loan_id     TEXT PRIMARY KEY,
+  borrower_id TEXT NOT NULL REFERENCES borrowers(borrower_id),
+  amount      INTEGER NOT NULL CHECK (amount > 0),   -- Rs thousand
+  purpose     TEXT,
+  rate        NUMERIC(4,1),                          -- % a year
+  status      TEXT CHECK (status IN ('Active','Repaid','Default')));
+
+CREATE TABLE states(
+  state  TEXT PRIMARY KEY,
+  region TEXT NOT NULL);
+
+BEGIN;
+INSERT INTO borrowers VALUES('B01', 'Asha Patil', 'Maharashtra', 34, 4.8, 'Farmer');
+INSERT INTO borrowers VALUES('B02', 'Ravi Kumar', 'Bihar', 29, 3.2, 'Shopkeeper');
+INSERT INTO borrowers VALUES('B03', 'Meena Iyer', 'Tamil Nadu', 41, 9.5, 'Teacher');
+INSERT INTO borrowers VALUES('B04', 'Imran Shaikh', 'Maharashtra', 38, 6.1, 'Tailoring unit');
+INSERT INTO borrowers VALUES('B05', 'Lakshmi Reddy', 'Telangana', 45, 7.4, 'Dairy farmer');
+INSERT INTO borrowers VALUES('B06', 'Gurpreet Singh', 'Punjab', 52, 12.0, 'Farmer');
+INSERT INTO borrowers VALUES('B07', 'Anita Das', 'West Bengal', 27, 3.9, 'Weaver');
+INSERT INTO borrowers VALUES('B08', 'Suresh Yadav', 'Uttar Pradesh', 36, 4.2, 'Driver');
+INSERT INTO borrowers VALUES('B09', 'Fatima Khan', 'Uttar Pradesh', 31, 5.0, 'Beautician');
+INSERT INTO borrowers VALUES('B10', 'Kiran Joshi', 'Gujarat', 47, 10.8, 'Trader');
+INSERT INTO borrowers VALUES('B11', 'Deepak Nair', 'Kerala', 33, 8.6, 'Software tester');
+INSERT INTO borrowers VALUES('B12', 'Pooja Sharma', 'Rajasthan', 24, 2.6, 'Student');
+COMMIT;
+
+BEGIN;
+INSERT INTO loans VALUES('L101', 'B01', 150, 'Agriculture', 7.0, 'Repaid');
+INSERT INTO loans VALUES('L102', 'B01', 220, 'Agriculture', 7.5, 'Active');
+INSERT INTO loans VALUES('L103', 'B02', 80, 'MSME', 12.5, 'Default');
+INSERT INTO loans VALUES('L104', 'B03', 400, 'Housing', 8.6, 'Active');
+INSERT INTO loans VALUES('L105', 'B04', 260, 'MSME', 11.0, 'Active');
+INSERT INTO loans VALUES('L106', 'B04', 120, 'MSME', 11.5, 'Repaid');
+INSERT INTO loans VALUES('L107', 'B05', 180, 'Agriculture', 7.2, 'Active');
+INSERT INTO loans VALUES('L108', 'B06', 650, 'Agriculture', 6.8, 'Repaid');
+INSERT INTO loans VALUES('L109', 'B07', 60, 'MSME', 13.0, 'Default');
+INSERT INTO loans VALUES('L110', 'B08', 300, 'Vehicle', 9.8, 'Active');
+INSERT INTO loans VALUES('L111', 'B09', 90, 'MSME', 12.0, 'Active');
+INSERT INTO loans VALUES('L112', 'B10', 520, 'Housing', 8.4, 'Active');
+INSERT INTO loans VALUES('L113', 'B10', 140, 'Vehicle', 9.5, 'Repaid');
+INSERT INTO loans VALUES('L114', 'B11', 350, 'Education', 9.9, 'Active');
+INSERT INTO loans VALUES('L115', 'B08', 110, 'Education', 10.5, 'Default');
+INSERT INTO loans VALUES('L116', 'B05', 95, 'Agriculture', 7.4, 'Default');
+COMMIT;
+
+BEGIN;
+INSERT INTO states VALUES('Maharashtra', 'West');
+INSERT INTO states VALUES('Gujarat', 'West');
+INSERT INTO states VALUES('Rajasthan', 'North');
+INSERT INTO states VALUES('Punjab', 'North');
+INSERT INTO states VALUES('Uttar Pradesh', 'Central');
+INSERT INTO states VALUES('Bihar', 'East');
+INSERT INTO states VALUES('West Bengal', 'East');
+INSERT INTO states VALUES('Tamil Nadu', 'South');
+INSERT INTO states VALUES('Telangana', 'South');
+INSERT INTO states VALUES('Kerala', 'South');
+COMMIT;
+```
