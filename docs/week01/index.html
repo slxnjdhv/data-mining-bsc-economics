@@ -3647,15 +3647,23 @@ window.cxExplain = explain;   // for testing in the console
         bSpeed = bar.querySelector(".ep-speed"), range = bar.querySelector(".ep-bar");
     var steps = Array.prototype.slice.call(fig.querySelectorAll(".esteps li"));
     var marks = (fig.dataset.marks || "").split(",").filter(Boolean).map(Number);
-    var rate = 1, stopAt = null, raf = 0, total = 0;
+    var rate = 1, stopAt = null, raf = 0, total = 0, clock = 0, t0 = null;
     if (!marks.length) bStep.hidden = true;
     function anims(){ return root.getAnimations ? root.getAnimations({subtree:true}) : []; }
-    function end(){ var m = 0; anims().forEach(function(a){ var e = a.effect.getComputedTiming().endTime; if (e > m) m = e; }); return m / 1000; }
-    function now(){ var a = anims(); return a.length ? (a[0].currentTime || 0) / 1000 : 0; }
-    function playing(){ return anims().some(function(a){ return a.playState === "running"; }); }
-    function seek(sec){ anims().forEach(function(a){ a.currentTime = sec * 1000; }); paint(sec); }
-    function pause(){ anims().forEach(function(a){ a.pause(); }); cancelAnimationFrame(raf); paint(now()); }
-    function run(){ anims().forEach(function(a){ a.playbackRate = rate; a.play(); }); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); paint(now()); }
+    function endOf(a){ return a.effect.getComputedTiming().endTime; }
+    function end(){ var m = 0; anims().forEach(function(a){ var e = endOf(a); if (e > m) m = e; }); return m / 1000; }
+    // one clock for the whole picture (each CSS animation's own clock stops when that piece finishes)
+    function now(){ return t0 == null ? clock : clock + (performance.now() - t0) / 1000 * rate; }
+    function playing(){ return t0 != null; }
+    function setAll(sec, go){
+      anims().forEach(function(a){
+        a.playbackRate = rate; a.currentTime = sec * 1000;
+        if (go && sec * 1000 < endOf(a)) a.play(); else a.pause();
+      });
+    }
+    function seek(sec){ clock = sec; if (t0 != null) t0 = performance.now(); setAll(sec, t0 != null); paint(sec); }
+    function pause(){ clock = now(); t0 = null; cancelAnimationFrame(raf); setAll(clock, false); paint(clock); }
+    function run(){ clock = now(); t0 = performance.now(); setAll(clock, true); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); paint(clock); }
     function paint(sec){
       if (!total) total = end();
       range.value = total ? Math.round(1000 * Math.min(sec, total) / total) : 0;
@@ -3667,8 +3675,8 @@ window.cxExplain = explain;   // for testing in the console
     }
     function tick(){
       var sec = now();
-      if (stopAt != null && sec >= stopAt){ var s = stopAt; stopAt = null; pause(); seek(s); return; }
-      if (sec >= total){ pause(); return; }
+      if (stopAt != null && sec >= stopAt){ var s = stopAt; stopAt = null; t0 = null; clock = s; cancelAnimationFrame(raf); setAll(s, false); paint(s); return; }
+      if (sec >= total){ t0 = null; clock = total; cancelAnimationFrame(raf); setAll(total, false); paint(total); return; }
       paint(sec); raf = requestAnimationFrame(tick);
     }
     function replay(){ stopAt = null; seek(0); run(); }
@@ -3687,6 +3695,7 @@ window.cxExplain = explain;   // for testing in the console
       run();
     });
     bSpeed.addEventListener("click", function(){
+      clock = now(); if (t0 != null) t0 = performance.now();
       rate = rate === 1 ? 0.5 : 1; bSpeed.classList.toggle("on", rate !== 1);
       bSpeed.setAttribute("aria-pressed", rate !== 1 ? "true" : "false");
       anims().forEach(function(a){ a.playbackRate = rate; });
