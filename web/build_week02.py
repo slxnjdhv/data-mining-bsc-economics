@@ -273,6 +273,9 @@ print("page:", os.path.relpath(PAGE, ROOT), f"{len(page)/1024:.0f} KB")
 # 'In plain words' pictures and the keyword strips (every data-mining keyword explained once)
 r = subprocess.run([sys.executable, os.path.join(CONTENT, "patch_easy_week02.py")], capture_output=True, text=True, encoding="utf-8")
 print(r.stdout.strip() or r.stderr.strip()); assert r.returncode == 0
+# a small animated picture and a 'Simply put' line for every theory key point
+r = subprocess.run([sys.executable, os.path.join(CONTENT, "patch_points_week02.py")], capture_output=True, text=True, encoding="utf-8")
+print(r.stdout.strip() or r.stderr.strip()); assert r.returncode == 0
 
 # ---------------------------------------------------------------- 4. checks
 import esprima
