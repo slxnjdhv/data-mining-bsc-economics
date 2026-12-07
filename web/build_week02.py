@@ -270,6 +270,9 @@ page = head + body + "\n<script>\n" + js + "</script>\n"
 assert "@@" not in page.replace("@@DATA", ""), re.findall(r"@@\w+@@", page)[:5]
 open(PAGE, "w", encoding="utf-8").write(page)
 print("page:", os.path.relpath(PAGE, ROOT), f"{len(page)/1024:.0f} KB")
+# 'In plain words' pictures and the keyword strips (every data-mining keyword explained once)
+r = subprocess.run([sys.executable, os.path.join(CONTENT, "patch_easy_week02.py")], capture_output=True, text=True, encoding="utf-8")
+print(r.stdout.strip() or r.stderr.strip()); assert r.returncode == 0
 
 # ---------------------------------------------------------------- 4. checks
 import esprima
