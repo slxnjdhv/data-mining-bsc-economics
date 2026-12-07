@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use("Agg")   # save charts to files; no window opens
 import matplotlib.pyplot as plt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()  # works as a script and in Jupyter
 OUT = os.path.join(HERE, "..", "outputs")
 os.makedirs(OUT, exist_ok=True)
 COLS = ["checking", "duration_m", "history", "purpose", "amount_dm", "savings", "employment", "instalment_pct",

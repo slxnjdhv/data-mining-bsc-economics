@@ -6,7 +6,7 @@ Run:  python code/step3_check_sort.py
 import os
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()  # works as a script and in Jupyter
 DATA = os.path.join(HERE, "..", "data")
 OUT = os.path.join(HERE, "..", "outputs")
 os.makedirs(OUT, exist_ok=True)

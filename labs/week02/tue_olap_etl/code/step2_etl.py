@@ -7,7 +7,7 @@ import os
 import sqlite3
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()  # works as a script and in Jupyter
 RAW = os.path.join(HERE, "..", "data", "raw")
 OUT = os.path.join(HERE, "..", "outputs")
 os.makedirs(OUT, exist_ok=True)

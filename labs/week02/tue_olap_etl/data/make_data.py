@@ -15,7 +15,7 @@ import csv
 import numpy as np
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()  # works as a script and in Jupyter
 RAW = os.path.join(HERE, "raw")
 os.makedirs(RAW, exist_ok=True)
 rng = np.random.default_rng(2025)
