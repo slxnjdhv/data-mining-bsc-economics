@@ -1,0 +1,259 @@
+m_check
+Q1 n_loans
+16
+Q2 mysql_version
+8.4.8
+#####
+m_p1
+Q1 COUNT(*)
+16
+#####
+m_p2
+Q1 COUNT(*)
+17
+#####
+m_p3
+Q1 COUNT(*)
+192
+#####
+m_p4
+Q1 COUNT(*)
+1
+#####
+m_p2rows
+Q1 borrower_id ¦ name ¦ loan_id ¦ amount
+B01 ¦ Asha Patil ¦ L101 ¦ 150
+B01 ¦ Asha Patil ¦ L102 ¦ 220
+B02 ¦ Ravi Kumar ¦ L103 ¦ 80
+B03 ¦ Meena Iyer ¦ L104 ¦ 400
+B04 ¦ Imran Shaikh ¦ L105 ¦ 260
+B04 ¦ Imran Shaikh ¦ L106 ¦ 120
+B05 ¦ Lakshmi Reddy ¦ L107 ¦ 180
+B05 ¦ Lakshmi Reddy ¦ L116 ¦ 95
+B06 ¦ Gurpreet Singh ¦ L108 ¦ 650
+B07 ¦ Anita Das ¦ L109 ¦ 60
+B08 ¦ Suresh Yadav ¦ L110 ¦ 300
+B08 ¦ Suresh Yadav ¦ L115 ¦ 110
+B09 ¦ Fatima Khan ¦ L111 ¦ 90
+B10 ¦ Kiran Joshi ¦ L112 ¦ 520
+B10 ¦ Kiran Joshi ¦ L113 ¦ 140
+B11 ¦ Deepak Nair ¦ L114 ¦ 350
+B12 ¦ Pooja Sharma ¦ NULL ¦ NULL
+#####
+m_p_l119
+Q1 COUNT(*)
+17
+Q2 COUNT(*)
+17
+Q3 COUNT(*)
+204
+Q4 COUNT(*)
+0
+#####
+m_ch01
+Q1 name ¦ state
+Asha Patil ¦ Maharashtra
+Imran Shaikh ¦ Maharashtra
+#####
+m_ch02
+Q1 loan_id ¦ amount
+L102 ¦ 220
+L104 ¦ 400
+L105 ¦ 260
+L108 ¦ 650
+L110 ¦ 300
+L112 ¦ 520
+L114 ¦ 350
+#####
+m_ch03
+Q1 n_default
+4
+#####
+m_ch04
+Q1 purpose ¦ avg_amount
+Housing ¦ 460.0
+Agriculture ¦ 259.0
+Education ¦ 230.0
+Vehicle ¦ 220.0
+MSME ¦ 122.0
+#####
+m_ch05
+Q1 purpose ¦ total
+Agriculture ¦ 1295
+MSME ¦ 610
+Housing ¦ 920
+#####
+m_ch06
+Q1 borrower_id ¦ n
+B01 ¦ 2
+B04 ¦ 2
+B05 ¦ 2
+B08 ¦ 2
+B10 ¦ 2
+#####
+m_ch07
+Q1 loan_id ¦ name ¦ amount
+L101 ¦ Asha Patil ¦ 150
+L102 ¦ Asha Patil ¦ 220
+L103 ¦ Ravi Kumar ¦ 80
+L104 ¦ Meena Iyer ¦ 400
+L105 ¦ Imran Shaikh ¦ 260
+L106 ¦ Imran Shaikh ¦ 120
+L107 ¦ Lakshmi Reddy ¦ 180
+L108 ¦ Gurpreet Singh ¦ 650
+L109 ¦ Anita Das ¦ 60
+L110 ¦ Suresh Yadav ¦ 300
+L111 ¦ Fatima Khan ¦ 90
+L112 ¦ Kiran Joshi ¦ 520
+L113 ¦ Kiran Joshi ¦ 140
+L114 ¦ Deepak Nair ¦ 350
+L115 ¦ Suresh Yadav ¦ 110
+L116 ¦ Lakshmi Reddy ¦ 95
+#####
+m_ch08
+Q1 state ¦ default_rate
+Bihar ¦ 1.0
+Gujarat ¦ 0.0
+Kerala ¦ 0.0
+Maharashtra ¦ 0.0
+Punjab ¦ 0.0
+Tamil Nadu ¦ 0.0
+Telangana ¦ 0.5
+Uttar Pradesh ¦ 0.33
+West Bengal ¦ 1.0
+#####
+m_ch09
+Q1 name
+Pooja Sharma
+#####
+m_ch10
+Q1 state ¦ total
+Maharashtra ¦ 750
+Gujarat ¦ 660
+Punjab ¦ 650
+Uttar Pradesh ¦ 500
+#####
+m_ch11
+Q1 purpose ¦ defaults
+MSME ¦ 2
+#####
+m_ch12
+Q1 region ¦ total
+West ¦ 1410
+South ¦ 1025
+North ¦ 650
+Central ¦ 500
+East ¦ 140
+#####
+m_ch03_noalias
+Q1 COUNT(*)
+4
+#####
+m_ch04_raw
+Q1 purpose ¦ avg_amount
+Housing ¦ 460.0
+Agriculture ¦ 259.0
+Education ¦ 230.0
+Vehicle ¦ 220.0
+MSME ¦ 122.0
+#####
+m_ch08_raw
+Q1 state ¦ default_rate
+Bihar ¦ 1.0
+Gujarat ¦ 0.0
+Kerala ¦ 0.0
+Maharashtra ¦ 0.0
+Punjab ¦ 0.0
+Tamil Nadu ¦ 0.0
+Telangana ¦ 0.5
+Uttar Pradesh ¦ 0.33333
+West Bengal ¦ 1.0
+#####
+m_ch08_n
+Q1 state ¦ n_loans ¦ n_default ¦ default_rate
+Bihar ¦ 1 ¦ 1 ¦ 1.0
+West Bengal ¦ 1 ¦ 1 ¦ 1.0
+Telangana ¦ 2 ¦ 1 ¦ 0.5
+Uttar Pradesh ¦ 3 ¦ 1 ¦ 0.33
+Maharashtra ¦ 4 ¦ 0 ¦ 0.0
+Gujarat ¦ 2 ¦ 0 ¦ 0.0
+Kerala ¦ 1 ¦ 0 ¦ 0.0
+Punjab ¦ 1 ¦ 0 ¦ 0.0
+Tamil Nadu ¦ 1 ¦ 0 ¦ 0.0
+#####
+m_ch10_all
+Q1 state ¦ total
+Maharashtra ¦ 750
+Gujarat ¦ 660
+Punjab ¦ 650
+Uttar Pradesh ¦ 500
+Tamil Nadu ¦ 400
+Kerala ¦ 350
+Telangana ¦ 275
+Bihar ¦ 80
+West Bengal ¦ 60
+#####
+m_ch12_n
+Q1 region ¦ n_loans ¦ total
+West ¦ 6 ¦ 1410
+South ¦ 4 ¦ 1025
+North ¦ 1 ¦ 650
+Central ¦ 3 ¦ 500
+East ¦ 2 ¦ 140
+#####
+m_part3
+Q1 occupation ¦ loan_id ¦ amount ¦ purpose
+Driver ¦ L115 ¦ 110 ¦ Education
+Dairy farmer ¦ L116 ¦ 95 ¦ Agriculture
+Shopkeeper ¦ L103 ¦ 80 ¦ MSME
+Weaver ¦ L109 ¦ 60 ¦ MSME
+#####
+m_e_ambiguous
+Q1 ERR: Column 'borrower_id' in field list is ambiguous
+#####
+m_e_aggwhere
+Q1 ERR: Invalid use of group function
+#####
+m_e_alias
+Q1 ERR: Unknown column 'l.amount' in 'field list'
+#####
+m_e_typo
+Q1 ERR: Table 'week01.loan' doesn't exist
+#####
+m_e_eqnull
+Q1 name
+#####
+m_e_lower
+Q1 name ¦ state
+Asha Patil ¦ Maharashtra
+Imran Shaikh ¦ Maharashtra
+#####
+m_e_dquote
+Q1 n_default
+4
+#####
+m_e_nogroup
+Q1 ERR: In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'week01.loans.purpose'; this is incompatible with sql_mode=only_full_group_by
+#####
+m_e_joinnoon
+Q1 region ¦ total
+South ¦ 11175
+East ¦ 7450
+North ¦ 7450
+West ¦ 7450
+Central ¦ 3725
+#####
+m_e_joinnoon_n
+Q1 n_rows ¦ total
+160 ¦ 37250
+#####
+m_e_noon
+Q1 region ¦ total
+South ¦ 11175
+East ¦ 7450
+North ¦ 7450
+West ¦ 7450
+Central ¦ 3725
+#####
+m_e_semicolon
+Q1 ERR: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'SELECT name FROM borrowers' at line 2

@@ -79,22 +79,48 @@ WED_PLAN = plan([
     (8, "08–48", "2 Join and HAVING challenges", "Walk the room; Hint before Solution; at minute 30 solve Challenge 7 on the projector", "Basic 1–3 and Intermediate 4–7; Advanced 8–12 if fast"),
     (48, "48–60", "3 Reflect and hand in", "Ask two or three pairs to read their business question aloud", "Write a question and its query, run it, save and push"),
 ])
-def docs(day, lab, title, extra):
+def fiddle_box(day, lab, engine, picker, sqlfile, intro, after=""):
+    """The 'Do this lab online on DB Fiddle' box with a copy-the-setup-script button."""
+    sql = open(os.path.join(ROOT, "labs", "week01", lab, "data", sqlfile), encoding="utf-8").read()
+    tid = f"{'mysql' if engine == 'MySQL' else 'pgsql'}-{day}"
+    return ('<div class="dbfiddle-box" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">'
+            '<div class="lab-title">Do this lab online on DB Fiddle (no installation)</div>'
+            f'<p>Open DB Fiddle, click <b>Database</b> and choose {picker}. {intro} Every Run starts again from the left box, <b>Schema SQL</b>; '
+            f'your questions go in the right box, <b>Query SQL</b>.{after}</p><div class="row">'
+            '<a class="btn primary" href="https://www.db-fiddle.com/" target="_blank" rel="noopener">Open DB Fiddle</a>'
+            f"<button class=\"btn\" type=\"button\" onclick=\"const t=document.getElementById('{tid}');navigator.clipboard.writeText(t.value)"
+            ".then(()=>{this.textContent='Copied: paste it into Schema SQL'},()=>{t.hidden=false;t.select()})\">"
+            f'Copy the {engine} setup script</button></div>'
+            f'<textarea id="{tid}" readonly hidden aria-label="{engine} setup script">{html.escape(sql)}</textarea></div>')
+
+def docs(day, lab, title, extra, box="", more=""):
     base = f"labs/week01/{lab}"
     return (f'<section class="wrap labdocs" id="{day}-docs"><div class="lab"><div class="lab-title">Lab manual and report</div>'
             f'<p>{title}</p><div class="row">'
             f'<a class="btn primary" href="{base}/manual_SSE.pdf" target="_blank" rel="noopener">Lab manual (PDF)</a>'
-            f'<a class="btn" href="{base}/report_SSE.pdf" target="_blank" rel="noopener">Lab report with real outputs (PDF)</a></div>'
-            f'<p class="note">{extra}</p></div></section>')
+            f'<a class="btn" href="{base}/report_SSE.pdf" target="_blank" rel="noopener">Lab report with real outputs (PDF)</a>{more}'
+            f'<p class="note">{extra}</p>{box}</div></section>')
 TUE_DOCS = docs("tue", "lab1_build_database",
     "The <b>manual</b> gives every step with exact DB Browser clicks and the same code for Jupyter, plus checkpoint questions. "
     "The <b>report</b> shows the real output of every step, each rejected insert's exact SQLite message, and the answers.",
-    "Run the steps in order. Step 10 adds Pooja's loan L119, so from Step 11 on the loans table has 17 loans, and every expected output below includes it.")
+    "Run the steps in order. Step 10 adds Pooja's loan L119, so from Step 11 on the loans table has 17 loans, and every expected output below includes it.",
+    more=('<a class="btn primary" href="https://colab.research.google.com/github/slxnjdhv/data-mining-bsc-economics/blob/main/labs/week01/lab1_build_database/lab1_colab.ipynb" '
+          'target="_blank" rel="noopener">Do this lab in Google Colab</a></div><p class="note">No installation: the Colab notebook runs the same 17 steps in your browser. '
+          'Sign in with your Google account, then choose File &rarr; Save a copy in Drive.</p>'),
+    box=fiddle_box("tue", "lab1_build_database", "PostgreSQL", "<b>PostgreSQL</b> &rarr; <b>16</b>", "week01_society_postgres.sql",
+        "Build the tables step by step as the manual says (the copy button gives Steps 1–6 in one go, if you fall behind).",
+        after=" The manual has a <b>DB Fiddle:</b> line for every step that differs."))
 WED_DOCS = docs("wed", "lab2_joins_having",
-    "The <b>manual</b> lists the warm-up, the twelve challenges with hints, and the checkpoint questions. "
-    "The <b>report</b> has a model query, the real output and an explanation for every challenge.",
-    "Today's database is Tuesday's Steps 1–6: 12 borrowers and <b>16 loans</b>, without Pooja's test loan L119. This page loads it for you. "
-    "In DB Browser, rebuild it from <code>week01_society.sql</code>, or run <code>DELETE FROM loans WHERE loan_id = 'L119';</code> on Tuesday's file.")
+    "Today's lab is in <b>MySQL 8</b>. The <b>manual</b> shows how to set up on DB Fiddle (MySQL v8) or in MySQL Workbench, lists the warm-up, "
+    "the twelve challenges with hints and the checkpoint questions, explains every technical word where it first appears, and ends with a full glossary. "
+    "The <b>report</b> has a model query, MySQL's real output, a line-by-line reading and an explanation for every challenge, plus MySQL's real error messages.",
+    "Today's database is Tuesday's Steps 1–6: 12 borrowers and <b>16 loans</b>, without Pooja's test loan L119. "
+    "The practice boxes on this page run SQLite inside your browser and load it for you; every query in this lab gives the same rows there as in MySQL. "
+    "In MySQL Workbench, open <code>week01_society_mysql.sql</code> and run it all with the lightning bolt.",
+    more="</div>",
+    box=fiddle_box("wed", "lab2_joins_having", "MySQL", "<b>MySQL v8</b>", "week01_society_mysql.sql",
+        "Paste the setup script below into <b>Schema SQL</b> once, then check that <code>SELECT COUNT(*) FROM loans;</code> says 16. "
+        "If a query has a mistake, DB Fiddle shows MySQL's message in a red <b>Query Error</b> box; the manual's <i>If something goes wrong</i> table explains each one."))
 
 TUE_HEAD = '<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 (guided) · 60 minutes</div><h2>Build the loan database yourself</h2><p>You start with an empty database. Run each step in order, watch the tables appear, then query them. The same SQL works in DB Browser for SQLite on the lab PCs.</p>'
 WED_HEAD = '<div class="wrap dayhead"><div class="eyebrow">Wednesday · Lab L1 (guided) · 60 minutes</div><h2>Joins and HAVING practice</h2><p>The full database from Tuesday is loaded. Predict, then practise, then reflect.</p>'
@@ -149,6 +175,19 @@ page = once(page,
 page = once(page,
     '$("#chMsg").innerHTML=\'<div class="msg info">One possible solution. Run it, then try to write it again from memory.</div>\'; });',
     '$("#chMsg").innerHTML=\'<div class="msg info">One possible solution. Run it, then try to write it again from memory.</div>\'; chExpl(true); });')
+
+# Wednesday is a MySQL lab: neutral wording for the in-page engine, and a note on MySQL
+page = page.replace("Pick an answer, then press Run to let SQLite settle it.</p>",
+    "Pick an answer, then press Run to let the database settle it. MySQL on DB Fiddle or Workbench gives the same four numbers.</p>", 1)
+page = page.replace('<button class="btn small" data-r>Run in SQLite</button>', '<button class="btn small" data-r>Run</button>', 1)
+page = page.replace('textContent = `SQLite returns ${n}. ', 'textContent = `The database returns ${n}. ', 1)
+if "This box runs SQLite inside your browser" not in page:
+  page = page.replace("Aim for all the Basic and Intermediate ones in class; the Advanced ones are for the fastest pairs and for homework. Your progress stays in this browser.</p>",
+    "Aim for all the Basic and Intermediate ones in class; the Advanced ones are for the fastest pairs and for homework. Your progress stays in this browser.</p>"
+    "<p class=\"note\">This box runs SQLite inside your browser, so its error messages are SQLite's. Run the same query on DB Fiddle (MySQL v8) or in MySQL Workbench to see MySQL's message; "
+    "the lab report lists every MySQL message with its fix. One difference to expect: MySQL ignores capitals in text, so <code>'maharashtra'</code> finds the Maharashtra borrowers there but not here.</p>", 1)
+page = page.replace("<p>Tuesday's database, as built by Steps 1–6 (12 borrowers, 16 loans, 10 states), is loaded. Predict, then practise, then reflect.</p>",
+    "<p>Today's lab is in <b>MySQL 8</b> (DB Fiddle or MySQL Workbench). Tuesday's database, as built by Steps 1–6 (12 borrowers, 16 loans, 10 states), is loaded in this page too. Predict, then practise, then reflect.</p>", 1)
 
 # lesson plan highlight: follow the timer on whichever day is open (was Monday only)
 page = once(page,

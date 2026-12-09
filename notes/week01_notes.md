@@ -2,7 +2,7 @@
 
 Data Mining · B.Sc. Economics · Module 1, Data foundations · CO1: retrieve and aggregate economic data with SQL
 
-These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.
+These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. The Wednesday lab runs in **MySQL 8** (on DB Fiddle in the browser, or in MySQL Workbench on the lab PCs); section 8.7 lists what MySQL does its own way. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.
 
 ## 1. Why economists need databases
 
@@ -309,8 +309,8 @@ Output (6 rows):
 
 Rules that catch beginners:
 
-1. Text goes in **single** quotes: `'Default'`. Double quotes name a column.
-2. In SQLite, `=` compares text exactly, so `'default'` does not match `'Default'`.
+1. Text goes in **single** quotes: `'Default'`. In standard SQL, double quotes name a column. (MySQL also reads `"Default"` as text, but single quotes work in every database.)
+2. In SQLite and PostgreSQL, `=` compares text exactly, so `'default'` does not match `'Default'`. **MySQL** ignores capitals by default (its *collation*, the rule for comparing text, is case-insensitive), so there `'maharashtra'` matches `'Maharashtra'`. Write text exactly as stored either way.
 3. AND is evaluated before OR. Use brackets whenever you mix them.
 4. NULL means "unknown". `x = NULL` is never true; write `x IS NULL`.
 
@@ -397,7 +397,7 @@ Output (5 rows):
 | MSME | 5 | 122 |
 
 
-**The grouping rule.** Every column in SELECT must be in GROUP BY or inside an aggregate. `SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose` asks for one loan_id per group, which makes no sense. PostgreSQL refuses it; SQLite quietly picks one, which is worse because the result looks fine.
+**The grouping rule.** Every column in SELECT must be in GROUP BY or inside an aggregate. `SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose` asks for one loan_id per group, which makes no sense. PostgreSQL refuses it, and so does MySQL 8 (its `ONLY_FULL_GROUP_BY` check: "… contains nonaggregated column …; this is incompatible with sql_mode=only_full_group_by"). SQLite quietly picks one, which is worse because the result looks fine.
 
 **Economics link.** GROUP BY is a pivot table in Excel, `collapse (mean) amount, by(purpose)` in Stata, and `df.groupby("purpose")["amount"].mean()` in pandas.
 
@@ -437,7 +437,7 @@ Output (4 rows):
 | HAVING | 5. SELECT | Compute output columns and aliases |
 | ORDER BY | 6. ORDER BY | Sort; aliases can be used here |
 
-Two consequences: `WHERE AVG(amount) > 200` is an error ("misuse of aggregate function"), and an alias defined in SELECT cannot be used in WHERE.
+Two consequences: `WHERE AVG(amount) > 200` is an error (SQLite: "misuse of aggregate function"; MySQL: "Invalid use of group function"), and an alias defined in SELECT cannot be used in WHERE.
 
 ## 8. Combining tables: joins
 
@@ -455,7 +455,9 @@ Normalised data is spread across tables. The state is in `borrowers` and the amo
 | FULL OUTER JOIN | Every row of both tables | Rare in analysis |
 | CROSS JOIN | Every row paired with every row | 12 × 16 = 192, usually a mistake |
 
-SQLite supports RIGHT and FULL OUTER joins from version 3.39. Most analysts write every outer join as a LEFT JOIN.
+SQLite supports RIGHT and FULL OUTER joins from version 3.39; MySQL has RIGHT JOIN but no FULL OUTER JOIN. Most analysts write every outer join as a LEFT JOIN.
+
+**Watch the ON.** In MySQL a `JOIN` written without `ON` is accepted and behaves as a CROSS JOIN, with no error. On Wednesday's Challenge 12, a missing `ON` after `JOIN states s` gives 160 rows and a total of 37,250 instead of 3,725.
 
 ```sql
 SELECT l.loan_id, b.name, b.state, l.amount
@@ -572,6 +574,27 @@ Output (1 row):
 
 The first figure is wrong for "total income of our borrowers". Aggregate at the right level before joining, or use the table that holds that level.
 
+### 8.7 Wednesday's lab in MySQL 8
+
+The Wednesday lab (joins and HAVING) runs in **MySQL 8**, the free database system behind many websites and reporting systems. Two ways to run it:
+
+- **DB Fiddle** (www.db-fiddle.com), **Database: MySQL v8**. Paste the setup script `week01_society_mysql.sql` into the left box (**Schema SQL**), type each query in the right box (**Query SQL**) and press **Run**. Nothing to install.
+- **MySQL Workbench** on the lab PCs. Open the setup script (File → Open SQL Script) and run it all with the lightning bolt; then type queries in a new query tab and press **Ctrl+Enter**.
+
+The SQL in sections 6–8 is the same in MySQL, and every count and total is identical. What MySQL does its own way:
+
+| Point | SQLite | MySQL 8 |
+| --- | --- | --- |
+| `WHERE state = 'maharashtra'` | 0 rows (capitals matter) | 2 rows (capitals ignored) |
+| `WHERE status = "Default"` | Read as text by an old quirk, or fails with `no such column` | Works: double quotes are text |
+| `JOIN` with no `ON` | Pairs every row with every row | Same: accepted, no error |
+| `SELECT purpose, SUM(amount) FROM loans;` (no GROUP BY) | Runs, picks one purpose | Refused: `only_full_group_by` |
+| `AVG(amount)` | `259.0` | `259.0000` (a DECIMAL); use `ROUND` |
+| Key columns | `TEXT` is fine | Use `VARCHAR(n)` for keys |
+| Foreign key | `REFERENCES` beside the column works | Write a separate line: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)` |
+
+The Wednesday lab manual explains every technical word where it first appears and has a full glossary; the lab report shows MySQL's real output for every challenge and every error.
+
 ## 9. Common errors and how to fix them
 
 | Message or symptom | Cause | Fix |
@@ -586,29 +609,55 @@ The first figure is wrong for "total income of our borrowers". Aggregate at the 
 | Far too many rows after a join | Missing or wrong ON condition | Check the ON clause; check the row count |
 | Totals too large after a join | Join multiplied rows | Aggregate before joining |
 
+The same mistakes in **MySQL 8** (Wednesday lab), with the error code Workbench shows:
+
+| MySQL message | Cause | Fix |
+| --- | --- | --- |
+| `Table 'week01.loan' doesn't exist` (1146) | Misspelt table name | The table is `loans` |
+| `Column 'borrower_id' in field list is ambiguous` (1052) | The column is in both joined tables | Write `l.borrower_id` or `b.borrower_id` |
+| `Unknown column 'l.amount' in 'field list'` (1054) | Alias `l` used but never defined | Write `FROM loans l` |
+| `Invalid use of group function` (1111) | Aggregate in WHERE | Move the condition to HAVING |
+| `… incompatible with sql_mode=only_full_group_by` (1140) | A plain column next to an aggregate, without GROUP BY | Add the column to GROUP BY |
+| `You have an error in your SQL syntax; … near '…'` (1064) | Grammar mistake, such as a missing `;` or comma | Look just before the text after "near" |
+
 ## 10. Glossary
 
 | Term | Meaning |
 | --- | --- |
-| Aggregate function | A function that turns many values into one: COUNT, SUM, AVG, MIN, MAX |
+| Aggregate function | A function that turns many values into one: COUNT, SUM, AVG, MIN, MAX. MySQL calls it a *group function* |
+| Alias | A short nickname for a table (`loans l`) or a column (`AS total`), valid inside one query |
+| Anti-join | Rows of one table with no match in another: LEFT JOIN, then `WHERE … IS NULL` |
 | Anomaly | An error caused by storing a fact more than once (update, delete, insert) |
 | Attribute | A column of a relation |
 | Candidate key | A minimal set of columns that identifies every row |
 | Cardinality | The number of rows in a relation |
+| CASE | SQL's "if": `CASE WHEN test THEN a ELSE b END` |
+| Collation | The rule for comparing and sorting text; MySQL's default ignores capitals |
 | Constraint | A rule the DBMS enforces on the data |
+| CROSS JOIN | Every row of one table paired with every row of another (the Cartesian product) |
 | Data independence | Changing storage or views without changing queries |
 | DBMS | Software that manages a database |
 | Degree | The number of columns in a relation |
 | Domain | The set of allowed values of an attribute |
 | Foreign key | A column that must match a primary key in another table |
+| GROUP BY | Split rows into groups that share a value, one result row per group |
+| HAVING | A filter on groups, after GROUP BY; it can use aggregates |
+| INNER JOIN | Keeps only pairs of rows that match the ON condition |
 | Join | Combining rows of two tables on matching values |
+| LEFT JOIN | Keeps every row of the left table; NULLs where the right table has no match |
+| MySQL | A free, widely used DBMS; Wednesday's lab uses MySQL 8 |
+| MySQL Workbench | The free desktop program for typing SQL into MySQL |
 | Normalisation | Designing tables so that each fact is stored once |
-| NULL | A missing or unknown value |
+| NULL | A missing or unknown value; test it with IS NULL |
+| ONLY_FULL_GROUP_BY | MySQL's check that every SELECT column is grouped or aggregated |
 | Primary key | The chosen key of a table; unique and never NULL |
+| Query | One question written in SQL, ending with `;` |
 | Referential integrity | Every foreign key matches an existing primary key |
 | Relation | A table with named columns and no duplicate rows |
+| String literal | Fixed text inside a query, in single quotes: `'Default'` |
 | Transaction | A group of changes that succeed or fail together |
 | Tuple | A row of a relation |
+| WHERE | A filter on single rows, before grouping; it cannot use aggregates |
 
 ## 11. Practice questions
 
@@ -764,4 +813,7 @@ Output (5 rows):
 - Kaggle Learn, Intro to SQL (free): https://www.kaggle.com/learn/intro-to-sql
 - SQLite documentation, SELECT: https://www.sqlite.org/lang_select.html
 - DB Browser for SQLite (free, open source): https://sqlitebrowser.org
+- MySQL 8.4 Reference Manual, SELECT and JOIN: https://dev.mysql.com/doc/refman/8.4/en/select.html
+- MySQL Workbench (free): https://dev.mysql.com/downloads/workbench/
+- DB Fiddle (MySQL in the browser): https://www.db-fiddle.com
 - Herndon, T., Ash, M. and Pollin, R. (2014). Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff. *Cambridge Journal of Economics* 38(2), 257–279.

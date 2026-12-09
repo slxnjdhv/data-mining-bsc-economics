@@ -45,11 +45,11 @@ a{color:var(--sse)}
     <tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
     <tr><td>Week</td><td>1 of 15 · Monday theory, Tuesday and Wednesday labs</td></tr>
     <tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr>
-    <tr><td>Version</td><td>28 November 2026</td></tr>
+    <tr><td>Version</td><td>09 December 2026</td></tr>
   </table>
   <div class="toc"><h3>Contents</h3><ul><li><a href="#1-why-economists-need-databases">1. Why economists need databases</a></li><li><a href="#2-databases-and-database-management-systems">2. Databases and database management systems</a></li><li><a href="#3-the-relational-model">3. The relational model</a></li><li><a href="#4-keys-and-constraints">4. Keys and constraints</a></li><li><a href="#5-the-societys-database">5. The society's database</a></li><li><a href="#6-retrieving-rows-select-where-and-order-by">6. Retrieving rows: SELECT, WHERE and ORDER BY</a></li><li><a href="#7-summarising-aggregates-group-by-and-having">7. Summarising: aggregates, GROUP BY and HAVING</a></li><li><a href="#8-combining-tables-joins">8. Combining tables: joins</a></li><li><a href="#9-common-errors-and-how-to-fix-them">9. Common errors and how to fix them</a></li><li><a href="#10-glossary">10. Glossary</a></li><li><a href="#11-practice-questions">11. Practice questions</a></li><li><a href="#12-readings-and-resources">12. Readings and resources</a></li></ul></div>
 </section>
-<main><p>These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.</p>
+<main><p>These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. The Wednesday lab runs in <strong>MySQL 8</strong> (on DB Fiddle in the browser, or in MySQL Workbench on the lab PCs); section 8.7 lists what MySQL does its own way. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.</p>
 <h2 id="1-why-economists-need-databases">1. Why economists need databases</h2>
 <h3 id="11-from-spreadsheets-to-databases">1.1 From spreadsheets to databases</h3>
 <p>A spreadsheet is a grid that one person edits. It works well for a small table that one person owns. It starts to fail when data grows, when several people edit it, or when one dataset describes several kinds of thing, such as borrowers and their loans.</p>
@@ -854,8 +854,8 @@ ORDER BY income_lakh DESC;
 </table>
 <p>Rules that catch beginners:</p>
 <ol>
-<li>Text goes in <strong>single</strong> quotes: <code>'Default'</code>. Double quotes name a column.</li>
-<li>In SQLite, <code>=</code> compares text exactly, so <code>'default'</code> does not match <code>'Default'</code>.</li>
+<li>Text goes in <strong>single</strong> quotes: <code>'Default'</code>. In standard SQL, double quotes name a column. (MySQL also reads <code>"Default"</code> as text, but single quotes work in every database.)</li>
+<li>In SQLite and PostgreSQL, <code>=</code> compares text exactly, so <code>'default'</code> does not match <code>'Default'</code>. <strong>MySQL</strong> ignores capitals by default (its <em>collation</em>, the rule for comparing text, is case-insensitive), so there <code>'maharashtra'</code> matches <code>'Maharashtra'</code>. Write text exactly as stored either way.</li>
 <li>AND is evaluated before OR. Use brackets whenever you mix them.</li>
 <li>NULL means "unknown". <code>x = NULL</code> is never true; write <code>x IS NULL</code>.</li>
 </ol>
@@ -1034,7 +1034,7 @@ ORDER BY avg_k DESC;
 </tr>
 </tbody>
 </table>
-<p><strong>The grouping rule.</strong> Every column in SELECT must be in GROUP BY or inside an aggregate. <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code> asks for one loan_id per group, which makes no sense. PostgreSQL refuses it; SQLite quietly picks one, which is worse because the result looks fine.</p>
+<p><strong>The grouping rule.</strong> Every column in SELECT must be in GROUP BY or inside an aggregate. <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code> asks for one loan_id per group, which makes no sense. PostgreSQL refuses it, and so does MySQL 8 (its <code>ONLY_FULL_GROUP_BY</code> check: "… contains nonaggregated column …; this is incompatible with sql_mode=only_full_group_by"). SQLite quietly picks one, which is worse because the result looks fine.</p>
 <p><strong>Economics link.</strong> GROUP BY is a pivot table in Excel, <code>collapse (mean) amount, by(purpose)</code> in Stata, and <code>df.groupby("purpose")["amount"].mean()</code> in pandas.</p>
 <p><strong>Read averages as an economist.</strong> Agriculture's average loan is ₹259 thousand, yet four of its five loans are ₹220 thousand or less. One loan of ₹650 thousand pulls the mean up. Loan sizes are right-skewed, so report the count beside every average and look at the median or the largest values before drawing conclusions.</p>
 <h3 id="73-having">7.3 HAVING</h3>
@@ -1115,7 +1115,7 @@ ORDER BY avg_k DESC;
 </tr>
 </tbody>
 </table>
-<p>Two consequences: <code>WHERE AVG(amount) &gt; 200</code> is an error ("misuse of aggregate function"), and an alias defined in SELECT cannot be used in WHERE.</p>
+<p>Two consequences: <code>WHERE AVG(amount) &gt; 200</code> is an error (SQLite: "misuse of aggregate function"; MySQL: "Invalid use of group function"), and an alias defined in SELECT cannot be used in WHERE.</p>
 <h2 id="8-combining-tables-joins">8. Combining tables: joins</h2>
 <h3 id="81-why-joins">8.1 Why joins</h3>
 <p>Normalised data is spread across tables. The state is in <code>borrowers</code> and the amount is in <code>loans</code>, so "average loan size by state" needs both. A <strong>join</strong> matches rows from two tables on a key.</p>
@@ -1156,7 +1156,8 @@ ORDER BY avg_k DESC;
 </tr>
 </tbody>
 </table>
-<p>SQLite supports RIGHT and FULL OUTER joins from version 3.39. Most analysts write every outer join as a LEFT JOIN.</p>
+<p>SQLite supports RIGHT and FULL OUTER joins from version 3.39; MySQL has RIGHT JOIN but no FULL OUTER JOIN. Most analysts write every outer join as a LEFT JOIN.</p>
+<p><strong>Watch the ON.</strong> In MySQL a <code>JOIN</code> written without <code>ON</code> is accepted and behaves as a CROSS JOIN, with no error. On Wednesday's Challenge 12, a missing <code>ON</code> after <code>JOIN states s</code> gives 160 rows and a total of 37,250 instead of 3,725.</p>
 <pre><code class="language-sql">SELECT l.loan_id, b.name, b.state, l.amount
 FROM loans l
 JOIN borrowers b ON l.borrower_id = b.borrower_id
@@ -1367,6 +1368,60 @@ FROM borrowers;
 </tbody>
 </table>
 <p>The first figure is wrong for "total income of our borrowers". Aggregate at the right level before joining, or use the table that holds that level.</p>
+<h3 id="87-wednesdays-lab-in-mysql-8">8.7 Wednesday's lab in MySQL 8</h3>
+<p>The Wednesday lab (joins and HAVING) runs in <strong>MySQL 8</strong>, the free database system behind many websites and reporting systems. Two ways to run it:</p>
+<ul>
+<li><strong>DB Fiddle</strong> (www.db-fiddle.com), <strong>Database: MySQL v8</strong>. Paste the setup script <code>week01_society_mysql.sql</code> into the left box (<strong>Schema SQL</strong>), type each query in the right box (<strong>Query SQL</strong>) and press <strong>Run</strong>. Nothing to install.</li>
+<li><strong>MySQL Workbench</strong> on the lab PCs. Open the setup script (File → Open SQL Script) and run it all with the lightning bolt; then type queries in a new query tab and press <strong>Ctrl+Enter</strong>.</li>
+</ul>
+<p>The SQL in sections 6–8 is the same in MySQL, and every count and total is identical. What MySQL does its own way:</p>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>SQLite</th>
+<th>MySQL 8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHERE state = 'maharashtra'</code></td>
+<td>0 rows (capitals matter)</td>
+<td>2 rows (capitals ignored)</td>
+</tr>
+<tr>
+<td><code>WHERE status = "Default"</code></td>
+<td>Read as text by an old quirk, or fails with <code>no such column</code></td>
+<td>Works: double quotes are text</td>
+</tr>
+<tr>
+<td><code>JOIN</code> with no <code>ON</code></td>
+<td>Pairs every row with every row</td>
+<td>Same: accepted, no error</td>
+</tr>
+<tr>
+<td><code>SELECT purpose, SUM(amount) FROM loans;</code> (no GROUP BY)</td>
+<td>Runs, picks one purpose</td>
+<td>Refused: <code>only_full_group_by</code></td>
+</tr>
+<tr>
+<td><code>AVG(amount)</code></td>
+<td><code>259.0</code></td>
+<td><code>259.0000</code> (a DECIMAL); use <code>ROUND</code></td>
+</tr>
+<tr>
+<td>Key columns</td>
+<td><code>TEXT</code> is fine</td>
+<td>Use <code>VARCHAR(n)</code> for keys</td>
+</tr>
+<tr>
+<td>Foreign key</td>
+<td><code>REFERENCES</code> beside the column works</td>
+<td>Write a separate line: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The Wednesday lab manual explains every technical word where it first appears and has a full glossary; the lab report shows MySQL's real output for every challenge and every error.</p>
 <h2 id="9-common-errors-and-how-to-fix-them">9. Common errors and how to fix them</h2>
 <table>
 <thead>
@@ -1424,6 +1479,48 @@ FROM borrowers;
 </tr>
 </tbody>
 </table>
+<p>The same mistakes in <strong>MySQL 8</strong> (Wednesday lab), with the error code Workbench shows:</p>
+<table>
+<thead>
+<tr>
+<th>MySQL message</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Table 'week01.loan' doesn't exist</code> (1146)</td>
+<td>Misspelt table name</td>
+<td>The table is <code>loans</code></td>
+</tr>
+<tr>
+<td><code>Column 'borrower_id' in field list is ambiguous</code> (1052)</td>
+<td>The column is in both joined tables</td>
+<td>Write <code>l.borrower_id</code> or <code>b.borrower_id</code></td>
+</tr>
+<tr>
+<td><code>Unknown column 'l.amount' in 'field list'</code> (1054)</td>
+<td>Alias <code>l</code> used but never defined</td>
+<td>Write <code>FROM loans l</code></td>
+</tr>
+<tr>
+<td><code>Invalid use of group function</code> (1111)</td>
+<td>Aggregate in WHERE</td>
+<td>Move the condition to HAVING</td>
+</tr>
+<tr>
+<td><code>… incompatible with sql_mode=only_full_group_by</code> (1140)</td>
+<td>A plain column next to an aggregate, without GROUP BY</td>
+<td>Add the column to GROUP BY</td>
+</tr>
+<tr>
+<td><code>You have an error in your SQL syntax; … near '…'</code> (1064)</td>
+<td>Grammar mistake, such as a missing <code>;</code> or comma</td>
+<td>Look just before the text after "near"</td>
+</tr>
+</tbody>
+</table>
 <h2 id="10-glossary">10. Glossary</h2>
 <table>
 <thead>
@@ -1435,7 +1532,15 @@ FROM borrowers;
 <tbody>
 <tr>
 <td>Aggregate function</td>
-<td>A function that turns many values into one: COUNT, SUM, AVG, MIN, MAX</td>
+<td>A function that turns many values into one: COUNT, SUM, AVG, MIN, MAX. MySQL calls it a <em>group function</em></td>
+</tr>
+<tr>
+<td>Alias</td>
+<td>A short nickname for a table (<code>loans l</code>) or a column (<code>AS total</code>), valid inside one query</td>
+</tr>
+<tr>
+<td>Anti-join</td>
+<td>Rows of one table with no match in another: LEFT JOIN, then <code>WHERE … IS NULL</code></td>
 </tr>
 <tr>
 <td>Anomaly</td>
@@ -1454,8 +1559,20 @@ FROM borrowers;
 <td>The number of rows in a relation</td>
 </tr>
 <tr>
+<td>CASE</td>
+<td>SQL's "if": <code>CASE WHEN test THEN a ELSE b END</code></td>
+</tr>
+<tr>
+<td>Collation</td>
+<td>The rule for comparing and sorting text; MySQL's default ignores capitals</td>
+</tr>
+<tr>
 <td>Constraint</td>
 <td>A rule the DBMS enforces on the data</td>
+</tr>
+<tr>
+<td>CROSS JOIN</td>
+<td>Every row of one table paired with every row of another (the Cartesian product)</td>
 </tr>
 <tr>
 <td>Data independence</td>
@@ -1478,8 +1595,32 @@ FROM borrowers;
 <td>A column that must match a primary key in another table</td>
 </tr>
 <tr>
+<td>GROUP BY</td>
+<td>Split rows into groups that share a value, one result row per group</td>
+</tr>
+<tr>
+<td>HAVING</td>
+<td>A filter on groups, after GROUP BY; it can use aggregates</td>
+</tr>
+<tr>
+<td>INNER JOIN</td>
+<td>Keeps only pairs of rows that match the ON condition</td>
+</tr>
+<tr>
 <td>Join</td>
 <td>Combining rows of two tables on matching values</td>
+</tr>
+<tr>
+<td>LEFT JOIN</td>
+<td>Keeps every row of the left table; NULLs where the right table has no match</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>A free, widely used DBMS; Wednesday's lab uses MySQL 8</td>
+</tr>
+<tr>
+<td>MySQL Workbench</td>
+<td>The free desktop program for typing SQL into MySQL</td>
 </tr>
 <tr>
 <td>Normalisation</td>
@@ -1487,11 +1628,19 @@ FROM borrowers;
 </tr>
 <tr>
 <td>NULL</td>
-<td>A missing or unknown value</td>
+<td>A missing or unknown value; test it with IS NULL</td>
+</tr>
+<tr>
+<td>ONLY_FULL_GROUP_BY</td>
+<td>MySQL's check that every SELECT column is grouped or aggregated</td>
 </tr>
 <tr>
 <td>Primary key</td>
 <td>The chosen key of a table; unique and never NULL</td>
+</tr>
+<tr>
+<td>Query</td>
+<td>One question written in SQL, ending with <code>;</code></td>
 </tr>
 <tr>
 <td>Referential integrity</td>
@@ -1502,12 +1651,20 @@ FROM borrowers;
 <td>A table with named columns and no duplicate rows</td>
 </tr>
 <tr>
+<td>String literal</td>
+<td>Fixed text inside a query, in single quotes: <code>'Default'</code></td>
+</tr>
+<tr>
 <td>Transaction</td>
 <td>A group of changes that succeed or fail together</td>
 </tr>
 <tr>
 <td>Tuple</td>
 <td>A row of a relation</td>
+</tr>
+<tr>
+<td>WHERE</td>
+<td>A filter on single rows, before grouping; it cannot use aggregates</td>
 </tr>
 </tbody>
 </table>
@@ -1758,6 +1915,9 @@ ORDER BY default_rate DESC;
 <li>Kaggle Learn, Intro to SQL (free): https://www.kaggle.com/learn/intro-to-sql</li>
 <li>SQLite documentation, SELECT: https://www.sqlite.org/lang_select.html</li>
 <li>DB Browser for SQLite (free, open source): https://sqlitebrowser.org</li>
+<li>MySQL 8.4 Reference Manual, SELECT and JOIN: https://dev.mysql.com/doc/refman/8.4/en/select.html</li>
+<li>MySQL Workbench (free): https://dev.mysql.com/downloads/workbench/</li>
+<li>DB Fiddle (MySQL in the browser): https://www.db-fiddle.com</li>
 <li>Herndon, T., Ash, M. and Pollin, R. (2014). Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff. <em>Cambridge Journal of Economics</em> 38(2), 257–279.</li>
 </ul></main>
 </td></tr></tbody></table>

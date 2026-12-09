@@ -1,52 +1,55 @@
-# Lab report: joins and HAVING practice
+# Lab report: joins and HAVING practice (MySQL)
 
-Week 1 · Wednesday · Lab L1 (guided) · Solutions with real output · Deccan Teaching Credit Society (fictional data)
+Week 1 · Wednesday · Lab L1 (guided) · Solutions with real MySQL output · Deccan Teaching Credit Society (fictional data)
 
 ## About this report
 
-This is the **solution manual** for the Wednesday lab. Every query was run by the script `code/lab2_joins_having.py` (Python 3.12, its built-in SQLite 3.42.0, pandas), and the tables below are the **real output**, copied from the CSV files in `outputs/`.
+This is the **solution manual** for the Wednesday lab. Every query below was run on **MySQL 8.4** (server version {{M:m_check:Q2v}}) on **DB Fiddle** (www.db-fiddle.com, **Database: MySQL v8**) in December 2026. The Schema SQL box held `data/week01_society_mysql.sql`; the Query SQL box held one query at a time. The tables below are MySQL's **real replies**, copied by a script and checked against them, not typed by hand.
 
-**Which database.** The script builds the database from `data/week01_society.sql`: Tuesday's Steps 1–6, so **12 borrowers, 16 loans and 10 states**, without Pooja's test loan L119 from Tuesday's Step 10. This is the same database the website's Wed tab loads. Pooja Sharma (B12) therefore has **no loan** today, and that is what several answers turn on. The script stops with an error if the loans table does not have exactly 16 rows.
+**Which database.** Tuesday's Steps 1–6: **12 borrowers, 16 loans and 10 states**, without Pooja's test loan L119 from Tuesday's Step 10. The check query `SELECT COUNT(*) AS n_loans FROM loans;` returned **{{M:m_check:v}}**. Pooja Sharma (B12) therefore has **no loan** today, and several answers turn on that.
 
-To reproduce everything:
+**How to read each answer.** Every challenge shows one correct query, MySQL's output, what the output means, and a **line-by-line** reading of the query. The words in bold in those readings are explained in the manual's **Glossary**.
 
-```
-python labs/week01/lab2_joins_having/code/lab2_joins_having.py
-python labs/week01/lab2_joins_having/code/make_docs.py
-```
+**Other correct queries.** A different query that returns the same rows is also correct. Some solutions have an extra `ORDER BY`, an `AS` name or a `ROUND`: MySQL does not promise any row order without `ORDER BY`, heads unnamed columns with the expression itself (`COUNT(*)`), and keeps four extra decimal places in averages. None of these changes a number. The website's **Check** button compares your rows with the model solution's rows, ignoring column names, and ignoring row order unless the task asks for an order (Challenges 4 and 12).
 
-The website's **Check** button compares your rows with the model solution's rows, ignoring column names, and ignoring row order unless the task asks for an order (Challenges 4 and 12). So a different query that returns the same rows also passes.
+**Charts.** The two charts were drawn by `code/lab2_joins_having.py` (Python with pandas and matplotlib) from the same 16-loan data; every number in them equals the MySQL output shown next to them.
 
 All names, places and amounts are **fictional**.
 
-**Did the lab on DB Fiddle?** Every query was also run on **DB Fiddle with PostgreSQL 16** (www.db-fiddle.com, 1 December 2026), on the same 16-loan database. Those real outputs are in the section *The same lab on DB Fiddle (PostgreSQL 16)* near the end. Every count, total and rate agrees with the SQLite run; only column names, decimals, row order and error wording differ.
-
 ## Part 1 · Predict the row counts
 
-{{T:part1_row_counts.csv}}
+| # | Query | MySQL returns |
+| --- | --- | --- |
+| 1 | INNER JOIN borrowers–loans | {{M:m_p1:v}} |
+| 2 | LEFT JOIN borrowers–loans | {{M:m_p2:v}} |
+| 3 | CROSS JOIN | {{M:m_p3:v}} |
+| 4 | LEFT JOIN … `WHERE l.loan_id IS NULL` | {{M:m_p4:v}} |
 
 1. **INNER JOIN: 16.** One row per matching (borrower, loan) pair. Every loan has exactly one borrower, so there is one row per loan. Pooja has no loan, so she is dropped.
-2. **LEFT JOIN: 17.** The same 16 rows, plus Pooja with `NULL` in the loan columns, because a LEFT JOIN keeps every borrower.
-3. **CROSS JOIN: 192.** Every borrower is paired with every loan: 12 × 16 = 192. This is what you get when you forget `ON`.
-4. **Anti-join: 1.** After the LEFT JOIN, only Pooja's row has `loan_id` empty, so `WHERE l.loan_id IS NULL` keeps exactly her.
+2. **LEFT JOIN: 17.** The same 16 rows, plus Pooja with `NULL` in the loan columns, because a LEFT JOIN keeps every row of the left table, `borrowers`.
+3. **CROSS JOIN: 192.** Every borrower is paired with every loan: 12 × 16 = 192. This is what MySQL does, silently, when you forget `ON`.
+4. **Anti-join: 1.** After the LEFT JOIN, only Pooja's row has `loan_id` empty (`NULL`), so `WHERE l.loan_id IS NULL` keeps exactly her.
 
 The 17 rows of the LEFT JOIN, so you can see Pooja's row at the bottom:
 
-{{T:part1_left_join_rows.csv}}
+{{M:m_p2rows}}
 
 Borrowers with two loans (B01, B04, B05, B08, B10) appear twice. That is why summing **borrower** columns, such as income, after a join counts those people twice.
 
-If you reused Tuesday's `loans.db` and forgot to delete L119, Part 1 gives these numbers instead (Pooja then has a loan, and there are 17 loans):
+If Pooja's L119 is still in the database (for example, the Schema SQL box held Tuesday's full script), Part 1 gives these numbers instead (Pooja then has a loan, and there are 17 loans):
 
-{{T:part1_if_L119_kept.csv}}
+| # | Query | MySQL returns with L119 |
+| --- | --- | --- |
+| 1 | INNER JOIN | {{M:m_p_l119:Q1v}} |
+| 2 | LEFT JOIN | {{M:m_p_l119:Q2v}} |
+| 3 | CROSS JOIN | {{M:m_p_l119:Q3v}} |
+| 4 | Anti-join | {{M:m_p_l119:Q4v}} |
 
 **Checkpoint 1.** The LEFT JOIN keeps every row of the left table (borrowers). Pooja Sharma (B12) has no loan, so the INNER JOIN drops her but the LEFT JOIN keeps her once, with `NULL` loan columns: 16 + 1 = 17.
 
-**Checkpoint 2.** 12 borrowers × 16 loans = 192. Each loan is paired with the wrong borrowers too, so any total or average computed on it is wrong, often by a factor of 12, and the query runs without any error message. A row count that is far too large is the warning sign.
+**Checkpoint 2.** 12 borrowers × 16 loans = 192. Each loan is paired with the wrong borrowers too, so any total or average computed on it is wrong, often by a factor of 12. In MySQL the danger is greater than in some other systems: a `JOIN` written without `ON` is **accepted** and behaves as a CROSS JOIN, with **no error message** (see Checkpoint 10). A row count far larger than the number of loans is the warning sign.
 
 ## Part 2 · The twelve challenges
-
-Each challenge shows one correct query, its real output, and what the output means.
 
 ### Challenge 1 · Borrowers in Maharashtra (Basic)
 
@@ -56,9 +59,17 @@ SELECT name, state FROM borrowers WHERE state = 'Maharashtra';
 
 <!--web:ch-1-->
 
-{{T:ch01_borrowers_in_maharashtra.csv}}
+{{M:m_ch01}}
 
-`WHERE` keeps the two borrowers whose state is exactly `'Maharashtra'`. Text goes in single quotes and must match exactly: `'maharashtra'` in lower case returns nothing.
+`WHERE` keeps the two borrowers whose state is `'Maharashtra'`. Text goes in single quotes.
+
+**Line by line.** `SELECT name, state` = show these two **columns**. `FROM borrowers` = read the borrowers **table**. `WHERE state = 'Maharashtra'` = keep only the **rows** where this **condition** is true; `'Maharashtra'` is a **string literal** (fixed text in single quotes).
+
+**MySQL note.** MySQL compares text **without** caring about capitals (its default **collation** is case-insensitive), so `'maharashtra'` returns the same two rows:
+
+{{M:m_e_lower}}
+
+PostgreSQL and SQLite return 0 rows for `'maharashtra'`. Write text exactly as stored, so your query works everywhere.
 
 <!--/web-->
 
@@ -70,251 +81,37 @@ SELECT loan_id, amount FROM loans WHERE amount > 200;
 
 <!--web:ch-2-->
 
-{{T:ch02_loans_above_2_lakh.csv}}
+{{M:m_ch02}}
 
 Seven of the 16 loans are above ₹2 lakh. Amounts are in ₹ thousand, so the condition is `amount > 200`, not `> 2` and not `> 200000`. Getting units right is half of data work.
+
+**Line by line.** `>` is a **comparison operator** meaning "greater than". `amount > 200` is true for 220, 400, 260, 650, 300, 520 and 350, and false for the rest. A loan of exactly 200 would **not** pass; `>=` would include it.
 
 <!--/web-->
 
 ### Challenge 3 · Count the defaults (Basic)
 
 ```sql
-SELECT COUNT(*) FROM loans WHERE status = 'Default';
+SELECT COUNT(*) AS n_default FROM loans WHERE status = 'Default';
 ```
 
 <!--web:ch-3-->
 
-{{T:ch03_count_the_defaults.csv}}
+{{M:m_ch03}}
 
-Four of 16 loans are in default (L103, L109, L115, L116): a quarter of the loan book by count. `WHERE` keeps the defaulted rows first, then `COUNT(*)` counts them.
+Four of 16 loans are in default (L103, L109, L115, L116): a quarter of the loan book by count.
+
+**Line by line.** MySQL first applies `WHERE status = 'Default'` (4 rows survive), then `COUNT(*)` counts the surviving rows. `COUNT(*)` is an **aggregate function**: it turns many rows into one number. `AS n_default` gives the result column a name (an **alias**).
+
+Without `AS n_default`, MySQL heads the column with the expression itself:
+
+{{M:m_ch03_noalias}}
 
 <!--/web-->
 
-**Checkpoint 3.** Add an alias: `SELECT COUNT(*) AS n_default FROM loans WHERE status = 'Default';`
+**Checkpoint 3.** Add an alias with `AS`: `SELECT COUNT(*) AS n_default FROM loans WHERE status = 'Default';`
 
 ### Challenge 4 · Average loan by purpose (Intermediate)
-
-```sql
-SELECT purpose, AVG(amount) AS avg_amount FROM loans GROUP BY purpose ORDER BY avg_amount DESC;
-```
-
-<!--web:ch-4-->
-
-{{T:ch04_average_loan_by_purpose.csv}}
-
-Housing loans are the biggest on average (₹4.6 lakh) and MSME loans the smallest (₹1.22 lakh). The order matters here, so `ORDER BY avg_amount DESC` is required. **Careful with Agriculture:** its average of 259 is pulled up by one large loan of 650. Four of the five farm loans are 220 or less. (On Tuesday's 17-loan database Education averages 178.3, because Pooja's ₹75 thousand loan is added; here it is 230.)
-
-<!--/web-->
-
-**Checkpoint 4.** No. Sorted, the farm loans are 95, 150, 180, 220 and 650. The mean (259) is above four of the five loans because of the single 650 loan. The **median**, 180, describes a typical farm loan better; report both, with the number of loans.
-
-### Challenge 5 · Big lending purposes (Intermediate)
-
-```sql
-SELECT purpose, SUM(amount) AS total FROM loans GROUP BY purpose HAVING SUM(amount) > 500;
-```
-
-<!--web:ch-5-->
-
-{{T:ch05_big_lending_purposes.csv}}
-
-Three purposes lend more than ₹5 lakh in total. Agriculture is the biggest line of business (₹12.95 lakh). Education (460) and Vehicle (440) fall below the cut. `HAVING` keeps or drops **whole groups** after their totals are known.
-
-<!--/web-->
-
-**Checkpoint 5.** `WHERE` runs **before** `GROUP BY`, on single loans, when no total exists yet. The total per purpose exists only after grouping, and `HAVING` is the filter that runs after grouping. Putting `SUM` in `WHERE` gives the error `misuse of aggregate: SUM()` (see *Common errors*).
-
-### Challenge 6 · Repeat borrowers (Intermediate)
-
-```sql
-SELECT borrower_id, COUNT(*) AS n FROM loans GROUP BY borrower_id HAVING COUNT(*) > 1;
-```
-
-<!--web:ch-6-->
-
-{{T:ch06_repeat_borrowers.csv}}
-
-Five borrowers have two loans each: Asha Patil (B01), Imran Shaikh (B04), Lakshmi Reddy (B05), Suresh Yadav (B08) and Kiran Joshi (B10). These are the people who appear twice in a join. For a lender, repeat borrowers are a sign of a relationship, and also a concentration of risk in one household.
-
-<!--/web-->
-
-### Challenge 7 · Loans with names (Intermediate)
-
-```sql
-SELECT l.loan_id, b.name, l.amount FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id;
-```
-
-<!--web:ch-7-->
-
-{{T:ch07_loans_with_names.csv}}
-
-The join looks up each loan's `borrower_id` in the borrowers table and brings back the name. 16 rows: one per loan. Names repeat for the five repeat borrowers; Pooja does not appear because she has no loan.
-
-<!--/web-->
-
-**Checkpoint 6.** 16 rows, the number of loans. Every loan has exactly one borrower (the foreign key guarantees it exists, and `borrower_id` is unique in borrowers), so each loan matches exactly one borrower row.
-
-### Challenge 8 · Default rate by state (Advanced)
-
-```sql
-SELECT b.state, AVG(CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END) AS default_rate
-FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id
-GROUP BY b.state;
-```
-
-<!--web:ch-8-->
-
-{{T:ch08_default_rate_by_state.csv}}
-
-`CASE WHEN … THEN 1.0 ELSE 0 END` turns each loan into 1 (default) or 0 (not), so the **average** of that column is the **share** of loans in default: the same trick as the mean of a dummy variable in econometrics. Rajasthan is missing: Pooja has no loan, so there is nothing to average. Write `1.0`, not `1`, so the result is a decimal.
-
-The same result with the counts behind each rate (an extra query in the script):
-
-{{T:ch08_extra_default_rate_with_n.csv}}
-
-![Share of loans in default by state](outputs/default_rate_by_state.png)
-
-<!--/web-->
-
-**Checkpoint 7.** No. Bihar and West Bengal each have **one** loan, and it happens to be in default, so the "rate" of 1.0 is one event. Uttar Pradesh's 0.333 is 1 of 3. With so few loans these rates say almost nothing about the states; a credit officer would look at many more loans, and at the borrowers' purpose and income, before changing policy.
-
-### Challenge 9 · Members with no loan (Advanced)
-
-```sql
-SELECT b.name FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id WHERE l.loan_id IS NULL;
-```
-
-<!--web:ch-9-->
-
-{{T:ch09_members_with_no_loan.csv}}
-
-The LEFT JOIN keeps every borrower; borrowers with no loan get `NULL` in the loan columns. `WHERE l.loan_id IS NULL` keeps only those. This pattern is called an **anti-join**. For the society, Pooja is a member who has never borrowed: a possible new customer, or a sign that young members do not find a suitable product.
-
-<!--/web-->
-
-**Checkpoint 8.** In a LEFT JOIN, a borrower with no matching loan gets `NULL` in every loan column, and `IS NULL` tests for exactly that. `= NULL` never matches anything, because `NULL` means "unknown" and comparing anything with an unknown gives "unknown", not true. The script ran it: `= NULL` returns 0 rows and no error, which makes the mistake easy to miss.
-
-### Challenge 10 · States lending over ₹4 lakh (Advanced)
-
-```sql
-SELECT b.state, SUM(l.amount) AS total
-FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id
-GROUP BY b.state HAVING SUM(l.amount) > 400;
-```
-
-<!--web:ch-10-->
-
-{{T:ch10_states_lending_over_4_lakh.csv}}
-
-Four states pass. Tamil Nadu (400 exactly) does **not**, because the condition is strictly greater than 400. All the state totals, for comparison:
-
-{{T:ch10_extra_all_state_totals.csv}}
-
-<!--/web-->
-
-**Checkpoint 9.** `WHERE` filters single rows before the groups exist, so it cannot use a group total. SQLite answers `misuse of aggregate: SUM()`. Group conditions go in `HAVING`.
-
-### Challenge 11 · Risky purposes (Advanced)
-
-```sql
-SELECT purpose, COUNT(*) AS defaults FROM loans WHERE status = 'Default' GROUP BY purpose HAVING COUNT(*) >= 2;
-```
-
-<!--web:ch-11-->
-
-{{T:ch11_risky_purposes.csv}}
-
-Only MSME has two or more defaults (L103 and L109). This query uses **both** filters: `WHERE` keeps defaulted loans (a row condition), and `HAVING` keeps purposes with at least two of them (a group condition). MSME loans are small, high-rate loans to small businesses, which is where defaults usually cluster.
-
-<!--/web-->
-
-### Challenge 12 · Lending by region (Advanced)
-
-```sql
-SELECT s.region, SUM(l.amount) AS total
-FROM loans l
-JOIN borrowers b ON l.borrower_id = b.borrower_id
-JOIN states s ON s.state = b.state
-GROUP BY s.region ORDER BY total DESC;
-```
-
-<!--web:ch-12-->
-
-{{T:ch12_lending_by_region.csv}}
-
-Two joins: loans to borrowers (to get the state), then borrowers to states (to get the region). The West (Maharashtra and Gujarat) lends most, with 6 of the 16 loans. North's 650 is **one** loan, Gurpreet Singh's: Rajasthan, the other North state, has no loan on this database.
-
-![Total lending by region](outputs/lending_by_region.png)
-
-<!--/web-->
-
-**Checkpoint 10.** Without `ON`, `JOIN states s` pairs every loan with all 10 states: 16 × 10 = 160 rows, and the total becomes 37,250 instead of 3,725, ten times too big. The script ran it:
-
-{{T:ch12_mistake_missing_on.csv}}
-
-## Part 3 · Reflection: an example
-
-Students write their own question. One example, run by the script:
-
-```sql
-SELECT b.occupation, l.loan_id, l.amount, l.purpose
-FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id
-WHERE l.status = 'Default'
-ORDER BY l.amount DESC;
-```
-
-{{T:part3_example_reflection.csv}}
-
-The four defaults are all small loans (₹60–110 thousand) to people in informal or low-income work: a driver, a dairy farmer, a shopkeeper and a weaver. A manager would ask whether the society's loan sizes and repayment schedules suit these borrowers' irregular incomes. A good reflection names the decision the query informs.
-
-## Common errors (real output)
-
-{{T:common_errors.csv}}
-
-1. **`ambiguous column name: borrower_id`**: the column exists in both tables. Write `l.borrower_id` or `b.borrower_id`.
-2. **`misuse of aggregate: SUM()`**: `SUM` in `WHERE`. Move the condition to `HAVING`. (Other SQLite versions word it `misuse of aggregate function SUM()`.)
-3. **`no such column: l.amount`**: the alias `l` was used but never defined. Write `FROM loans l`.
-4. **`= NULL`** runs with no error but returns 0 rows. Use `IS NULL`.
-5. **Forgetting an `ON`** runs with no error and inflates every total (Checkpoint 10). Always check the row count after a join.
-
-## The same lab on DB Fiddle (PostgreSQL 16)
-
-Every query below ran on **www.db-fiddle.com**, **Database: PostgreSQL v16** (server 16.11), on 1 December 2026. The Schema SQL box held `data/week01_society_postgres.sql` (12 borrowers, 16 loans, 10 states, **no** L119); the Query SQL box held one query at a time. The answers were copied from DB Fiddle's replies by a script and checked against them, not typed by hand.
-
-Some solutions have an extra `ORDER BY`, an `AS` name or a `ROUND`: PostgreSQL does not promise any row order without `ORDER BY`, names unnamed columns `count` or `avg`, and prints averages with 16 decimals. None of these changes a number.
-
-### Part 1 · Predict the row counts
-
-| # | Query | DB Fiddle |
-| --- | --- | --- |
-| 1 | INNER JOIN borrowers–loans | {{F:l2_p1:v}} |
-| 2 | LEFT JOIN borrowers–loans | {{F:l2_p2:v}} |
-| 3 | CROSS JOIN | {{F:l2_p3:v}} |
-| 4 | LEFT JOIN … `WHERE l.loan_id IS NULL` | {{F:l2_p4:v}} |
-
-The LEFT JOIN rows, to see where the 17th row comes from:
-
-{{F:l2_p2rows}}
-
-### Part 2 · The twelve challenges
-
-**Challenge 1** (`SELECT name, state FROM borrowers WHERE state = 'Maharashtra';`)
-
-{{F:l2_ch01}}
-
-**Challenge 2** (`SELECT loan_id, amount FROM loans WHERE amount > 200;`)
-
-{{F:l2_ch02}}
-
-**Challenge 3**, with the alias of Checkpoint 3 (`SELECT COUNT(*) AS n_default FROM loans WHERE status = 'Default';`)
-
-{{F:l2_ch03}}
-
-Without `AS n_default`, PostgreSQL calls the column `count`:
-
-{{F:l2_ch03_noalias}}
-
-**Challenge 4**, with `ROUND`:
 
 ```sql
 SELECT purpose, ROUND(AVG(amount), 1) AS avg_amount
@@ -323,25 +120,84 @@ GROUP BY purpose
 ORDER BY avg_amount DESC;
 ```
 
-{{F:l2_ch04}}
+<!--web:ch-4-->
 
-The same query without `ROUND`: right numbers, long decimals.
+{{M:m_ch04}}
 
-{{F:l2_ch04_raw}}
+Housing loans are the biggest on average (₹4.6 lakh) and MSME loans the smallest (₹1.22 lakh). The order matters here, so `ORDER BY avg_amount DESC` is required. **Careful with Agriculture:** its average of 259 is pulled up by one large loan of 650. Four of the five farm loans are 220 or less. (On Tuesday's 17-loan database Education averages 178.3, because Pooja's ₹75 thousand loan is added; here it is 230.)
 
-**Challenge 5** (plus `ORDER BY purpose`)
+**Line by line.** `GROUP BY purpose` splits the 16 loans into 5 groups (Agriculture, Education, Housing, MSME, Vehicle). `AVG(amount)` computes the **mean** of each group. `ROUND(…, 1)` keeps one decimal place. `ORDER BY avg_amount DESC` sorts the groups, largest average first; `ORDER BY` may use the alias because it runs after `SELECT` in the **logical run order**.
 
-{{F:l2_ch05}}
+Without `ROUND`, MySQL returns a **DECIMAL** with four extra decimal places (Workbench prints `259.0000`; DB Fiddle prints it shorter). Same numbers:
 
-**Challenge 6** (plus `ORDER BY borrower_id`)
+{{M:m_ch04_raw}}
 
-{{F:l2_ch06}}
+<!--/web-->
 
-**Challenge 7** (plus `ORDER BY l.loan_id`): 16 rows, one per loan.
+**Checkpoint 4.** No. Sorted, the farm loans are 95, 150, 180, 220 and 650. The mean (259) is above four of the five loans because of the single 650 loan. The **median**, 180, describes a typical farm loan better; report both, with the number of loans.
 
-{{F:l2_ch07}}
+### Challenge 5 · Big lending purposes (Intermediate)
 
-**Challenge 8**, with `ROUND(…, 2)` and `ORDER BY b.state`:
+```sql
+SELECT purpose, SUM(amount) AS total
+FROM loans
+GROUP BY purpose
+HAVING SUM(amount) > 500;
+```
+
+<!--web:ch-5-->
+
+{{M:m_ch05}}
+
+Three purposes lend more than ₹5 lakh in total. Agriculture is the biggest line of business (₹12.95 lakh). Education (460) and Vehicle (440) fall below the cut. `HAVING` keeps or drops **whole groups** after their totals are known. MySQL returned the groups in the order shown (not alphabetical): without `ORDER BY`, no order is promised.
+
+**Line by line.** `GROUP BY purpose` makes 5 groups; `SUM(amount)` adds each group's loans; `HAVING SUM(amount) > 500` then drops the groups whose total is 500 or less. `HAVING` is a filter on **groups**, and it is the only filter that can use an aggregate.
+
+<!--/web-->
+
+**Checkpoint 5.** `WHERE` runs **before** `GROUP BY`, on single loans, when no total exists yet. The total per purpose exists only after grouping, and `HAVING` is the filter that runs after grouping. Putting `SUM` in `WHERE` makes MySQL refuse the query with `Invalid use of group function` (see *Common errors*).
+
+### Challenge 6 · Repeat borrowers (Intermediate)
+
+```sql
+SELECT borrower_id, COUNT(*) AS n
+FROM loans
+GROUP BY borrower_id
+HAVING COUNT(*) > 1;
+```
+
+<!--web:ch-6-->
+
+{{M:m_ch06}}
+
+Five borrowers have two loans each: Asha Patil (B01), Imran Shaikh (B04), Lakshmi Reddy (B05), Suresh Yadav (B08) and Kiran Joshi (B10). These are the people who appear twice in a join. For a lender, repeat borrowers are a sign of a relationship, and also a concentration of risk in one household.
+
+**Line by line.** One group per `borrower_id`; `COUNT(*)` counts the loans in each group; `HAVING COUNT(*) > 1` keeps the borrowers with more than one.
+
+<!--/web-->
+
+### Challenge 7 · Loans with names (Intermediate)
+
+```sql
+SELECT l.loan_id, b.name, l.amount
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+ORDER BY l.loan_id;
+```
+
+<!--web:ch-7-->
+
+{{M:m_ch07}}
+
+The join looks up each loan's `borrower_id` in the borrowers table and brings back the name. 16 rows: one per loan. Names repeat for the five repeat borrowers; Pooja does not appear because she has no loan.
+
+**Line by line.** `FROM loans l` reads loans and gives it the **alias** `l`. `JOIN borrowers b` adds the borrowers table, alias `b` (plain `JOIN` is an **INNER JOIN**). `ON l.borrower_id = b.borrower_id` is the **join condition**: a loan row and a borrower row go together when their `borrower_id` values are equal. `l.loan_id` and `b.name` are **qualified column names**: they say which table each column comes from.
+
+<!--/web-->
+
+**Checkpoint 6.** 16 rows, the number of loans. Every loan has exactly one borrower (the **foreign key** guarantees the borrower exists, and `borrower_id` is the **primary key** of borrowers, so it is unique), so each loan matches exactly one borrower row.
+
+### Challenge 8 · Default rate by state (Advanced)
 
 ```sql
 SELECT b.state,
@@ -352,58 +208,188 @@ GROUP BY b.state
 ORDER BY b.state;
 ```
 
-{{F:l2_ch08}}
+<!--web:ch-8-->
 
-Bihar and West Bengal show a rate of 1.00 from **one** loan each (Checkpoint 7).
+{{M:m_ch08}}
 
-**Challenge 9**
+`CASE WHEN … THEN 1.0 ELSE 0 END` turns each loan into 1 (default) or 0 (not), so the **average** of that column is the **share** of loans in default: the same trick as the mean of a dummy variable in econometrics. Rajasthan is missing: Pooja has no loan, so there is nothing to average. Writing `1.0` makes the decimal intent clear, so the query gives a rate between 0 and 1 in every database.
 
-{{F:l2_ch09}}
+**Line by line.** The join attaches each loan's borrower, so each loan now has a `state`. `CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END` is SQL's "if": 1.0 for a defaulted loan, 0 otherwise. `GROUP BY b.state` makes one group per state; `AVG(…)` of the 1s and 0s is the default rate; `ROUND(…, 2)` keeps two decimals. Without `ROUND`, Uttar Pradesh shows 0.33333.
 
-**Challenge 10** (plus `ORDER BY total DESC`)
+The same result with the counts behind each rate:
 
-{{F:l2_ch10}}
+{{M:m_ch08_n}}
 
-All the state totals, for comparison: Tamil Nadu's 400 is not *above* 400.
+![Share of loans in default by state](outputs/default_rate_by_state.png)
 
-{{F:l2_ch10_all}}
+<!--/web-->
 
-**Challenge 11**
+**Checkpoint 7.** No. Bihar and West Bengal each have **one** loan, and it happens to be in default, so the "rate" of 1.0 is one event. Uttar Pradesh's 0.33 is 1 of 3. With so few loans (a tiny **sample size**) these rates say almost nothing about the states; a credit officer would look at many more loans, and at the borrowers' purpose and income, before changing policy.
 
-{{F:l2_ch11}}
+### Challenge 9 · Members with no loan (Advanced)
 
-**Challenge 12**
+```sql
+SELECT b.name
+FROM borrowers b
+LEFT JOIN loans l ON l.borrower_id = b.borrower_id
+WHERE l.loan_id IS NULL;
+```
 
-{{F:l2_ch12}}
+<!--web:ch-9-->
 
-### Common errors on DB Fiddle (real output)
+{{M:m_ch09}}
 
-**Unqualified `borrower_id` in a join:**
+The LEFT JOIN keeps every borrower; borrowers with no loan get `NULL` in the loan columns. `WHERE l.loan_id IS NULL` keeps only those. This pattern is called an **anti-join**. For the society, Pooja is a member who has never borrowed: a possible new customer, or a sign that young members do not find a suitable product.
 
-{{F:l2_e_ambiguous}}
+**Line by line.** `FROM borrowers b` comes first, so borrowers is the **left** table. `LEFT JOIN loans l ON …` attaches every matching loan, and a row of `NULL`s where there is none. `WHERE l.loan_id IS NULL` keeps the rows where no loan was attached. `loan_id` is a good column to test because it is the primary key of loans and is never `NULL` for a real loan.
 
-**`SUM` in `WHERE`:**
+<!--/web-->
 
-{{F:l2_e_aggwhere}}
+**Checkpoint 8.** In a LEFT JOIN, a borrower with no matching loan gets `NULL` in every loan column, and `IS NULL` tests for exactly that. `= NULL` never matches anything, because `NULL` means "unknown" and comparing anything with an unknown gives "unknown", not true. MySQL ran it: `= NULL` returns 0 rows and **no error**, which makes the mistake easy to miss.
 
-**An alias that was never defined** (`SELECT l.amount FROM loans;`):
+{{M:m_e_eqnull}}
 
-{{F:l2_e_alias}}
+### Challenge 10 · States lending over ₹4 lakh (Advanced)
 
-**`= NULL` instead of `IS NULL`**: no error, and no rows. The silent mistake is the same in PostgreSQL.
+```sql
+SELECT b.state, SUM(l.amount) AS total
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+GROUP BY b.state
+HAVING SUM(l.amount) > 400
+ORDER BY total DESC;
+```
 
-{{F:l2_e_eqnull}}
+<!--web:ch-10-->
 
-**Lower-case text** (`WHERE state = 'maharashtra'`): no error, no rows.
+{{M:m_ch10}}
 
-{{F:l2_e_lower}}
+Four states pass. Tamil Nadu (400 exactly) does **not**, because the condition is strictly greater than 400. All the state totals, for comparison:
 
-**Checkpoint 10 on DB Fiddle.** In PostgreSQL, a `JOIN` with its `ON` left out is not run at all:
+{{M:m_ch10_all}}
 
-{{F:l2_e_joinnoon}}
+**Line by line.** Join (to get each loan's state) → group by state → `SUM(l.amount)` per state → `HAVING` drops states with 400 or less → sort, largest first.
 
-That is safer than SQLite, which quietly pairs every row with every row. The trap still exists if you write `CROSS JOIN` (or list two tables with a comma and no condition). With `CROSS JOIN states s` in Challenge 12, each loan is counted once **per state in its region**:
+<!--/web-->
 
-{{F:l2_e_noon}}
+**Checkpoint 9.** `WHERE` filters single rows before the groups exist, so it cannot use a group total. MySQL answers `Invalid use of group function` (Workbench: Error Code 1111). Group conditions go in `HAVING`.
 
-These totals add up to 37,250, ten times the true 3,725, exactly as in the SQLite run: every loan was paired with all 10 states.
+### Challenge 11 · Risky purposes (Advanced)
+
+```sql
+SELECT purpose, COUNT(*) AS defaults
+FROM loans
+WHERE status = 'Default'
+GROUP BY purpose
+HAVING COUNT(*) >= 2;
+```
+
+<!--web:ch-11-->
+
+{{M:m_ch11}}
+
+Only MSME has two or more defaults (L103 and L109). This query uses **both** filters: `WHERE` keeps defaulted loans (a row condition), and `HAVING` keeps purposes with at least two of them (a group condition). MSME loans are small, high-rate loans to micro, small and medium enterprises, which is where defaults usually cluster.
+
+**Line by line.** `WHERE` first: 4 defaulted loans remain. `GROUP BY purpose`: MSME (2), Education (1), Agriculture (1). `HAVING COUNT(*) >= 2`: only MSME stays.
+
+<!--/web-->
+
+### Challenge 12 · Lending by region (Advanced)
+
+```sql
+SELECT s.region, SUM(l.amount) AS total
+FROM loans l
+JOIN borrowers b ON l.borrower_id = b.borrower_id
+JOIN states s ON s.state = b.state
+GROUP BY s.region
+ORDER BY total DESC;
+```
+
+<!--web:ch-12-->
+
+{{M:m_ch12}}
+
+Two joins: loans to borrowers (to get the state), then borrowers to states (to get the region). The West (Maharashtra and Gujarat) lends most, with 6 of the 16 loans. North's 650 is **one** loan, Gurpreet Singh's: Rajasthan, the other North state, has no loan on this database.
+
+**Line by line.** The first `JOIN … ON` gives each loan its borrower's `state`; the second `JOIN … ON s.state = b.state` gives each loan its `region`. Each `JOIN` has its **own** `ON`. Then group by region, sum, and sort.
+
+The same result with the number of loans per region:
+
+{{M:m_ch12_n}}
+
+![Total lending by region](outputs/lending_by_region.png)
+
+<!--/web-->
+
+**Checkpoint 10.** MySQL does **not** stop you. Without `ON`, `JOIN states s` is accepted and pairs every loan with all 10 states: 16 × 10 = 160 rows, and the total becomes 37,250 instead of 3,725, ten times too big. MySQL ran it:
+
+{{M:m_e_joinnoon_n}}
+
+By region, each loan is counted once **per state in that region** (South has 3 states, so its total is 3 × 3,725):
+
+{{M:m_e_joinnoon}}
+
+## Part 3 · Reflection: an example
+
+Students write their own question. One example, run on MySQL:
+
+```sql
+SELECT b.occupation, l.loan_id, l.amount, l.purpose
+FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id
+WHERE l.status = 'Default'
+ORDER BY l.amount DESC;
+```
+
+{{M:m_part3}}
+
+The four defaults are all small loans (₹60–110 thousand) to people in informal or low-income work: a driver, a dairy farmer, a shopkeeper and a weaver. A manager would ask whether the society's loan sizes and repayment schedules suit these borrowers' irregular incomes. A good reflection names the decision the query informs.
+
+## Common errors (real MySQL output)
+
+Each query below has one deliberate mistake. DB Fiddle shows the message in a red **Query Error** box; MySQL Workbench shows the same message in the Output panel after an error code.
+
+**1. Unqualified `borrower_id` in a join** (`SELECT borrower_id, name, amount FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id;`). Error Code 1052.
+
+{{M:m_e_ambiguous}}
+
+The column exists in both tables. Write `l.borrower_id` or `b.borrower_id`.
+
+**2. `SUM` in `WHERE`** (`SELECT purpose, SUM(amount) FROM loans WHERE SUM(amount) > 500 GROUP BY purpose;`). Error Code 1111.
+
+{{M:m_e_aggwhere}}
+
+"Group function" is MySQL's name for an aggregate function. Move the condition to `HAVING`.
+
+**3. An alias that was never defined** (`SELECT l.amount FROM loans;`). Error Code 1054.
+
+{{M:m_e_alias}}
+
+Write `FROM loans l`.
+
+**4. A misspelt table** (`SELECT * FROM loan;`). Error Code 1146.
+
+{{M:m_e_typo}}
+
+`week01.loan` means "the table `loan` in the database `week01`". The table is `loans`.
+
+**5. A plain column next to an aggregate, with no GROUP BY** (`SELECT purpose, SUM(amount) AS total FROM loans;`). Error Code 1140.
+
+{{M:m_e_nogroup}}
+
+MySQL 8's **ONLY_FULL_GROUP_BY** check: every column in `SELECT` must be in `GROUP BY` or inside an aggregate. Add `GROUP BY purpose`.
+
+**6. A missing semicolon between two queries** (`SELECT name FROM borrowers WHERE state = 'Bihar'` then, on line 2, `SELECT name FROM borrowers;`). Error Code 1064.
+
+{{M:m_e_semicolon}}
+
+A **syntax error**: MySQL read the two queries as one and got lost at the start of line 2. The mistake is just **before** the text after "near".
+
+**7. `= NULL` instead of `IS NULL`**: no error, 0 rows (Checkpoint 8).
+
+**8. A JOIN without ON**: no error, totals ten times too big (Checkpoint 10). Always check the row count after a join.
+
+**9. Two things MySQL forgives that other databases do not.** Lower-case text matches (Challenge 1). Text in double quotes is read as text:
+
+{{M:m_e_dquote}}
+
+Both run in MySQL. PostgreSQL refuses `"Default"` (it reads double quotes as a column name), and PostgreSQL and SQLite return no rows for `'maharashtra'`. Write text exactly as stored, in single quotes.
