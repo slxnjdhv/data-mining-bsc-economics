@@ -7,6 +7,7 @@ import markdown
 from PIL import Image
 
 md_path = os.path.abspath(sys.argv[1]); doctype = sys.argv[2]; week = int(sys.argv[3])
+TOOLS = sys.argv[4] if len(sys.argv) > 4 else "Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter"   # optional 4th argument
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGO = os.path.join(ROOT, "branding", "sse_logo.png")
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
@@ -66,7 +67,7 @@ a{{color:var(--sse)}}
 <section class="cover"><img src="{logo}" alt="Symbiosis School of Economics">
 <div class="band"><div class="kind">{doctype}</div><h1>{title}</h1><div class="meta">{meta}</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
-<tr><td>Week</td><td>{week} of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter</td></tr>
+<tr><td>Week</td><td>{week} of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>{TOOLS}</td></tr>
 <tr><td>Version</td><td>{datetime.date.today():%d %B %Y}</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul>{toc}</ul></div></section>
 <main>{body}</main>

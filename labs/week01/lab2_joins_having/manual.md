@@ -80,6 +80,10 @@ The course file `data/week01_society_mysql.sql` (also printed at the end of this
 
 ### Route A · DB Fiddle (in the browser)
 
+![How DB Fiddle runs your MySQL](img/pic_wdf.png)
+
+*Picture 1. How DB Fiddle works. The left box (Schema SQL) builds the database; the right box (Query SQL) asks your question; **Run** rebuilds the database and then answers under **Results**. A mistake gives a red Query Error box.*
+
 1. Open **www.db-fiddle.com**. At the top left click **Database:** and choose **MySQL v8** in the list. The top bar must now say **Database: MySQL v8**.
 2. Copy **all** of `data/week01_society_mysql.sql` and paste it into the left box, **Schema SQL**. (*Schema* means *the structure of a database: its tables and columns*. On DB Fiddle the Schema SQL box is the place for everything that builds the database.)
 3. In the right box, **Query SQL**, type `SELECT COUNT(*) FROM loans;` and press **Run** (top bar) or **Ctrl+Enter**. The **Results** panel below must show one column called `COUNT(*)` with the value **16**.
@@ -129,6 +133,10 @@ Each idea, with the words it uses:
 - **NULL tests.** You test for "no value" with `IS NULL` (or `IS NOT NULL`), never with `= NULL`. Comparing anything with an unknown gives "unknown", which is not true, so `= NULL` matches nothing.
 
 The units: `amount` in **₹ thousand** (₹2 lakh = 200), `rate` in % a year.
+
+![The order MySQL runs a query](img/pic_w2a.png)
+
+*Picture 2. The logical run order, using Challenge 11. FROM takes all 16 loans; WHERE keeps the 4 defaults (a row filter); GROUP BY makes groups; HAVING keeps the groups with at least 2 (a group filter); only then SELECT and ORDER BY. That is why WHERE can never use SUM or COUNT.*
 
 ## Four things MySQL does its own way
 
@@ -180,6 +188,20 @@ Read it line by line: take every borrower (`FROM borrowers b`); attach each of t
 **Checkpoint 1.** Why does the LEFT JOIN return one more row than the INNER JOIN? Which borrower is it?
 
 **Checkpoint 2.** Where does the number in query 3 come from? Why is a forgotten `ON` dangerous in a report, especially in MySQL?
+
+**After you have run the four queries** (not before: they show the answers), these three pictures explain them. On the website, the same pictures move step by step below the prediction boxes.
+
+![INNER JOIN and LEFT JOIN](img/pic_w1a.png)
+
+*Picture 3. INNER JOIN keeps only the pairs that match, so Pooja (no loan) disappears. LEFT JOIN keeps every borrower of the left table and fills Pooja's loan columns with NULL. Asha appears twice because she has two loans.*
+
+![CROSS JOIN and the forgotten ON](img/pic_w1b.png)
+
+*Picture 4. A CROSS JOIN pairs every borrower with every loan: 12 × 16 = 192 rows. In MySQL a JOIN with no ON does the same, without any error: in Challenge 12 it would make the total ten times too big.*
+
+![Anti-join: who has no loan?](img/pic_w1c.png)
+
+*Picture 5. The anti-join: after the LEFT JOIN, `WHERE l.loan_id IS NULL` keeps only the rows that found no loan. `= NULL` is never true, so it returns 0 rows.*
 
 ## Part 2 · Join and HAVING challenges (40 min)
 

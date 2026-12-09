@@ -113,3 +113,32 @@ The patched page was driven in headless Edge (Playwright): all 17 Tuesday steps 
 - **Not verified:**
   - MySQL Workbench is not installed here. Its menu names, shortcuts, error-code display and the lab-PC connection name ("Local instance MySQL80") follow the standard Workbench 8 interface. Check one lab PC before class, and give students the connection password.
   - Tuesday's lab is still SQLite/PostgreSQL. When it is converted, remember that inline `REFERENCES` is ignored by MySQL.
+
+## 2026-12-09 · Wednesday lab: animated pictures and still images
+
+- **Owner's request:** verify the lab and add proper animations and explanatory images. Wednesday only.
+- **Verification before the change:**
+  - On the live site, all 12 challenge model solutions pass Check, each with its MySQL explanation box. The prediction boxes give 16, 17, 192 and 1.
+  - Both PDFs were checked page by page.
+  - Found: the PDF covers still listed SQLite, LibreOffice and Jupyter as tools. Fixed with an optional 4th argument to `tools/brand_pdf.py`; other callers are unchanged.
+- **Animations:** `web/content/patch_easy_wed_week01.py` adds 8 animated pictures on the Wed tab. They use the Monday player (Play/Pause, Step, slider, 0.5×, numbered steps that light up), and every number is MySQL's real answer. The pictures:
+  1. INNER vs LEFT JOIN.
+  2. CROSS JOIN and the forgotten ON: 192 rows; 160 rows and 37,250.
+  3. Anti-join.
+  4. Logical run order on Challenge 11.
+  5. GROUP BY and HAVING on Challenge 5.
+  6. CASE to a rate on Challenge 8.
+  7. The three-table join on Challenge 12.
+  8. How DB Fiddle works.
+- **Placement, so the pictures do not give answers away:**
+  - The Part 1 pictures sit **below** the prediction boxes.
+  - The challenge pictures are in a closed `<details>`, labelled as showing the answers to Challenges 5, 8, 11 and 12.
+  - The DB Fiddle picture follows the lab-documents box.
+- **Re-running:** the script is safe to re-run (byte-identical on a second run). Run it after `patch_easy_week01.py` and `patch_labs_week01.py`.
+- **Tested in headless Edge:**
+  - All 8 pictures start when scrolled into view, hold 20–34 animations each, and show the player bar.
+  - Step lights the next numbered step, and the closed section's pictures start when it is opened.
+  - No JavaScript errors.
+- **Still images:** `code/make_pictures.py` saves the last frame of each picture as `img/pic_*.png`.
+  - **Manual:** Picture 1 (DB Fiddle) in Route A; Picture 2 (run order) in the Background recap; Pictures 3–5 (joins) after Part 1's checkpoints, marked "after you have run the four queries".
+  - **Report:** 7 pictures beside their challenges, placed outside the website markers.

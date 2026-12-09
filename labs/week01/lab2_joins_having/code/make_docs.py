@@ -45,4 +45,5 @@ print("wrote", LAB / "report.md")
 if not os.environ.get("NO_PDF"):
     brand = ROOT / "tools" / "brand_pdf.py"
     for doc, kind in [("manual.md", "Lab manual"), ("report.md", "Lab report")]:
-        subprocess.run(["python", str(brand), str(LAB / doc), kind, "1"], check=True)
+        subprocess.run(["python", str(brand), str(LAB / doc), kind, "1",
+                        "Free: MySQL 8 on DB Fiddle (in the browser) or MySQL Workbench (lab PCs)"], check=True)

@@ -12,6 +12,8 @@ This is the **solution manual** for the Wednesday lab. Every query below was run
 
 **Other correct queries.** A different query that returns the same rows is also correct. Some solutions have an extra `ORDER BY`, an `AS` name or a `ROUND`: MySQL does not promise any row order without `ORDER BY`, heads unnamed columns with the expression itself (`COUNT(*)`), and keeps four extra decimal places in averages. None of these changes a number. The website's **Check** button compares your rows with the model solution's rows, ignoring column names, and ignoring row order unless the task asks for an order (Challenges 4 and 12).
 
+**Pictures.** The seven explanation pictures are the last frame of the animated pictures on the website's Wed tab (made by `code/make_pictures.py`); on the website each one plays step by step.
+
 **Charts.** The two charts were drawn by `code/lab2_joins_having.py` (Python with pandas and matplotlib) from the same 16-loan data; every number in them equals the MySQL output shown next to them.
 
 All names, places and amounts are **fictional**.
@@ -65,6 +67,18 @@ If Pooja's L119 is still in the database (for example, the Schema SQL box held T
 | 2 | LEFT JOIN | 17 |
 | 3 | CROSS JOIN | 204 |
 | 4 | Anti-join | 0 |
+
+![INNER JOIN and LEFT JOIN](img/pic_w1a.png)
+
+*Picture 1. INNER JOIN keeps matching pairs only; LEFT JOIN keeps every borrower, with NULL where there is no loan.*
+
+![CROSS JOIN and the forgotten ON](img/pic_w1b.png)
+
+*Picture 2. Every borrower × every loan = 192 rows. In MySQL a JOIN without ON does the same, silently.*
+
+![Anti-join](img/pic_w1c.png)
+
+*Picture 3. LEFT JOIN, then `IS NULL`: only Pooja is left.*
 
 **Checkpoint 1.** The LEFT JOIN keeps every row of the left table (borrowers). Pooja Sharma (B12) has no loan, so the INNER JOIN drops her but the LEFT JOIN keeps her once, with `NULL` loan columns: 16 + 1 = 17.
 
@@ -234,6 +248,10 @@ Three purposes lend more than ₹5 lakh in total. Agriculture is the biggest lin
 
 <!--/web-->
 
+![GROUP BY and HAVING, Challenge 5](img/pic_w2b.png)
+
+*Picture 4. Challenge 5 as a picture: GROUP BY drops each loan into the tray for its purpose, SUM adds each tray, and HAVING keeps the three trays above 500.*
+
 **Checkpoint 5.** `WHERE` runs **before** `GROUP BY`, on single loans, when no total exists yet. The total per purpose exists only after grouping, and `HAVING` is the filter that runs after grouping. Putting `SUM` in `WHERE` makes MySQL refuse the query with `Invalid use of group function` (see *Common errors*).
 
 ### Challenge 6 · Repeat borrowers (Intermediate)
@@ -358,6 +376,10 @@ Output (9 rows):
 
 <!--/web-->
 
+![CASE turns a status into a rate](img/pic_w2c.png)
+
+*Picture 5. Challenge 8 for Uttar Pradesh: CASE turns each loan into 1 or 0, and the average of those is the default rate, 0.33.*
+
 **Checkpoint 7.** No. Bihar and West Bengal each have **one** loan, and it happens to be in default, so the "rate" of 1.0 is one event. Uttar Pradesh's 0.33 is 1 of 3. With so few loans (a tiny **sample size**) these rates say almost nothing about the states; a credit officer would look at many more loans, and at the borrowers' purpose and income, before changing policy.
 
 ### Challenge 9 · Members with no loan (Advanced)
@@ -463,6 +485,10 @@ Only MSME has two or more defaults (L103 and L109). This query uses **both** fil
 
 <!--/web-->
 
+![The order MySQL runs Challenge 11](img/pic_w2a.png)
+
+*Picture 6. Challenge 11 stage by stage, in MySQL's logical run order: FROM (16 rows) → WHERE (4 rows) → GROUP BY (3 groups) → HAVING (1 group) → SELECT → ORDER BY.*
+
 ### Challenge 12 · Lending by region (Advanced)
 
 ```sql
@@ -507,6 +533,10 @@ Output (5 rows):
 ![Total lending by region](outputs/lending_by_region.png)
 
 <!--/web-->
+
+![Three tables in one query](img/pic_w2d.png)
+
+*Picture 7. Challenge 12: loan L108 finds its borrower (B06, Punjab) through the first ON, and Punjab finds its region (North) through the second ON. GROUP BY region then adds the amounts.*
 
 **Checkpoint 10.** MySQL does **not** stop you. Without `ON`, `JOIN states s` is accepted and pairs every loan with all 10 states: 16 × 10 = 160 rows, and the total becomes 37,250 instead of 3,725, ten times too big. MySQL ran it:
 
