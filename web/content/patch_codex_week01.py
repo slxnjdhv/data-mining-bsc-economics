@@ -26,28 +26,32 @@ JOIN_S = ("Bring in the `states` table (short name **s**) so each row also gets 
           "Match rule: the state written in `states` equals the borrower's state.")
 
 BLOCKS = [
- {"sum": "Three CREATE TABLE commands. They build three empty tables and write down the rules every row must follow. "
-         "No data goes in yet.",
+ {"sum": "The Tuesday lab's build script in MySQL 8: make the database `week01`, then three CREATE TABLE commands. "
+         "They build three empty tables and write down the rules every row must follow. No data goes in yet.",
   "lines": [
+   "Make a new, empty database called `week01`. In MySQL a database is also called a **schema**.",
+   ("**USE week01** means: every table named from now on is inside `week01`.",
+    "In Workbench, forgetting this gives Error Code 1046, No database selected."),
    "Start a new table called `borrowers`: one row per person.",
-   ("`borrower_id` holds text such as B01. **PRIMARY KEY** means it is unique and never empty, so it names exactly one person.",
+   ("`borrower_id` holds text of up to 5 characters (**VARCHAR(5)**), such as B01. **PRIMARY KEY** means it is unique and never empty, so it names exactly one person.",
     "Do not use the name as the key: two people can share a name."),
-   "`name` is text. **NOT NULL** means the database refuses a borrower with no name.",
+   "`name` is text of up to 40 characters. **NOT NULL** means the database refuses a borrower with no name.",
    "`state` is text and cannot be left empty either.",
-   ("`age` is a whole number (INTEGER). **CHECK (age >= 18)** refuses anyone under 18.",
+   ("`age` is a whole number (**INT**). **CHECK (age >= 18)** refuses anyone under 18.",
     "A CHECK is a rule the database tests on every new row. A wrong row is refused, not saved."),
-   "`income_lakh` is a number that can have decimals (REAL): yearly income in Rs lakh. The text after `--` is a comment; the database ignores it.",
+   "`income_lakh` is an exact decimal, **DECIMAL(4,1)**: up to 4 digits, 1 after the point, such as 12.0. Yearly income in Rs lakh. The text after `--` is a comment; the database ignores it.",
    "`occupation` is text with no rule, so it may be left empty. The `);` closes the table.",
    "Start the second table, `loans`: one row per loan.",
    "`loan_id` such as L101 is the primary key of loans: every loan has its own ID.",
-   ("`borrower_id` says who took the loan. **REFERENCES borrowers(borrower_id)** makes it a **foreign key**: "
-    "the ID must already exist in `borrowers`.",
-    "This is why a loan for B99, a person who does not exist, is refused."),
+   "`borrower_id` says who took the loan. It must be given (NOT NULL); the last line of the table makes it a foreign key.",
    "`amount` is a whole number in Rs thousand. It must be there (NOT NULL) and must be above zero (CHECK).",
    "`purpose` is text: Agriculture, MSME, Housing, Education or Vehicle.",
-   "`rate` is the interest rate, % a year, a decimal number.",
+   "`rate` is the interest rate, % a year, an exact decimal.",
    ("`status` must be one of three words: Active, Repaid or Default. **IN (...)** lists the allowed values.",
-    "Spelling and capitals count: 'default' is refused."),
+    "MySQL compares text without regard to capitals, so it would let 'default' through; SQLite would refuse it. Type the three words exactly."),
+   ("**FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)** makes `borrower_id` a **foreign key**: the ID must already exist in `borrowers`. "
+    "This is why a loan for B99, a person who does not exist, is refused (MySQL Error Code 1452).",
+    "Write it on its own line. MySQL 8 ignores REFERENCES written at the end of the column line."),
    "Start the third table, `states`, a small lookup table.",
    "`state` is the primary key: each state is listed once.",
    "`region` (North, South, ...) must be filled in. Joining on `state` later lets us total loans by region.",

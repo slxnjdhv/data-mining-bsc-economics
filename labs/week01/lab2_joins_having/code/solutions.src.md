@@ -38,7 +38,7 @@ The 17 rows of the LEFT JOIN, so you can see Pooja's row at the bottom:
 
 Borrowers with two loans (B01, B04, B05, B08, B10) appear twice. That is why summing **borrower** columns, such as income, after a join counts those people twice.
 
-If Pooja's L119 is still in the database (for example, the Schema SQL box held Tuesday's full script), Part 1 gives these numbers instead (Pooja then has a loan, and there are 17 loans):
+If Pooja's L119 is still in the database (for example, in Workbench you did not run the `DELETE` line, or the Schema SQL box held Tuesday's full script), Part 1 gives these numbers instead (Pooja then has a loan, and there are 17 loans):
 
 | # | Query | MySQL returns with L119 |
 | --- | --- | --- |

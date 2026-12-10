@@ -1,64 +1,70 @@
-# Lab report: build the loan database
+# Lab report: build the loan database (MySQL)
 
-Week 1 · Tuesday · Lab L1 (guided) · Solutions with real output · Deccan Teaching Credit Society (fictional data)
+Week 1 · Tuesday · Lab L1 (guided) · Solutions with real output · Deccan Teaching Credit Society (fictional data) · MySQL 8
 
 ## About this report
 
-This is the **solution manual** for the Tuesday lab. Every step of the lab manual was run, in order, by the script `code/lab1_build_database.py` (Python 3.12, its built-in SQLite 3.42.0, pandas). The tables below are the **real output** of that run, copied from the CSV files in `outputs/`. Nothing was typed by hand.
+This is the **solution manual** for the Tuesday lab. Every step of the lab manual was run, in order, on **MySQL 8.4** (server version 8.4.8) on **www.db-fiddle.com** with **Database: MySQL v8**, in December 2026. The tables and messages below are the **real replies** of that server, copied by a script and checked against the page, not typed by hand. MySQL Workbench on the lab PCs talks to the same MySQL 8 server software, so it gives the same rows and the same messages; where Workbench *shows* something differently (error codes, decimals), the report says so.
 
-**Run order matters.** Step 10 adds Pooja Sharma's loan L119 (₹75 thousand, Education). From Step 10 on, the loans table has **17 loans**, not 16, and every result in Parts 5 to 7 includes Pooja's loan. If you ran the steps in a different order, or skipped Step 10, some of your numbers will differ: the report points out where.
+**How the runs were set up.** DB Fiddle rebuilds the database on every Run, so each run had the building steps done so far in the Schema SQL box (Part 1's `CREATE DATABASE week01; USE week01;`, then Steps 1–6, and from Step 10 on also Pooja's loan L119) and only the step being tested in the Query SQL box. That gives exactly the database a Workbench student has at the same point.
 
-To reproduce everything:
+**Run order matters.** Step 10 adds Pooja Sharma's loan L119 (₹75 thousand, Education). From Step 10 on, the loans table has **17 loans**, not 16, and every result in Parts 5 to 7 includes Pooja's loan. If you skipped Step 10, some of your numbers will differ: the report points out where.
 
-```
-python labs/week01/lab1_build_database/code/lab1_build_database.py
-python labs/week01/lab1_build_database/code/make_docs.py
-```
+The SQL for Steps 1–6 in one file is `data/week01_society_mysql.sql`. The runs are listed in `labs/week01/dbfiddle/make_runs_tue_mysql.py` and their replies are in `labs/week01/dbfiddle/results_tue_mysql.txt`.
 
-The first command rebuilds `outputs/loans.db`, every CSV, the chart and `outputs/week01_lab1.sql` (all the SQL in one file, for DB Browser). The second fills this report with the outputs.
+**Pictures.** The drawings in this report (Pictures 1–6) are still frames of the animations on the course website's **Tue · Lab** tab, where they play step by step.
 
 All names, places and amounts are **fictional**.
 
-**Did the lab on DB Fiddle?** The whole lab was also run on **DB Fiddle with PostgreSQL 16** (www.db-fiddle.com, 1 December 2026). Its real outputs, step by step, are in the section *The same lab on DB Fiddle (PostgreSQL 16)* near the end. Every number agrees with the SQLite run below; only the error wording, decimals and row order differ, and that section explains each difference.
-
 ## Part 1 · Your empty database
 
-A new database file has no tables. The script starts by deleting any old `loans.db`, connecting, and switching the foreign-key rule on:
-
-```python
-con = sqlite3.connect(DB, isolation_level=None)
-con.execute("PRAGMA foreign_keys = ON")
+```sql
+CREATE DATABASE week01;
+USE week01;
 ```
 
-**Why `PRAGMA foreign_keys = ON`?** For historical reasons SQLite does **not** check foreign keys unless you ask it to, on every new connection. DB Browser ticks this for you (Edit Pragmas tab); Python does not. The section *Common errors* below shows what goes wrong without it.
+Checked with `SELECT DATABASE() AS current_database;` (DATABASE() *returns the name of the database now in use*):
 
-**Checkpoint 1.** The answer is your own folder, for example `C:\Users\<you>\Documents\week01\loans.db`. Knowing where the file is matters because the database **is** that one file: you copy it, hand it in and push it to GitHub.
+{{M:t_p1}}
 
-On **DB Fiddle** there is no file on your computer. The database lives on DB Fiddle's server only while one Run lasts. Each new Run throws it away and builds it again from the Schema SQL box, so your real work is the **text in the two boxes** (and the link you get from **Save**).
+In Workbench the Output panel shows `CREATE DATABASE week01  1 row(s) affected` and `USE week01  0 row(s) affected`, each with a green tick.
+
+**Checkpoint 1.** **Workbench:** in the Navigator, under **SCHEMAS** (after clicking refresh), `week01` is listed; its name in **bold** shows it is the default schema. The database lives in the MySQL server's data folder on that PC and **stays** there after you close Workbench: you come back to it on Wednesday. **DB Fiddle:** the database lives on DB Fiddle's server only while one Run lasts. Each new Run throws it away and builds it again from the Schema SQL box, so your real work is the **text in the two boxes** (and the link from **Save**).
 
 ## Part 2 · Create the tables (Steps 1–3)
+
+![How to read CREATE TABLE](img/pic_t1.png)
+
+*Picture 1. CREATE TABLE is a blueprint: a name, then one line per column with its data type and its rules.*
 
 ### Step 1 · Create borrowers
 
 ```sql
 CREATE TABLE borrowers(
-  borrower_id TEXT PRIMARY KEY,
-  name        TEXT NOT NULL,
-  state       TEXT NOT NULL,
-  age         INTEGER CHECK (age >= 18),
-  income_lakh REAL,
-  occupation  TEXT);
+  borrower_id VARCHAR(5)   PRIMARY KEY,
+  name        VARCHAR(40)  NOT NULL,
+  state       VARCHAR(30)  NOT NULL,
+  age         INT          CHECK (age >= 18),
+  income_lakh DECIMAL(4,1),                          -- annual income, Rs lakh
+  occupation  VARCHAR(40));
 ```
 
 <!--web:create-0-->
 
-A `CREATE TABLE` returns no rows. DB Browser says `Execution finished without errors.` SQLite stored this structure (DB Browser: **Database Structure** tab):
+A `CREATE TABLE` returns no rows; Workbench shows `0 row(s) affected` with a green tick. `DESCRIBE borrowers;` (*show the columns of a table*) and `SELECT * FROM borrowers;` then give:
 
-{{T:step01_structure_borrowers.csv}}
+{{M:t_s1}}
 
-`primary_key = 1` marks `borrower_id`. `not_null = 1` marks the two columns that may never be blank. The primary key column shows `not_null = 0`: in SQLite a `TEXT PRIMARY KEY` is unique, but SQLite does not add `NOT NULL` to it automatically. That does not matter here because every borrower we insert has an ID. The CHECK rule on `age` is not listed in this view; it is stored with the table and tested on every insert.
+How to read the `DESCRIBE` result, column by column:
 
-**For an economist:** the table is a dataset with one row per borrower (one **observation** per unit). The types say what kind of variable each column is: categorical (`TEXT`), count (`INTEGER`) or continuous (`REAL`).
+- `Field` is the column name and `Type` its data type: `varchar(5)` is text of up to 5 characters, `int` a whole number, `decimal(4,1)` an exact number with one decimal.
+- `Null = NO` means a value **must** be given. `borrower_id` is `NO` although we did not write `NOT NULL`: a primary key is never allowed to be empty, so MySQL adds it.
+- `Key = PRI` marks the **primary key**.
+- `Default = NULL`: if you leave a column out, it is empty. `Extra` is blank (no automatic numbering).
+
+The `CHECK (age >= 18)` rule is not shown by `DESCRIBE`; it is stored with the table and tested on every insert (see *Look inside* below). The `SELECT` shows the six headings and **0 rows**: the table exists and is empty.
+
+**For an economist:** the table is a dataset with one row per borrower (one **observation** per unit). The data types say what kind of variable each column is: categorical (`VARCHAR`), count (`INT`) or continuous (`DECIMAL`).
 
 <!--/web-->
 
@@ -66,65 +72,82 @@ A `CREATE TABLE` returns no rows. DB Browser says `Execution finished without er
 
 ```sql
 CREATE TABLE loans(
-  loan_id     TEXT PRIMARY KEY,
-  borrower_id TEXT NOT NULL REFERENCES borrowers(borrower_id),
-  amount      INTEGER NOT NULL CHECK (amount > 0),   -- Rs thousand
-  purpose     TEXT,
-  rate        REAL,                                  -- % a year
-  status      TEXT CHECK (status IN ('Active','Repaid','Default')));
+  loan_id     VARCHAR(5)   PRIMARY KEY,
+  borrower_id VARCHAR(5)   NOT NULL,
+  amount      INT          NOT NULL CHECK (amount > 0),   -- Rs thousand
+  purpose     VARCHAR(20),
+  rate        DECIMAL(4,1),                               -- % a year
+  status      VARCHAR(10)  CHECK (status IN ('Active','Repaid','Default')),
+  FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id));
 ```
 
 <!--web:create-1-->
 
-No rows are returned. The stored structure:
+No rows are returned. `DESCRIBE loans;` gives:
 
-{{T:step02_structure_loans.csv}}
+{{M:t_s2}}
 
-`borrower_id` here is a **foreign key**: `REFERENCES borrowers(borrower_id)` means every value must already exist in the borrowers table. Three rules guard the data: `NOT NULL` on `borrower_id` and `amount`, `CHECK (amount > 0)`, and a list of the only three statuses allowed. A loan book with a status like `'Closed?'` or a negative amount would break every later count and average.
+`borrower_id` shows `Key = MUL` (*multiple*): it is a **foreign key**, and many loans may share one borrower. The last line of the statement, `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`, means every value must already exist in `borrowers`. Rules guard the data: `NOT NULL` on `borrower_id` and `amount`, `CHECK (amount > 0)`, and a list of the only three statuses allowed. A loan book with a status like `'Closed?'` or a negative amount would break every later count and average.
+
+**The trap: `REFERENCES` inside the column line.** Many books (and SQLite or PostgreSQL code) write the foreign key inside the column line: `borrower_id VARCHAR(5) NOT NULL REFERENCES borrowers(borrower_id),`. We built `loans` that way, with no separate `FOREIGN KEY` line, and tried Step 8's loan for borrower B99:
+
+{{M:t_trap}}
+
+The loan for a borrower who does not exist was **accepted**, with no warning. MySQL 8 reads `REFERENCES` inside a column line and **ignores** it. With the separate `FOREIGN KEY` line (the manual's version) the same insert is refused (Step 8). Always write the separate line.
 
 <!--/web-->
+
+![Two guards at the door of loans](img/pic_t2.png)
+
+*Picture 2. Every new loan passes two guards: the primary key (is this `loan_id` new?) and the foreign key (does this `borrower_id` exist?).*
+
+![The REFERENCES trap](img/pic_t3.png)
+
+*Picture 3. The same rule written two ways; MySQL 8 enforces only the separate `FOREIGN KEY` line.*
 
 ### Step 3 · Create states
 
 ```sql
 CREATE TABLE states(
-  state  TEXT PRIMARY KEY,
-  region TEXT NOT NULL);
+  state  VARCHAR(30) PRIMARY KEY,
+  region VARCHAR(20) NOT NULL);
 ```
 
 <!--web:create-2-->
 
-No rows are returned. The stored structure:
+No rows are returned. `SHOW TABLES;` lists the three tables of `week01`:
 
-{{T:step03_structure_states.csv}}
-
-After Steps 1–3 the database has three empty tables:
-
-{{T:step03_row_counts.csv}}
+{{M:t_s3}}
 
 `states` is a **lookup table**: the region is stored once per state, not typed again on every borrower. This is the "one fact in one place" idea from Monday.
+
+**Look inside** (optional query in the manual): the rules MySQL stored, with the names it gave them:
+
+{{M:t_constraints}}
+
+Every table has a `PRIMARY` key. `borrowers_chk_1` is `age >= 18`; `loans_chk_1` is `amount > 0`; `loans_chk_2` is the status list; `loans_ibfk_1` is the foreign key (*ibfk* = InnoDB foreign key; InnoDB is the part of MySQL that stores the tables). These names appear in the error messages of Part 4.
 
 <!--/web-->
 
 **Checkpoint 2.** Two members can share a name (two "Asha Patil"s), people change names, and names get typed differently ("Asha Patil", "Asha  Patil"). `borrower_id` is assigned by the society, is different for every member and never changes, so it identifies a row safely.
 
-**Checkpoint 3.** `loans.borrower_id`. `REFERENCES borrowers(borrower_id)` promises that every loan points to a borrower who exists in the borrowers table: no "orphan" loans.
+**Checkpoint 3.** `loans.borrower_id`. The line `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)` makes it a rule: every loan must point to a borrower who exists. (Written inside the column line, MySQL 8 would ignore it: see the trap above.)
 
-**Checkpoint 4.** Many answers are right. `TEXT`: state, gender, sector of employment. `INTEGER`: age in years, household size, number of loans. `REAL`: income in lakh, interest rate, consumption per head.
+**Checkpoint 4.** Many answers are right. `VARCHAR`: state, gender, sector of employment. `INT`: age in years, household size, number of loans. `DECIMAL`: income in lakh, interest rate, consumption per head.
 
 ## Part 3 · Insert the data (Steps 4–6)
 
 ### Step 4 · Insert the 12 borrowers
 
-The script builds the 12 `INSERT` lines from `data/borrowers.csv`; they are exactly the lines in the manual, between `BEGIN;` and `COMMIT;`.
+The 12 `INSERT` lines of the manual, between `START TRANSACTION;` and `COMMIT;`.
 
 <!--web:insert-0-->
 
-No rows are returned. Row counts afterwards:
+No rows are returned; in Workbench each INSERT line shows `1 row(s) affected`. Row counts afterwards (the count query of the manual):
 
-{{T:step04_row_counts.csv}}
+{{M:t_s4}}
 
-`BEGIN` starts a **transaction** and `COMMIT` ends it: either all 12 borrowers are saved, or, if any line fails, none are. You never end up with a half-loaded table.
+`START TRANSACTION` opens a **transaction** and `COMMIT` saves all of its changes together. Until `COMMIT`, the new rows are not saved; `ROLLBACK` instead would throw them all away.
 
 <!--/web-->
 
@@ -132,9 +155,9 @@ No rows are returned. Row counts afterwards:
 
 <!--web:insert-1-->
 
-No rows are returned. Row counts afterwards:
+Row counts afterwards:
 
-{{T:step05_row_counts.csv}}
+{{M:t_s5}}
 
 This works only because Step 4 came first: each loan's `borrower_id` (B01 to B11) already exists, so the foreign key is satisfied.
 
@@ -144,23 +167,33 @@ This works only because Step 4 came first: each loan's `borrower_id` (B01 to B11
 
 <!--web:insert-2-->
 
-No rows are returned. Row counts afterwards:
+Row counts afterwards:
 
-{{T:step06_row_counts.csv}}
+{{M:t_s6}}
 
-12 + 16 + 10 = **38 rows** in three tables. Remember to click **Write Changes** in DB Browser.
+12 + 16 + 10 = **38 rows** in three tables. In Workbench they are already saved on the PC (autocommit, and the `COMMIT` lines). On DB Fiddle they are rebuilt from the Schema SQL box on every Run.
 
 <!--/web-->
 
-**Checkpoint 5.** Each loan's `borrower_id` must point to an existing borrower. If the loans go in first, the very first loan (L101 for B01) breaks the foreign key and SQLite answers `FOREIGN KEY constraint failed` (see *Common errors*).
+![A transaction: all or nothing](img/pic_t4.png)
 
-**Checkpoint 6.** From a **half-loaded** table. If one line of 16 has a typo, the whole transaction is undone, so the table holds either all the rows or none of them, never 11 out of 16. The *Common errors* section shows this happening: 11 loans went in, the 12th failed, and the table was left with 0 rows, not 11.
+*Picture 4. The rows wait inside the transaction; `COMMIT` saves them together; `ROLLBACK` throws them all away.*
+
+**The ROLLBACK test** (optional in the manual), run on the 16-loan database:
+
+{{M:t_rollback}}
+
+Inside the transaction the count is 17; after `ROLLBACK` it is back to 16. The test loan L120 was never saved.
+
+**Checkpoint 5.** Each loan's `borrower_id` must point to an existing borrower. If the loans go in first, every loan breaks the foreign key and MySQL refuses it with error 1452 (see *Common errors*).
+
+**Checkpoint 6.** From a **half-loaded** table that you cannot easily undo. The rows of a transaction are saved only at `COMMIT`, together. If one line has a typo, MySQL refuses that one line; in Workbench the script stops at the error, before `COMMIT`, so nothing is saved yet, and `ROLLBACK;` throws away the lines that did go in. You fix the typo and run the whole step again, and the table never holds 11 loans out of 16. (One MySQL detail: a refused line does **not** cancel the transaction by itself, as it would in PostgreSQL. You decide: `ROLLBACK` to start the step again, or fix the line and `COMMIT`.)
 
 **Checkpoint 7.** 38 rows: 12 borrowers, 16 loans and 10 states.
 
 ## Part 4 · Try to break the rules (Steps 7–10)
 
-Each insert was run on its own. Here is what SQLite did, and the exact error message. In DB Browser you see the same message after `Result:`.
+Each insert was run on its own, on the 38-row database. Here is what MySQL did, and its exact message. Workbench shows the same message after the **error code** given in each step; DB Fiddle shows it in a red Query Error box, without the code.
 
 ### Step 7 · Reuse loan ID L101
 
@@ -170,9 +203,11 @@ INSERT INTO loans VALUES('L101','B03',100,'MSME',10.0,'Active');
 
 <!--web:break-0-->
 
-**Rejected.** SQLite's message: `{{V:step07_duplicate_pk.csv:sqlite_error}}`. Loans before: {{V:step07_duplicate_pk.csv:loans_before}}, after: {{V:step07_duplicate_pk.csv:loans_after}}.
+**Rejected** (Workbench: `Error Code: 1062`).
 
-**Why:** `loan_id` is the **primary key**, and a primary key must be unique. L101 already belongs to Asha Patil's farm loan. SQLite reports a primary-key clash as a `UNIQUE constraint` because "unique" is the part of the rule that failed; `loans.loan_id` names the table and column. **For an economist:** two loans with the same ID would make one loan count twice in totals and let a repayment be booked against the wrong loan.
+{{M:t_s7}}
+
+**Why:** `loan_id` is the **primary key**, and a primary key must be unique. L101 already belongs to Asha Patil's farm loan. *Duplicate entry* names the value that clashed; `for key 'loans.PRIMARY'` names the rule: the primary key of `loans`. Nothing is added. **For an economist:** two loans with the same ID would make one loan count twice in totals and let a repayment be booked against the wrong loan.
 
 <!--/web-->
 
@@ -184,9 +219,11 @@ INSERT INTO loans VALUES('L117','B99',100,'MSME',10.0,'Active');
 
 <!--web:break-1-->
 
-**Rejected.** SQLite's message: `{{V:step08_orphan_fk.csv:sqlite_error}}`. Loans before: {{V:step08_orphan_fk.csv:loans_before}}, after: {{V:step08_orphan_fk.csv:loans_after}}.
+**Rejected** (Workbench: `Error Code: 1452`).
 
-**Why:** there is no borrower B99, so the loan would point to nobody. The **foreign key** refuses an "orphan" loan. SQLite's message does not say which key failed; you work it out from the statement (here the only foreign key is `borrower_id`). **For an economist:** a loan with no borrower is money that cannot be collected or traced: exactly the kind of "ghost" record that hides bad lending in audits.
+{{M:t_s8}}
+
+**Why:** there is no borrower B99, so the loan would point to nobody. The **foreign key** refuses an "orphan" loan. Read the message from the inside: a *child row* is a row of the table that points (`loans`); the *parent* is the table pointed to (`borrowers`). `CONSTRAINT loans_ibfk_1` is the rule's name and `FOREIGN KEY (borrower_id) REFERENCES borrowers (borrower_id)` repeats the line you wrote in Step 2. **For an economist:** a loan with no borrower is money that cannot be collected or traced: exactly the kind of "ghost" record that hides bad lending in audits.
 
 <!--/web-->
 
@@ -198,9 +235,11 @@ INSERT INTO loans VALUES('L118','B03',-20,'MSME',10.0,'Active');
 
 <!--web:break-2-->
 
-**Rejected.** SQLite's message: `{{V:step09_negative_amount.csv:sqlite_error}}`. Loans before: {{V:step09_negative_amount.csv:loans_before}}, after: {{V:step09_negative_amount.csv:loans_after}}.
+**Rejected** (Workbench: `Error Code: 3819`).
 
-**Why:** the column rule `CHECK (amount > 0)` fails for −20, and SQLite quotes the rule that failed. **For an economist:** one negative loan would pull down the average loan size and total lending without anyone noticing.
+{{M:t_s9}}
+
+**Why:** the rule `CHECK (amount > 0)` fails for −20. MySQL names the rule, not the condition: `loans_chk_1` is the first CHECK rule of `loans` (the *Look inside* query in Step 3 lists them). **For an economist:** one negative loan would pull down the average loan size and total lending without anyone noticing.
 
 <!--/web-->
 
@@ -212,15 +251,28 @@ INSERT INTO loans VALUES('L119','B12',75,'Education',10.0,'Active');
 
 <!--web:break-3-->
 
-**Accepted.** Loans before: {{V:step10_pooja_loan.csv:loans_before}}, after: **{{V:step10_pooja_loan.csv:loans_after}}**.
+**Accepted** (Workbench: a green tick and `1 row(s) affected`). The insert, followed by `SELECT * FROM loans WHERE borrower_id = 'B12';`:
 
-**Why:** every rule passes. L119 is a new ID, B12 (Pooja Sharma) exists, 75 is positive and `'Active'` is an allowed status. Pooja had no loan before; now she has one, so **Rajasthan** will appear in today's state averages and the Education group now has three loans. **Every later step uses the 17-loan table.**
+{{M:t_s10}}
+
+**Why:** every rule passes. L119 is a new ID, B12 (Pooja Sharma) exists, 75 is positive and `'Active'` is an allowed status. Pooja had no loan before; now she has one, so **Rajasthan** will appear in today's state averages and the Education group now has three loans. With the loan kept (Workbench: already saved; DB Fiddle: moved to the bottom of the Schema SQL box), the count query gives:
+
+{{M:t_s10b}}
+
+**Every later step uses the 17-loan table.**
 
 <!--/web-->
 
-All four tests in one table (`python_exception` is the Python error type):
+![The four tests at the door of loans](img/pic_t5.png)
 
-{{T:step07_10_rule_tests.csv}}
+*Picture 5. The four tests of Part 4: three rows refused by three different rules, one accepted.*
+
+| Step | What MySQL did | Error code | Rule that refused it |
+| --- | --- | --- | --- |
+| 7 | Rejected | 1062 | primary key `loans.PRIMARY` |
+| 8 | Rejected | 1452 | foreign key `loans_ibfk_1` |
+| 9 | Rejected | 3819 | check `loans_chk_1` (`amount > 0`) |
+| 10 | Accepted | none | all rules pass |
 
 **Checkpoint 8.** A loan must be collectable from a real person. Refusing loans for unknown borrowers keeps the loan book honest: totals, default rates and provisions (money set aside for bad loans) are all computed per borrower. Ghost loans are also a classic route for fraud, so the rule is a control, not just tidiness.
 
@@ -234,9 +286,9 @@ SELECT * FROM borrowers;
 
 <!--web:select-0-->
 
-{{T:step11_all_borrowers.csv}}
+{{M:t_s11}}
 
-All 12 rows and all 6 columns, in the order they were inserted. `SELECT *` is good for a first look; in real work, name the columns you need. Pooja's new loan did not change this table: loans and borrowers are separate tables.
+All 12 rows and all 6 columns. `SELECT *` is good for a first look; in real work, name the columns you need. `DECIMAL(4,1)` values keep their one decimal, so Gurpreet Singh's income is `12.0`. Pooja's new loan did not change this table: loans and borrowers are separate tables.
 
 <!--/web-->
 
@@ -251,7 +303,7 @@ ORDER BY income_lakh DESC;
 
 <!--web:select-1-->
 
-{{T:step12_income_above_6.csv}}
+{{M:t_s12}}
 
 `WHERE` kept 6 of the 12 borrowers. `ORDER BY income_lakh DESC` puts the highest income first. Imran Shaikh (6.1) passes and Fatima Khan (5.0) does not: the condition is strictly greater than 6.
 
@@ -270,7 +322,7 @@ ORDER BY age DESC;
 
 <!--web:select-2-->
 
-{{T:step13_over_40.csv}}
+{{M:t_s13}}
 
 Four borrowers are older than 40. On the website, **Check** compares your rows and their order with this answer, so the `ORDER BY` matters. Column names do not: `SELECT name AS borrower, age` also passes.
 
@@ -278,7 +330,7 @@ Four borrowers are older than 40. On the website, **Check** compares your rows a
 
 **Checkpoint 9.** Six borrowers earn more than ₹6 lakh a year. The highest is **Gurpreet Singh** (Punjab), ₹12 lakh.
 
-**Checkpoint 10.** The same four rows come back, but in no guaranteed order. SQLite usually returns them in the order they were inserted (Meena, Lakshmi, Gurpreet, Kiran), but SQL promises no order without `ORDER BY`, so "oldest first" needs it.
+**Checkpoint 10.** The same four rows come back, but in no guaranteed order. MySQL usually returns them in primary-key order (B03 Meena, B05 Lakshmi, B06 Gurpreet, B10 Kiran), but SQL promises no order without `ORDER BY`, so "oldest first" needs it.
 
 ## Part 6 · GROUP BY and the manager's question (Steps 14–16)
 
@@ -287,12 +339,13 @@ Four borrowers are older than 40. On the website, **Check** compares your rows a
 ```sql
 SELECT purpose, COUNT(*) AS n_loans
 FROM loans
-GROUP BY purpose;
+GROUP BY purpose
+ORDER BY purpose;
 ```
 
 <!--web:group-0-->
 
-{{T:step14_loans_per_purpose.csv}}
+{{M:t_s14}}
 
 `GROUP BY purpose` makes one group per purpose and `COUNT(*)` counts the loans in each. The counts add up to 17: the 16 original loans plus Pooja's L119. **Education shows 3, not 2,** because of L119. (On the 16-loan database, as in Wednesday's lab, Education has 2.) Agriculture and MSME are the society's main lines, five loans each.
 
@@ -303,16 +356,19 @@ GROUP BY purpose;
 One correct query:
 
 ```sql
-SELECT state, AVG(income_lakh) AS avg_income_lakh
+SELECT state, AVG(income_lakh)
 FROM borrowers
-GROUP BY state;
+GROUP BY state
+ORDER BY state;
 ```
 
 <!--web:group-1-->
 
-{{T:step15_avg_income_by_state.csv}}
+{{M:t_s15raw}}
 
-One row per state (10 states). Maharashtra's 5.45 is the average of Asha (4.8) and Imran (6.1); Uttar Pradesh's 4.6 is the average of Suresh (4.2) and Fatima (5.0). The other states have one borrower each, so their "average" is just that person's income. The name `AS avg_income_lakh` is optional; without it the column is called `AVG(income_lakh)`. You may see 5.45 written as `5.449999999999999`: computers store decimals in binary, so tiny rounding like this is normal. Use `ROUND(AVG(income_lakh), 2)` for a clean number.
+One row per state (10 states). Maharashtra's 5.45 is the average of Asha (4.8) and Imran (6.1); Uttar Pradesh's 4.6 is the average of Suresh (4.2) and Fatima (5.0). The other states have one borrower each, so their "average" is just that person's income. Without a name, the column is headed `AVG(income_lakh)`. **Workbench** shows more decimal places, such as `5.45000` and `12.00000`: MySQL gives the average of a `DECIMAL(4,1)` column 4 extra decimals. The number is the same. The tidy version, `SELECT state, ROUND(AVG(income_lakh), 2) AS avg_income_lakh … `:
+
+{{M:t_s15}}
 
 <!--/web-->
 
@@ -325,12 +381,12 @@ SELECT b.state,
 FROM loans l
 JOIN borrowers b ON l.borrower_id = b.borrower_id
 GROUP BY b.state
-ORDER BY avg_loan_k DESC;
+ORDER BY avg_loan_k DESC, b.state;
 ```
 
 <!--web:group-2-->
 
-{{T:step16_avg_loan_by_state.csv}}
+{{M:t_s16}}
 
 ![Average loan size by state, with the number of loans](outputs/avg_loan_by_state.png)
 
@@ -339,6 +395,10 @@ The `JOIN` attaches each loan to its borrower's row, so every loan now knows its
 **Reading it as an economist:** Punjab tops the table with ₹650 thousand, but that is **one loan** (Gurpreet Singh's farm loan). Tamil Nadu and Kerala are also single loans. An average of one loan describes a person, not a state. Only Maharashtra (4 loans) and Uttar Pradesh (3) have even a few loans behind them. The averages also mix **purposes**: a state with a housing loan will look "bigger" than a state with only MSME loans. That is why the query shows `n_loans` next to every average, and why the chart writes n on every bar.
 
 <!--/web-->
+
+![Average loan by state, with n](img/pic_t6.png)
+
+*Picture 6. The JOIN gives every loan its state; GROUP BY makes one group per state; AVG and COUNT give one row per group. The tallest bar rests on a single loan.*
 
 **Checkpoint 11.** Three. Step 5 inserted two Education loans (L114 and L115), and Step 10 added Pooja's L119, also Education.
 
@@ -354,19 +414,19 @@ The manual offers three changes. All three were run on the 17-loan database.
 
 **(a) Active loans only:** add `WHERE l.status = 'Active'` before `GROUP BY`.
 
-{{T:step17a_active_loans_only.csv}}
+{{M:t_s17a}}
 
 Three states disappear: **Punjab** (its only loan, L108, is Repaid), **Bihar** and **West Bengal** (their only loans are in Default). Gujarat moves to the top with ₹520 thousand because its smaller loan (L113, ₹140 thousand) is Repaid, leaving only the housing loan. `WHERE` filters rows **before** grouping, so a state with no active loan has no rows left to group.
 
 **(b) MAX instead of AVG:** `MAX(l.amount) AS max_loan_k`, ordered by `max_loan_k`.
 
-{{T:step17b_max_instead_of_avg.csv}}
+{{M:t_s17b}}
 
-The largest single loan in each state. Gujarat's biggest loan (520) is far above its average (330), and Uttar Pradesh moves above Maharashtra: UP's largest loan is ₹300 thousand, Maharashtra's is ₹260 thousand. The maximum shows the biggest single exposure in each state, which matters to a lender worried about one large default.
+The largest single loan in each state. `MAX` of an `INT` column is a whole number, so no decimals. Gujarat's biggest loan (520) is far above its average (330), and Uttar Pradesh moves above Maharashtra: UP's largest loan is ₹300 thousand, Maharashtra's is ₹260 thousand. The maximum shows the biggest single exposure in each state, which matters to a lender worried about one large default.
 
-**(c) Group by purpose:** replace `b.state` with `l.purpose`.
+**(c) Group by purpose:** replace `b.state` with `l.purpose` everywhere.
 
-{{T:step17c_group_by_purpose.csv}}
+{{M:t_s17c}}
 
 Housing loans are the largest on average and MSME loans the smallest, which is what you expect: a house costs more than a tailoring machine. **Education averages 178.3, not 230,** because Pooja's small ₹75 thousand loan is now in that group: (350 + 110 + 75) / 3 = 178.3. On Wednesday's 16-loan database the Education average is 230.
 
@@ -376,193 +436,76 @@ Housing loans are the largest on average and MSME loans the smallest, which is w
 
 ## Common errors (real output)
 
-Each mistake below was made on a separate scratch database, so it does not touch `loans.db`.
+Each mistake below was made on its own run, so it never touched the lab database. The Workbench error code is given with each one.
 
-{{T:common_errors.csv}}
+**1. Loans before borrowers** (Step 5 run when Step 4 had not been run). The count query afterwards (error 1452):
 
-What each row teaches:
+{{M:t_e_order}}
 
-1. **Loans before borrowers.** The first loan points to B01, who does not exist yet, so the foreign key fails at once.
-2. **One borrower missing.** Loans L101 to L111 went in, then L112 (for the missing B10) failed. Because the inserts were inside `BEGIN … COMMIT`, the whole transaction was undone and the loans table holds **0** rows, not 11. This is the transaction doing its job.
-3. **Forgetting `PRAGMA foreign_keys = ON`.** The orphan loan for B99 is **accepted** silently. This is the most dangerous mistake, because nothing warns you. In Python, run the PRAGMA every time you connect.
-4. **Running a CREATE step twice** gives `table borrowers already exists`. Harmless: the table is there; go on.
-5. **Running an INSERT step twice** gives a `UNIQUE constraint failed` error: the primary key blocks duplicate borrowers. Harmless, and a good sign.
-6. **A misspelt table name** gives `no such table: loan`. Check the spelling: the table is `loans`.
+All 16 loans were refused, one by one, by the foreign key (B01, B02, … did not exist yet). Load the borrowers first, then run Step 5 again.
 
-A **silent** mistake: an aggregate without `GROUP BY`.
+**2. A CREATE TABLE run twice** (error 1050):
 
-```sql
-SELECT state, AVG(income_lakh) AS avg_income_lakh FROM borrowers;
-```
+{{M:t_e_twice}}
 
-{{T:common_error_no_group_by.csv}}
+Harmless: the first table is there with its rows; go on. On DB Fiddle, delete the second copy from the Schema SQL box.
 
-SQLite returns **one row**: the average income of **all 12** borrowers (78.1 / 12 = 6.508), next to a state taken from one arbitrary row. It looks like "the average for Maharashtra", but it is not (Maharashtra's is 5.45, Step 15). Most other databases refuse this query; SQLite runs it, so always check that every column in `SELECT` that is not inside `COUNT`, `AVG`, `SUM`, `MIN` or `MAX` also appears in `GROUP BY`.
+**3. CREATE DATABASE run twice** (error 1007):
 
-## The same lab on DB Fiddle (PostgreSQL 16)
+{{M:t_e_dbtwice}}
 
-Every step of the manual's DB Fiddle route was run on **www.db-fiddle.com** with **Database: PostgreSQL v16** (server version 16.11) on 1 December 2026. The answers below were copied from DB Fiddle's replies by a script and checked against them, not typed by hand. The PostgreSQL setup script (Steps 1–6 in one file) is `data/week01_society_postgres.sql`.
+Harmless: the database is there. Run `USE week01;` and go on. (The course script uses `CREATE DATABASE IF NOT EXISTS week01;`, which skips the step when the database exists.)
 
-How each run was set up, exactly as the manual asks:
+**4. A `TEXT` key, copied from SQLite code** (`CREATE TABLE t(borrower_id TEXT PRIMARY KEY);`, error 1170):
 
-- the **Schema SQL** box held the building steps done so far (Steps 1–6, and from Step 10 on also Pooja's loan L119);
-- the **Query SQL** box held only the step being tested;
-- every Run started again from an empty database, so the test inserts of Steps 7–9 never stayed.
+{{M:t_e_textkey}}
 
-![The DB Fiddle screen during Step 16: Schema SQL on the left, Query SQL on the right, the answer in the Results panel.](img/dbfiddle_result.png)
+MySQL's `TEXT` type can be very long, and MySQL will not build a key on it without a length. Keys are short codes: use `VARCHAR(5)`.
 
-### Steps 1–3 · Create the tables
+**5. A status that is not on the list** (`'Closed'`, error 3819):
 
-In PostgreSQL the two decimal columns are `NUMERIC(4,1)` instead of `REAL` (see the manual, Step 1). After Step 1, with `SELECT * FROM borrowers;` in the Query SQL box:
+{{M:t_e_status}}
 
-{{F:l1_s1}}
+**6. A borrower under 18** (age 16, error 3819):
 
-After Step 2, `SELECT * FROM loans;`:
+{{M:t_e_age}}
 
-{{F:l1_s2}}
+**7. A misspelt table name** (`SELECT * FROM loan;`, error 1146):
 
-After Step 3, the list of tables (`information_schema.tables` is PostgreSQL's own catalogue of tables):
+{{M:t_e_typo}}
 
-{{F:l1_s3}}
+MySQL writes the full name `week01.loan`: database, dot, table.
 
-### Steps 4–6 · Insert the data
+**8. Text in double quotes** (`WHERE status = "Default"`): no error.
 
-The count query after each step, with the inserts added at the bottom of the Schema SQL box. `BEGIN … COMMIT` works in the Schema SQL box as it does in SQLite.
+{{M:t_e_dquote}}
 
-After Step 4:
+MySQL accepts double quotes around text, so this works here. Most other databases (PostgreSQL, Oracle, SQL Server) read `"Default"` as a column name and refuse the query. Use single quotes for text and your SQL works everywhere.
 
-{{F:l1_s4}}
+**9. An aggregate without GROUP BY** (`SELECT state, AVG(income_lakh) AS avg_income_lakh FROM borrowers;`, error 1140):
 
-After Step 5:
+{{M:t_e_nogroup}}
 
-{{F:l1_s5}}
+`state` is not inside an aggregate and not in a `GROUP BY`, so MySQL does not know which state to show next to one average of all 12 borrowers. It **refuses** rather than guess. (`only_full_group_by` is the MySQL setting that makes it refuse; it is on by default in MySQL 8. Older MySQL versions, and SQLite, return a misleading row instead.) Fix: add `GROUP BY state`.
 
-After Step 6:
+**10. A missing semicolon** between two queries (error 1064):
 
-{{F:l1_s6}}
+{{M:t_e_semicolon}}
 
-### Steps 7–10 · Try to break the rules
+MySQL read both lines as one statement and stopped at the second `SELECT`: `near '…'` quotes where it got lost, and `line 2` says where.
 
-Each test ran alone in the Query SQL box.
+**11. A missing comma** (`SELECT name state FROM borrowers WHERE age > 50;`): no error, a wrong-looking result.
 
-**Step 7 · Reuse loan ID L101: rejected.**
+{{M:t_e_comma}}
 
-{{F:l1_s7}}
+Without the comma, `state` became an **alias** for `name`: one column, headed `state`, holding a name. A silent mistake: always look at the headings.
 
-`loans_pkey` is the name PostgreSQL gave the primary key of `loans`. SQLite's version of the same message is `UNIQUE constraint failed: loans.loan_id`.
+**12. The REFERENCES trap** (foreign key written inside the column line): see Step 2. The orphan loan is accepted with no error. Fix: `DELETE FROM loans WHERE loan_id = 'L117';` and add the rule with `ALTER TABLE loans ADD FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id);`.
 
-**Step 8 · A loan for borrower B99: rejected.**
+## Workbench, DB Fiddle and the website: what looks different
 
-{{F:l1_s8}}
-
-![The red Query Error box for Step 8.](img/dbfiddle_error.png)
-
-PostgreSQL checks foreign keys **always**: no `PRAGMA` is needed, and you cannot forget to switch the rule on.
-
-**Step 9 · A negative amount: rejected.**
-
-{{F:l1_s9}}
-
-`loans_amount_check` is the name PostgreSQL gave the rule `CHECK (amount > 0)`.
-
-**Step 10 · Pooja's first loan: accepted.** The insert, followed by a look at Pooja's loans, in the Query SQL box:
-
-{{F:l1_s10}}
-
-Then the insert line was moved to the bottom of the Schema SQL box, as the manual says, so it stays for Steps 11–17. The count query now gives:
-
-{{F:l1_s10b}}
-
-### Steps 11–13 · First queries
-
-**Step 11** (`SELECT * FROM borrowers;`):
-
-{{F:l1_s11}}
-
-PostgreSQL shows `NUMERIC(4,1)` values with their one decimal, so Gurpreet Singh's income is `12.0`, not `12`.
-
-**Step 12** (income above ₹6 lakh, highest first):
-
-{{F:l1_s12}}
-
-**Step 13** (the solution: `SELECT name, age FROM borrowers WHERE age > 40 ORDER BY age DESC;`):
-
-{{F:l1_s13}}
-
-### Steps 14–16 · GROUP BY and the manager's question
-
-**Step 14**, with `ORDER BY purpose` added so the order is fixed (PostgreSQL does not promise any order for groups without it):
-
-{{F:l1_s14}}
-
-**Step 15** written exactly like the SQLite solution, `SELECT state, AVG(income_lakh) FROM borrowers GROUP BY state` (plus `ORDER BY state`):
-
-{{F:l1_s15raw}}
-
-The numbers are right; PostgreSQL just prints exact decimals, and calls an unnamed average `avg`. The tidy version, `SELECT state, ROUND(AVG(income_lakh), 2) AS avg_income_lakh FROM borrowers GROUP BY state ORDER BY state;`:
-
-{{F:l1_s15}}
-
-**Step 16**, the manager's question. The query ran with `ORDER BY avg_loan_k DESC, b.state`: the extra `b.state` only decides the order of states with equal averages, and there are none here, so the result is the same as the manual's query.
-
-{{F:l1_s16}}
-
-The same ten states and the same averages as the SQLite run (Part 6): Punjab first with **one** loan.
-
-### Step 17 · Change one thing
-
-Change (a), `WHERE l.status = 'Active'` before `GROUP BY`:
-
-{{F:l1_s17a}}
-
-Seven states, as in SQLite: Punjab, Bihar and West Bengal drop out because none of their loans is Active.
-
-### Common errors on DB Fiddle (real output)
-
-**Loans above borrowers in the Schema SQL box** (Step 5 pasted before Step 4). The count query still ran:
-
-{{F:l1_e_order}}
-
-The first loan (L101, for B01) failed the foreign key because B01 was not there yet. Inside `BEGIN … COMMIT`, PostgreSQL then refuses everything until the transaction ends, so **no** loan went in (0 loans), while the borrowers, in their own transaction, did (12). The transaction protected the table from a half-load, exactly as in SQLite.
-
-**A CREATE TABLE pasted twice** in the Schema SQL box:
-
-{{F:l1_e_twice}}
-
-Harmless: the first table is there and the rest of the box ran.
-
-**A misspelt table name** (`SELECT * FROM loan;`):
-
-{{F:l1_e_typo}}
-
-**Text in double quotes** (`WHERE status = "Default"`):
-
-{{F:l1_e_dquote}}
-
-PostgreSQL reads `"Default"` as the name of a column. Text goes in single quotes.
-
-**An aggregate without GROUP BY** (`SELECT state, AVG(income_lakh) AS avg_income_lakh FROM borrowers;`):
-
-{{F:l1_e_nogroup}}
-
-This is the *silent* mistake of the SQLite section above. SQLite answers with a misleading row; PostgreSQL **refuses** the query and says why. A refusal is better than a wrong number.
-
-**A missing semicolon** between two queries:
-
-{{F:l1_e_semicolon}}
-
-### Answers that change on DB Fiddle
-
-The checkpoint answers above hold on DB Fiddle too, with these notes:
-
-- **Checkpoint 4.** In PostgreSQL the decimal type for income or interest rates is `NUMERIC` (exact), not `REAL`.
-- **Checkpoint 8.** Same answer. On DB Fiddle the rule cannot be switched off by mistake, because PostgreSQL always checks foreign keys.
-- **Checkpoint 10.** Without `ORDER BY`, PostgreSQL may return the same four rows in a different order from SQLite, and the order can change between runs. Only `ORDER BY` fixes it.
-
-## DB Browser, Jupyter and the website: what looks different
-
-- **Messages.** DB Browser writes `Execution finished with errors.` then `Result: UNIQUE constraint failed: loans.loan_id`, then `At line 1:` and your statement. Python raises `sqlite3.IntegrityError: UNIQUE constraint failed: loans.loan_id`. The website writes `SQLite says: UNIQUE constraint failed: loans.loan_id`. The message itself is the same in all three.
-- **Decimals.** `ROUND(AVG(l.amount), 1)` gives `650.0` in DB Browser and Python; this report prints it as `650`. Long decimals such as `5.449999999999999` are binary rounding, not an error.
-- **Saving.** DB Browser keeps changes in memory until you click **Write Changes**; closing without it loses them. Python with `isolation_level=None` writes each committed change to `loans.db` at once.
-- **The website** runs its own database inside your browser: **Start again with an empty database** wipes it. Your real work is the `loans.db` file.
-- **DB Fiddle** runs PostgreSQL 16 on its server and starts from an empty database on every Run. Errors appear in a red **Query Error** box (or a schema error for the left box) with PostgreSQL's wording, and they hide the other results of that run. Averages print with 16 decimals unless you use `ROUND`. Your real work is the text in the two boxes and the link from **Save**.
+- **Messages.** Workbench's Output panel shows a red circle, then `Error Code: 1062. Duplicate entry 'L101' for key 'loans.PRIMARY'`. DB Fiddle shows the same text in a red **Query Error** box, without the code, and hides the other results of that run. The website shows MySQL's message for Steps 7–9.
+- **Decimals.** An average of a `DECIMAL(4,1)` column: Workbench `5.45000`, DB Fiddle `5.45`. `ROUND(…, 2)` gives `5.45` on both.
+- **Saving.** Workbench saves every statement at once (autocommit); your **script** is saved separately with File → Save Script. DB Fiddle keeps nothing between Runs; your work is the text in the boxes and the link from **Save**.
+- **Row order.** Without `ORDER BY`, the order of rows (and of groups) is not promised. Every query in this report that needs an order has `ORDER BY`.
+- **The website** runs a small database engine (SQLite) inside your browser. It accepts this lab's MySQL code (it skips `CREATE DATABASE` and `USE`, and treats `START TRANSACTION` like SQLite's `BEGIN`), and gives the same rows for Steps 11–17. **Start again with an empty database** wipes it.

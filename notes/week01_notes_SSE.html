@@ -45,11 +45,11 @@ a{color:var(--sse)}
     <tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
     <tr><td>Week</td><td>1 of 15 · Monday theory, Tuesday and Wednesday labs</td></tr>
     <tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr>
-    <tr><td>Version</td><td>09 December 2026</td></tr>
+    <tr><td>Version</td><td>10 December 2026</td></tr>
   </table>
   <div class="toc"><h3>Contents</h3><ul><li><a href="#1-why-economists-need-databases">1. Why economists need databases</a></li><li><a href="#2-databases-and-database-management-systems">2. Databases and database management systems</a></li><li><a href="#3-the-relational-model">3. The relational model</a></li><li><a href="#4-keys-and-constraints">4. Keys and constraints</a></li><li><a href="#5-the-societys-database">5. The society's database</a></li><li><a href="#6-retrieving-rows-select-where-and-order-by">6. Retrieving rows: SELECT, WHERE and ORDER BY</a></li><li><a href="#7-summarising-aggregates-group-by-and-having">7. Summarising: aggregates, GROUP BY and HAVING</a></li><li><a href="#8-combining-tables-joins">8. Combining tables: joins</a></li><li><a href="#9-common-errors-and-how-to-fix-them">9. Common errors and how to fix them</a></li><li><a href="#10-glossary">10. Glossary</a></li><li><a href="#11-practice-questions">11. Practice questions</a></li><li><a href="#12-readings-and-resources">12. Readings and resources</a></li></ul></div>
 </section>
-<main><p>These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. The Wednesday lab runs in <strong>MySQL 8</strong> (on DB Fiddle in the browser, or in MySQL Workbench on the lab PCs); section 8.7 lists what MySQL does its own way. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.</p>
+<main><p>These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. Both labs run in <strong>MySQL 8</strong> (in MySQL Workbench on the lab PCs, or on DB Fiddle in the browser); section 8.7 lists what MySQL does its own way. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.</p>
 <h2 id="1-why-economists-need-databases">1. Why economists need databases</h2>
 <h3 id="11-from-spreadsheets-to-databases">1.1 From spreadsheets to databases</h3>
 <p>A spreadsheet is a grid that one person edits. It works well for a small table that one person owns. It starts to fail when data grows, when several people edit it, or when one dataset describes several kinds of thing, such as borrowers and their loans.</p>
@@ -206,10 +206,10 @@ a{color:var(--sse)}
 </tr>
 </tbody>
 </table>
-<p>In SQL a transaction is written between <code>BEGIN;</code> and <code>COMMIT;</code>. The Tuesday lab uses this to insert all 16 loans at once.</p>
+<p>In MySQL a transaction is written between <code>START TRANSACTION;</code> and <code>COMMIT;</code> (SQLite and PostgreSQL also accept <code>BEGIN;</code>). <code>ROLLBACK;</code> cancels every change since the start. The Tuesday lab uses this to insert all 16 loans at once.</p>
 <h3 id="24-how-a-query-is-processed">2.4 How a query is processed</h3>
 <ol>
-<li><strong>Application.</strong> A loan officer's screen, a Python notebook or DB Browser sends SQL text to the DBMS.</li>
+<li><strong>Application.</strong> A loan officer's screen, a Python notebook or MySQL Workbench sends SQL text to the DBMS.</li>
 <li><strong>Parser.</strong> Checks the grammar and that every table and column exists.</li>
 <li><strong>Optimiser.</strong> Chooses a plan, for example whether to read every row or use an index.</li>
 <li><strong>Executor.</strong> Runs the plan: reads rows, applies filters, joins and groups.</li>
@@ -392,12 +392,12 @@ a{color:var(--sse)}
 <tr>
 <td>FOREIGN KEY</td>
 <td>The value must exist in the referenced table</td>
-<td><code>borrower_id … REFERENCES borrowers(borrower_id)</code></td>
+<td><code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code></td>
 </tr>
 <tr>
 <td>DEFAULT</td>
 <td>Value used when none is given</td>
-<td><code>status TEXT DEFAULT 'Active'</code></td>
+<td><code>status VARCHAR(10) DEFAULT 'Active'</code></td>
 </tr>
 </tbody>
 </table>
@@ -431,28 +431,33 @@ a{color:var(--sse)}
 </tbody>
 </table>
 <p>For a loan book, RESTRICT is the safe choice: you should not lose loan history by deleting a person.</p>
-<p><strong>SQLite note.</strong> SQLite checks foreign keys only after <code>PRAGMA foreign_keys = ON;</code>. DB Browser for SQLite turns this on by default; in Python's <code>sqlite3</code> you must run it yourself.</p>
+<p><strong>MySQL note.</strong> MySQL 8 always checks foreign keys, but only when the rule is written on its <strong>own line</strong>: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code>. Written inside the column line (<code>borrower_id VARCHAR(5) REFERENCES borrowers(borrower_id)</code>), MySQL 8 accepts the table and <strong>ignores</strong> the rule: the Tuesday lab report shows an orphan loan for B99 going in. MySQL names each rule (<code>loans_ibfk_1</code> for the first foreign key of <code>loans</code>), and its error messages use those names. (SQLite, the engine in the website's practice boxes, checks foreign keys only after <code>PRAGMA foreign_keys = ON;</code>.)</p>
 <h2 id="5-the-societys-database">5. The society's database</h2>
 <h3 id="51-schema">5.1 Schema</h3>
-<pre><code class="language-sql">CREATE TABLE borrowers(
-  borrower_id TEXT PRIMARY KEY,
-  name        TEXT NOT NULL,
-  state       TEXT NOT NULL,
-  age         INTEGER CHECK (age &gt;= 18),
-  income_lakh REAL,                       -- annual income, Rs lakh
-  occupation  TEXT);
+<p>The Tuesday lab builds it in MySQL 8:</p>
+<pre><code class="language-sql">CREATE DATABASE week01;
+USE week01;
+
+CREATE TABLE borrowers(
+  borrower_id VARCHAR(5)   PRIMARY KEY,
+  name        VARCHAR(40)  NOT NULL,
+  state       VARCHAR(30)  NOT NULL,
+  age         INT          CHECK (age &gt;= 18),
+  income_lakh DECIMAL(4,1),                          -- annual income, Rs lakh
+  occupation  VARCHAR(40));
 
 CREATE TABLE loans(
-  loan_id     TEXT PRIMARY KEY,
-  borrower_id TEXT NOT NULL REFERENCES borrowers(borrower_id),
-  amount      INTEGER NOT NULL CHECK (amount &gt; 0),   -- Rs thousand
-  purpose     TEXT,
-  rate        REAL,                                  -- % a year
-  status      TEXT CHECK (status IN ('Active','Repaid','Default')));
+  loan_id     VARCHAR(5)   PRIMARY KEY,
+  borrower_id VARCHAR(5)   NOT NULL,
+  amount      INT          NOT NULL CHECK (amount &gt; 0),   -- Rs thousand
+  purpose     VARCHAR(20),
+  rate        DECIMAL(4,1),                               -- % a year
+  status      VARCHAR(10)  CHECK (status IN ('Active','Repaid','Default')),
+  FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id));
 
 CREATE TABLE states(
-  state  TEXT PRIMARY KEY,
-  region TEXT NOT NULL);
+  state  VARCHAR(30) PRIMARY KEY,
+  region VARCHAR(20) NOT NULL);
 </code></pre>
 <h3 id="52-the-data">5.2 The data</h3>
 <pre><code class="language-sql">SELECT *
@@ -744,12 +749,49 @@ FROM loans;
 <tr>
 <td>TCL (transaction control)</td>
 <td>Group changes</td>
-<td>BEGIN, COMMIT, ROLLBACK</td>
+<td>START TRANSACTION (or BEGIN), COMMIT, ROLLBACK</td>
 </tr>
 </tbody>
 </table>
-<h3 id="54-data-types-in-sqlite">5.4 Data types in SQLite</h3>
-<p>SQLite has five storage classes: NULL, INTEGER, REAL, TEXT and BLOB. A column's declared type is a preference (its type affinity), not a strict rule, so SQLite will store text in an INTEGER column unless a CHECK forbids it. Other databases such as PostgreSQL are strict. Choose types carefully and add CHECK rules for anything that matters.</p>
+<h3 id="54-data-types-in-mysql">5.4 Data types in MySQL</h3>
+<p>A <strong>data type</strong> says what kind of value a column may hold. The types the labs use:</p>
+<table>
+<thead>
+<tr>
+<th>MySQL type</th>
+<th>Holds</th>
+<th>Example column</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VARCHAR(n)</code></td>
+<td>Text of up to n characters</td>
+<td><code>name VARCHAR(40)</code>, keys such as <code>loan_id VARCHAR(5)</code></td>
+</tr>
+<tr>
+<td><code>INT</code></td>
+<td>Whole numbers</td>
+<td><code>age</code>, <code>amount</code> (₹ thousand)</td>
+</tr>
+<tr>
+<td><code>DECIMAL(p,s)</code></td>
+<td>Exact decimals: up to p digits, s after the point</td>
+<td><code>income_lakh DECIMAL(4,1)</code> holds 12.0</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>A calendar date, written <code>'2026-12-01'</code></td>
+<td>a loan's start date (not used in Week 1)</td>
+</tr>
+<tr>
+<td><code>TEXT</code></td>
+<td>Long text; cannot be a key without a length</td>
+<td>comments, addresses</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>DECIMAL</code>, not <code>FLOAT</code>, for money and rates: it stores 4.8 exactly. MySQL 8 is <strong>strict</strong>: it refuses a value that does not fit the type (text in an <code>INT</code> column, or 12345.6 in a <code>DECIMAL(4,1)</code>). SQLite, the engine in the website's practice boxes, is loose: a declared type is only a preference (its <em>type affinity</em>), so it would store text in an INTEGER column unless a CHECK forbids it. In either system, add CHECK rules for anything that matters.</p>
 <h2 id="6-retrieving-rows-select-where-and-order-by">6. Retrieving rows: SELECT, WHERE and ORDER BY</h2>
 <h3 id="61-the-skeleton">6.1 The skeleton</h3>
 <pre><code class="language-sql">SELECT column_list      -- which columns
@@ -1368,11 +1410,11 @@ FROM borrowers;
 </tbody>
 </table>
 <p>The first figure is wrong for "total income of our borrowers". Aggregate at the right level before joining, or use the table that holds that level.</p>
-<h3 id="87-wednesdays-lab-in-mysql-8">8.7 Wednesday's lab in MySQL 8</h3>
-<p>The Wednesday lab (joins and HAVING) runs in <strong>MySQL 8</strong>, the free database system behind many websites and reporting systems. Two ways to run it:</p>
+<h3 id="87-the-week-1-labs-in-mysql-8">8.7 The Week 1 labs in MySQL 8</h3>
+<p>Both Week 1 labs run in <strong>MySQL 8</strong>, the free database system behind many websites and reporting systems. On Tuesday you build the <code>week01</code> database (Steps 1–17); on Wednesday you query it with joins and HAVING. Two ways to run them:</p>
 <ul>
-<li><strong>DB Fiddle</strong> (www.db-fiddle.com), <strong>Database: MySQL v8</strong>. Paste the setup script <code>week01_society_mysql.sql</code> into the left box (<strong>Schema SQL</strong>), type each query in the right box (<strong>Query SQL</strong>) and press <strong>Run</strong>. Nothing to install.</li>
-<li><strong>MySQL Workbench</strong> on the lab PCs. Open the setup script (File → Open SQL Script) and run it all with the lightning bolt; then type queries in a new query tab and press <strong>Ctrl+Enter</strong>.</li>
+<li><strong>MySQL Workbench</strong> on the lab PCs (first choice). Connect to the local MySQL server, type each step into a query tab, and run it with the lightning bolt (<strong>Ctrl+Shift+Enter</strong>) or one statement with <strong>Ctrl+Enter</strong>. Workbench saves every change at once (<em>autocommit</em>), so Tuesday's database is still there on Wednesday. The setup script <code>week01_society_mysql.sql</code> (File → Open SQL Script, then the lightning bolt) rebuilds Steps 1–6 at any time.</li>
+<li><strong>DB Fiddle</strong> (www.db-fiddle.com), <strong>Database: MySQL v8</strong>, at home or as the fallback. The left box (<strong>Schema SQL</strong>) builds the database, the right box (<strong>Query SQL</strong>) asks the question, and every <strong>Run</strong> rebuilds the database from the left box. Nothing to install.</li>
 </ul>
 <p>The SQL in sections 6–8 is the same in MySQL, and every count and total is identical. What MySQL does its own way:</p>
 <table>
@@ -1417,12 +1459,23 @@ FROM borrowers;
 <tr>
 <td>Foreign key</td>
 <td><code>REFERENCES</code> beside the column works</td>
-<td>Write a separate line: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code></td>
+<td>Write a separate line: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code>; beside the column it is ignored</td>
+</tr>
+<tr>
+<td>Transaction</td>
+<td><code>BEGIN; … COMMIT;</code></td>
+<td><code>START TRANSACTION; … COMMIT;</code>; a refused line does not cancel the transaction: use <code>ROLLBACK;</code></td>
+</tr>
+<tr>
+<td>Error messages</td>
+<td><code>UNIQUE constraint failed: loans.loan_id</code></td>
+<td><code>Duplicate entry 'L101' for key 'loans.PRIMARY'</code> (error 1062)</td>
 </tr>
 </tbody>
 </table>
-<p>The Wednesday lab manual explains every technical word where it first appears and has a full glossary; the lab report shows MySQL's real output for every challenge and every error.</p>
+<p>Both lab manuals explain every technical word where it first appears and end with a full glossary; the lab reports show MySQL's real output for every step and every error.</p>
 <h2 id="9-common-errors-and-how-to-fix-them">9. Common errors and how to fix them</h2>
+<p>In the website's practice boxes (SQLite):</p>
 <table>
 <thead>
 <tr>
@@ -1479,7 +1532,7 @@ FROM borrowers;
 </tr>
 </tbody>
 </table>
-<p>The same mistakes in <strong>MySQL 8</strong> (Wednesday lab), with the error code Workbench shows:</p>
+<p>The same mistakes in <strong>MySQL 8</strong> (Tuesday and Wednesday labs), with the error code Workbench shows:</p>
 <table>
 <thead>
 <tr>
@@ -1489,6 +1542,31 @@ FROM borrowers;
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>Duplicate entry 'L101' for key 'loans.PRIMARY'</code> (1062)</td>
+<td>Primary key value already used</td>
+<td>Choose a new ID; if you ran an INSERT step twice, the rows are already in</td>
+</tr>
+<tr>
+<td><code>Cannot add or update a child row: a foreign key constraint fails (… loans_ibfk_1 …)</code> (1452)</td>
+<td>The borrower does not exist (or loans inserted before borrowers)</td>
+<td>Insert the borrower first</td>
+</tr>
+<tr>
+<td><code>Check constraint 'loans_chk_1' is violated.</code> (3819)</td>
+<td>A value breaks a CHECK rule, such as amount ≤ 0</td>
+<td>Correct the value</td>
+</tr>
+<tr>
+<td><code>Table 'borrowers' already exists</code> (1050)</td>
+<td>A CREATE TABLE run twice</td>
+<td>Harmless: go on</td>
+</tr>
+<tr>
+<td><code>No database selected</code> (1046)</td>
+<td>Workbench does not know which database to use</td>
+<td><code>USE week01;</code> or double-click <code>week01</code> under SCHEMAS</td>
+</tr>
 <tr>
 <td><code>Table 'week01.loan' doesn't exist</code> (1146)</td>
 <td>Misspelt table name</td>
@@ -1616,7 +1694,7 @@ FROM borrowers;
 </tr>
 <tr>
 <td>MySQL</td>
-<td>A free, widely used DBMS; Wednesday's lab uses MySQL 8</td>
+<td>A free, widely used DBMS; the Tuesday and Wednesday labs use MySQL 8</td>
 </tr>
 <tr>
 <td>MySQL Workbench</td>
@@ -1914,7 +1992,7 @@ ORDER BY default_rate DESC;
 <li>Ponniah, P. (2010). <em>Data Warehousing Fundamentals for IT Professionals</em>, 2nd ed. Wiley. Chapter 1, for the database background to Week 2.</li>
 <li>Kaggle Learn, Intro to SQL (free): https://www.kaggle.com/learn/intro-to-sql</li>
 <li>SQLite documentation, SELECT: https://www.sqlite.org/lang_select.html</li>
-<li>DB Browser for SQLite (free, open source): https://sqlitebrowser.org</li>
+<li>MySQL 8.4 Reference Manual, FOREIGN KEY constraints: https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html</li>
 <li>MySQL 8.4 Reference Manual, SELECT and JOIN: https://dev.mysql.com/doc/refman/8.4/en/select.html</li>
 <li>MySQL Workbench (free): https://dev.mysql.com/downloads/workbench/</li>
 <li>DB Fiddle (MySQL in the browser): https://www.db-fiddle.com</li>

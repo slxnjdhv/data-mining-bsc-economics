@@ -1,0 +1,238 @@
+t_p1
+Q1 current_database
+week01
+#####
+t_s1
+Q1 Field ¦ Type ¦ Null ¦ Key ¦ Default ¦ Extra
+borrower_id ¦ varchar(5) ¦ NO ¦ PRI ¦ NULL ¦ 
+name ¦ varchar(40) ¦ NO ¦  ¦ NULL ¦ 
+state ¦ varchar(30) ¦ NO ¦  ¦ NULL ¦ 
+age ¦ int ¦ YES ¦  ¦ NULL ¦ 
+income_lakh ¦ decimal(4,1) ¦ YES ¦  ¦ NULL ¦ 
+occupation ¦ varchar(40) ¦ YES ¦  ¦ NULL ¦ 
+Q2 borrower_id ¦ name ¦ state ¦ age ¦ income_lakh ¦ occupation
+#####
+t_s2
+Q1 Field ¦ Type ¦ Null ¦ Key ¦ Default ¦ Extra
+loan_id ¦ varchar(5) ¦ NO ¦ PRI ¦ NULL ¦ 
+borrower_id ¦ varchar(5) ¦ NO ¦ MUL ¦ NULL ¦ 
+amount ¦ int ¦ NO ¦  ¦ NULL ¦ 
+purpose ¦ varchar(20) ¦ YES ¦  ¦ NULL ¦ 
+rate ¦ decimal(4,1) ¦ YES ¦  ¦ NULL ¦ 
+status ¦ varchar(10) ¦ YES ¦  ¦ NULL ¦ 
+#####
+t_s3
+Q1 Tables_in_week01
+borrowers
+loans
+states
+#####
+t_s4
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 0 ¦ 0
+#####
+t_s5
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 16 ¦ 0
+#####
+t_s6
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 16 ¦ 10
+#####
+t_s7
+Q1 ERR: Duplicate entry 'L101' for key 'loans.PRIMARY'
+#####
+t_s8
+Q1 ERR: Cannot add or update a child row: a foreign key constraint fails (`week01`.`loans`, CONSTRAINT `loans_ibfk_1` FOREIGN KEY (`borrower_id`) REFERENCES `borrowers` (`borrower_id`))
+#####
+t_s9
+Q1 ERR: Check constraint 'loans_chk_1' is violated.
+#####
+t_s10
+Q1 
+Q2 loan_id ¦ borrower_id ¦ amount ¦ purpose ¦ rate ¦ status
+L119 ¦ B12 ¦ 75 ¦ Education ¦ 10.0 ¦ Active
+#####
+t_s10b
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 17 ¦ 10
+#####
+t_s11
+Q1 borrower_id ¦ name ¦ state ¦ age ¦ income_lakh ¦ occupation
+B01 ¦ Asha Patil ¦ Maharashtra ¦ 34 ¦ 4.8 ¦ Farmer
+B02 ¦ Ravi Kumar ¦ Bihar ¦ 29 ¦ 3.2 ¦ Shopkeeper
+B03 ¦ Meena Iyer ¦ Tamil Nadu ¦ 41 ¦ 9.5 ¦ Teacher
+B04 ¦ Imran Shaikh ¦ Maharashtra ¦ 38 ¦ 6.1 ¦ Tailoring unit
+B05 ¦ Lakshmi Reddy ¦ Telangana ¦ 45 ¦ 7.4 ¦ Dairy farmer
+B06 ¦ Gurpreet Singh ¦ Punjab ¦ 52 ¦ 12.0 ¦ Farmer
+B07 ¦ Anita Das ¦ West Bengal ¦ 27 ¦ 3.9 ¦ Weaver
+B08 ¦ Suresh Yadav ¦ Uttar Pradesh ¦ 36 ¦ 4.2 ¦ Driver
+B09 ¦ Fatima Khan ¦ Uttar Pradesh ¦ 31 ¦ 5.0 ¦ Beautician
+B10 ¦ Kiran Joshi ¦ Gujarat ¦ 47 ¦ 10.8 ¦ Trader
+B11 ¦ Deepak Nair ¦ Kerala ¦ 33 ¦ 8.6 ¦ Software tester
+B12 ¦ Pooja Sharma ¦ Rajasthan ¦ 24 ¦ 2.6 ¦ Student
+#####
+t_s12
+Q1 name ¦ state ¦ income_lakh
+Gurpreet Singh ¦ Punjab ¦ 12.0
+Kiran Joshi ¦ Gujarat ¦ 10.8
+Meena Iyer ¦ Tamil Nadu ¦ 9.5
+Deepak Nair ¦ Kerala ¦ 8.6
+Lakshmi Reddy ¦ Telangana ¦ 7.4
+Imran Shaikh ¦ Maharashtra ¦ 6.1
+#####
+t_s13
+Q1 name ¦ age
+Gurpreet Singh ¦ 52
+Kiran Joshi ¦ 47
+Lakshmi Reddy ¦ 45
+Meena Iyer ¦ 41
+#####
+t_s14
+Q1 purpose ¦ n_loans
+Agriculture ¦ 5
+Education ¦ 3
+Housing ¦ 2
+MSME ¦ 5
+Vehicle ¦ 2
+#####
+t_s15raw
+Q1 state ¦ AVG(income_lakh)
+Bihar ¦ 3.2
+Gujarat ¦ 10.8
+Kerala ¦ 8.6
+Maharashtra ¦ 5.45
+Punjab ¦ 12.0
+Rajasthan ¦ 2.6
+Tamil Nadu ¦ 9.5
+Telangana ¦ 7.4
+Uttar Pradesh ¦ 4.6
+West Bengal ¦ 3.9
+#####
+t_s15
+Q1 state ¦ avg_income_lakh
+Bihar ¦ 3.2
+Gujarat ¦ 10.8
+Kerala ¦ 8.6
+Maharashtra ¦ 5.45
+Punjab ¦ 12.0
+Rajasthan ¦ 2.6
+Tamil Nadu ¦ 9.5
+Telangana ¦ 7.4
+Uttar Pradesh ¦ 4.6
+West Bengal ¦ 3.9
+#####
+t_s16
+Q1 state ¦ n_loans ¦ avg_loan_k
+Punjab ¦ 1 ¦ 650.0
+Tamil Nadu ¦ 1 ¦ 400.0
+Kerala ¦ 1 ¦ 350.0
+Gujarat ¦ 2 ¦ 330.0
+Maharashtra ¦ 4 ¦ 187.5
+Uttar Pradesh ¦ 3 ¦ 166.7
+Telangana ¦ 2 ¦ 137.5
+Bihar ¦ 1 ¦ 80.0
+Rajasthan ¦ 1 ¦ 75.0
+West Bengal ¦ 1 ¦ 60.0
+#####
+t_s17a
+Q1 state ¦ n_loans ¦ avg_loan_k
+Gujarat ¦ 1 ¦ 520.0
+Tamil Nadu ¦ 1 ¦ 400.0
+Kerala ¦ 1 ¦ 350.0
+Maharashtra ¦ 2 ¦ 240.0
+Uttar Pradesh ¦ 2 ¦ 195.0
+Telangana ¦ 1 ¦ 180.0
+Rajasthan ¦ 1 ¦ 75.0
+#####
+t_s17b
+Q1 state ¦ n_loans ¦ max_loan_k
+Punjab ¦ 1 ¦ 650
+Gujarat ¦ 2 ¦ 520
+Tamil Nadu ¦ 1 ¦ 400
+Kerala ¦ 1 ¦ 350
+Uttar Pradesh ¦ 3 ¦ 300
+Maharashtra ¦ 4 ¦ 260
+Telangana ¦ 2 ¦ 180
+Bihar ¦ 1 ¦ 80
+Rajasthan ¦ 1 ¦ 75
+West Bengal ¦ 1 ¦ 60
+#####
+t_s17c
+Q1 purpose ¦ n_loans ¦ avg_loan_k
+Housing ¦ 2 ¦ 460.0
+Agriculture ¦ 5 ¦ 259.0
+Vehicle ¦ 2 ¦ 220.0
+Education ¦ 3 ¦ 178.3
+MSME ¦ 5 ¦ 122.0
+#####
+t_trap
+Q1 
+Q2 loan_id ¦ borrower_id ¦ amount
+L117 ¦ B99 ¦ 100
+#####
+t_rollback
+Q1 
+Q2 
+Q3 loans_inside
+17
+Q4 
+Q5 loans_after_rollback
+16
+#####
+t_constraints
+Q1 CONSTRAINT_NAME ¦ CONSTRAINT_TYPE ¦ TABLE_NAME
+borrowers_chk_1 ¦ CHECK ¦ borrowers
+PRIMARY ¦ PRIMARY KEY ¦ borrowers
+loans_chk_1 ¦ CHECK ¦ loans
+loans_chk_2 ¦ CHECK ¦ loans
+loans_ibfk_1 ¦ FOREIGN KEY ¦ loans
+PRIMARY ¦ PRIMARY KEY ¦ loans
+PRIMARY ¦ PRIMARY KEY ¦ states
+#####
+t_e_order
+SCHEMA_ERR: Cannot add or update a child row: a foreign key constraint fails (`week01`.`loans`, CONSTRAINT `loans_ibfk_1` FOREIGN KEY (`borrower_id`) REFERENCES `borrowers` (`borrower_id`)) (x16)
+FIRST_FAILED: INSERT INTO loans VALUES('L101', 'B01', 150, 'Agriculture', 7.0, 'Repaid');
+Q1 borrowers ¦ loans ¦ states
+0 ¦ 0 ¦ 0
+#####
+t_e_twice
+SCHEMA_ERR: Table 'borrowers' already exists
+FIRST_FAILED: CREATE TABLE borrowers(   borrower_id VARCHAR(5)   PRIMARY KEY,   name        VA
+Q1 borrowers ¦ loans ¦ states
+12 ¦ 16 ¦ 10
+#####
+t_e_dbtwice
+SCHEMA_ERR: Can't create database 'week01'; database exists
+FIRST_FAILED: CREATE DATABASE week01;
+Q1 current_database
+week01
+#####
+t_e_textkey
+Q1 ERR: BLOB/TEXT column 'borrower_id' used in key specification without a key length
+#####
+t_e_status
+Q1 ERR: Check constraint 'loans_chk_2' is violated.
+#####
+t_e_age
+Q1 ERR: Check constraint 'borrowers_chk_1' is violated.
+#####
+t_e_typo
+Q1 ERR: Table 'week01.loan' doesn't exist
+#####
+t_e_dquote
+Q1 loan_id
+L103
+L109
+L115
+L116
+#####
+t_e_nogroup
+Q1 ERR: In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'week01.borrowers.state'; this is incompatible with sql_mode=only_full_group_by
+#####
+t_e_semicolon
+Q1 ERR: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'SELECT name FROM borrowers' at line 2
+#####
+t_e_comma
+Q1 state
+Gurpreet Singh

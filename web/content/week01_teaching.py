@@ -147,7 +147,7 @@ TEACH = {
  ask="Before you leave: which idea from today would you explain to a friend first?",
  answer="Most people pick 'one fact, one place' or 'WHERE filters rows, HAVING filters groups'. Both are the right starting points.",
  pitfall="Skipping the diagnostic because it is ungraded. It is the fastest way to find your gaps.",
- takeaway="Tuesday you build this database yourself. Bring the lab PC login and install DB Browser for SQLite.",
+ takeaway="Tuesday you build this database yourself in MySQL. Bring the lab PC login; at home, DB Fiddle (MySQL v8) needs only a browser.",
  notes=[
   "Give 5 minutes for the exit ticket and 5 for the diagnostic. Ask for a show of hands on who got 4 or 5 out of 5.",
   "Ask students who see Python or Excel in their revision plan to finish the Kaggle Learn courses before Tuesday.",
@@ -157,12 +157,12 @@ TEACH = {
          "Work in pairs: one types, one checks. Swap after each part."],
  example="", ask="What has to exist before you can insert a loan?", answer="The loans table, the borrowers table, and the borrower that the loan points to.",
  pitfall="Running steps out of order. Each step depends on the one before.", takeaway="Run every step in order and watch the panel.",
- notes=["Check DB Browser for SQLite is installed on the lab PCs before class (free and open source).",
-        "Students who finish early repeat the steps in DB Browser with the copied script."]),
+ notes=["Before class, check that MySQL Workbench opens and connects (Local instance) on every lab PC, and that no old week01 database is left from another class. Keep DB Fiddle (MySQL v8) ready as the fallback.",
+        "Students who finish early try the optional ROLLBACK test (Part 3) and the REFERENCES trap (Step 2) on DB Fiddle."]),
 "t4": dict(
  points=["Predict before you run. A wrong prediction is the moment you learn the rule."],
  example="", ask="Which of the four inserts do you expect to succeed?", answer="Only the last one, Pooja's first loan. The other three break the primary key, the foreign key and the CHECK rule.",
- pitfall="Thinking an error means you did something wrong. Here the error is the database doing its job.", takeaway="Constraints stop bad data at the door.",
+ pitfall="Thinking an error means you did something wrong. Here the error is the database doing its job.", takeaway="Constraints stop bad data at the door. Read the error code: 1062 primary key, 1452 foreign key, 3819 CHECK.",
  notes=["Ask pairs to write their four predictions on paper before running anything."]),
 "t6": dict(
  points=["The manager's question needs data from two tables: state is in borrowers and amount is in loans.",

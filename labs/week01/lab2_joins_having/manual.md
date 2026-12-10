@@ -6,7 +6,7 @@ Week 1 · Wednesday · Lab L1 (guided) · 60 minutes · Deccan Teaching Credit S
 
 Practise the two ideas that trip people up most in SQL: **joining tables** (putting rows of two tables side by side when they share a value) and **filtering groups with HAVING** (keeping or dropping whole groups after they have been summed or counted). You first predict how many rows four joins return, then solve twelve challenges on the society's loan database, from one-table warm-ups to three-table joins, and finish by writing your own business question.
 
-You do the whole lab in **MySQL 8**, the database system used by most websites and by many banks' and government departments' reporting systems. You can run it **in the browser on DB Fiddle** (nothing to install) or in **MySQL Workbench** on the lab PCs.
+You do the whole lab in **MySQL 8**, the database system used by most websites and by many banks' and government departments' reporting systems. You run it in **MySQL Workbench** on the lab PCs, on the database you built on Tuesday, or **in the browser on DB Fiddle** (nothing to install).
 
 Every technical word is explained in plain language the first time it appears (in *italics after the word*), and again in the **Glossary** at the end of this manual. If a word stops you, look it up there before you ask.
 
@@ -55,15 +55,15 @@ A loan is in **default** when the borrower has stopped repaying it. The **defaul
 
 | Tool | What it is for | How to get it |
 | --- | --- | --- |
-| **DB Fiddle** (recommended for home and for this class) | A free website that runs a real MySQL 8 server for you. Paste the database once, then type each query and press **Run**. No installation, no sign-in | **www.db-fiddle.com**, set **Database: MySQL v8** (see below) |
-| **MySQL Workbench** (lab PCs) | The free desktop program from the makers of MySQL. You type SQL in a query tab and see the result in a grid | Installed on the lab PCs with MySQL Server 8. At home: MySQL Installer for Windows (dev.mysql.com/downloads), "Developer Default" |
+| **MySQL Workbench** (lab PCs, first choice) | The free desktop program from the makers of MySQL. You type SQL in a query tab and see the result in a grid | Installed on the lab PCs with MySQL Server 8. At home: MySQL Installer for Windows (dev.mysql.com/downloads), "Developer Default" |
+| **DB Fiddle** (at home, or if Workbench is not available) | A free website that runs a real MySQL 8 server for you. Paste the database once, then type each query and press **Run**. No installation, no sign-in | **www.db-fiddle.com**, set **Database: MySQL v8** (see below) |
 | **The course website** | Week 1 page, **Wed · Lab** tab. **Check** marks your answer, **Hint** helps | Open `week01_databases_sql.html`. Its practice boxes run a small database engine (SQLite) inside your browser; every query in this lab gives the same answer there as in MySQL |
 
-**Terms in this table.** A **server** is a program that waits for requests and answers them; the MySQL server is the part that holds the data. A **client** is the program you type into (DB Fiddle's page, or Workbench) that sends your SQL to the server and shows the reply.
+**Terms in this table.** A **server** is a program that waits for requests and answers them; the MySQL server is the part that holds the data. A **client** is the program you type into (Workbench, or DB Fiddle's page) that sends your SQL to the server and shows the reply.
 
 ## Get the database ready (before the class starts)
 
-Today's lab uses the society's database **as Tuesday's Steps 1–6 built it: 12 borrowers, 16 loans, 10 states.** It does **not** include Pooja's test loan L119 from Tuesday's Step 10. The row counts you predict in Part 1 depend on this: with L119, Pooja would have a loan and every count would change.
+Today's lab uses the database you built on Tuesday, **as Steps 1–6 built it: 12 borrowers, 16 loans, 10 states.** It does **not** include Pooja's test loan L119 from Tuesday's Step 10. The row counts you predict in Part 1 depend on this: with L119, Pooja would have a loan and every count would change.
 
 The course file `data/week01_society_mysql.sql` (also printed at the end of this manual) builds all of it. It is a **script**: *a text file holding many SQL statements that run one after another.* What its lines do:
 
@@ -78,7 +78,16 @@ The course file `data/week01_society_mysql.sql` (also printed at the end of this
 
 **Data types used** (*the kind of value a column may hold*): `VARCHAR(40)` is text of up to 40 characters; `INT` is a whole number; `DECIMAL(4,1)` is a number with up to 4 digits, 1 of them after the decimal point, such as `12.5`. The rules: `NOT NULL` (*a value must be given*), `CHECK (amount > 0)` (*the value must pass this test*), `PRIMARY KEY` and `FOREIGN KEY … REFERENCES …` (see *Words you need*).
 
-### Route A · DB Fiddle (in the browser)
+### Route A · MySQL Workbench (lab PCs)
+
+1. Open **MySQL Workbench**. On the home screen, click the connection tile (on the lab PCs it is usually **Local instance MySQL80**). Type the password the lab in-charge gives you. A **connection** is *the link between Workbench (the client) and the MySQL server.*
+2. In the **Navigator** on the left, under **SCHEMAS**, click the refresh arrows. The `week01` database you built on Tuesday is there. Double-click it: its name turns **bold**, which means it is the *default schema* and every query in this tab uses it. (In MySQL, *schema* and *database* mean the same thing.)
+3. Tuesday's Step 10 added Pooja's test loan L119, and Workbench saved it. Today's counts are for the **16** original loans, so delete it. In the query tab, type this line, put the cursor on it and press **Ctrl+Enter** (the lightning bolt with a cursor: *run only the statement under the cursor*): `DELETE FROM loans WHERE loan_id = 'L119';`. `DELETE FROM … WHERE …` *removes the rows that pass the condition*: here, exactly one loan. The **Output** panel says `1 row(s) affected` (or `0 row(s) affected` if you never added L119).
+4. Type `SELECT COUNT(*) FROM loans;` and press **Ctrl+Enter**. The **Result Grid** must show **16**.
+5. **No `week01` under SCHEMAS** (a different PC, or Tuesday did not finish)? **File → Open SQL Script…**, choose `week01_society_mysql.sql`, and click the **lightning bolt** above the script (**Execute the selected portion of the script or everything**, **Ctrl+Shift+Enter**). The Output panel lists one green tick per statement. Refresh SCHEMAS, double-click `week01`, and do step 4. Running the script again is always safe: it deletes and rebuilds the three tables (and removes anything else you put in them).
+6. Open a new query tab for today's queries: **File → New Query Tab** (**Ctrl+T**). Errors appear in the Output panel with a red circle, an **error code** and the message, for example `Error Code: 1111. Invalid use of group function`. The message after the code is the same text DB Fiddle shows.
+
+### Route B · DB Fiddle (in the browser)
 
 ![How DB Fiddle runs your MySQL](img/pic_wdf.png)
 
@@ -97,22 +106,11 @@ The course file `data/week01_society_mysql.sql` (also printed at the end of this
 
 You can put **several** queries in the Query SQL box, each ending with `;`. DB Fiddle then shows one result per query, labelled Query #1, Query #2 and so on.
 
-### Route B · MySQL Workbench (lab PCs)
-
-1. Open **MySQL Workbench**. On the home screen, click the connection tile (on the lab PCs it is usually **Local instance MySQL80**). Type the password the lab in-charge gives you. A **connection** is *the link between Workbench (the client) and the MySQL server.*
-2. **File → Open SQL Script…** and choose `week01_society_mysql.sql`. It opens in a query tab.
-3. Click the **lightning bolt** button above the script (**Execute the selected portion of the script or everything**, **Ctrl+Shift+Enter**). The **Output** panel at the bottom lists one green tick per statement.
-4. In the **Navigator** on the left, under **SCHEMAS**, click the refresh arrows. `week01` appears. Double-click it: its name turns **bold**, which means it is the *default schema* and every query in this tab uses it. (In MySQL, *schema* and *database* mean the same thing.)
-5. Open a new query tab: **File → New Query Tab** (**Ctrl+T**). Type `SELECT COUNT(*) FROM loans;`, put the cursor on that line and press **Ctrl+Enter** (the lightning bolt with a cursor: *run only the statement under the cursor*). The **Result Grid** must show **16**.
-6. Errors appear in the Output panel with a red circle, an **error code** and the message, for example `Error Code: 1111. Invalid use of group function`. The message after the code is the same text DB Fiddle shows.
-
-Running the script again is safe: it deletes and rebuilds the three tables. It also **removes** anything else you put in them, so keep your queries in a separate tab or file.
-
 ### Route C · The course website
 
-Nothing to do. The **Wed** tab loads the 16-loan database for you. Use it for **Check** and **Hint**; use DB Fiddle or Workbench to see MySQL's own answers and messages.
+Nothing to do. The **Wed** tab loads the 16-loan database for you. Use it for **Check** and **Hint**; use Workbench or DB Fiddle to see MySQL's own answers and messages.
 
-**Check (every route):** `SELECT COUNT(*) FROM loans;` must return **16**. If you see 17, Pooja's test loan L119 is in your database; rebuild from the script.
+**Check (every route):** `SELECT COUNT(*) FROM loans;` must return **16**. If you see 17, Pooja's test loan L119 is still in your database: run the `DELETE` line of Route A, step 3 (DB Fiddle: rebuild from the script).
 
 ## Background recap
 
@@ -163,7 +161,7 @@ Other database systems (PostgreSQL, SQLite, Oracle) behave differently on these 
 
 ## Part 1 · Predict the row counts (8 min)
 
-Write your prediction for each query **before** you run it. A wrong prediction is where a join bug hides. On the website, pick a number, then press **Run**. On DB Fiddle or Workbench, run the query; the answer is in a column headed `COUNT(*)`.
+Write your prediction for each query **before** you run it. A wrong prediction is where a join bug hides. On the website, pick a number, then press **Run**. In Workbench or on DB Fiddle, run the query; the answer is in a column headed `COUNT(*)`.
 
 `COUNT(*)` counts the rows that the rest of the query produces, so here it tells you how many rows each join makes.
 
@@ -205,7 +203,7 @@ Read it line by line: take every borrower (`FROM borrowers b`); attach each of t
 
 ## Part 2 · Join and HAVING challenges (40 min)
 
-On the website: pick a challenge on the left, write your query, press **Run** to see the result, then **Check**. Use **Hint** before **Show a solution**. On DB Fiddle or in Workbench, write each query and compare your result with a partner's.
+On the website: pick a challenge on the left, write your query, press **Run** to see the result, then **Check**. Use **Hint** before **Show a solution**. In Workbench or on DB Fiddle, write each query and compare your result with a partner's.
 
 Save every query you write in one file, `week01_lab2.sql`, with a **comment** line above each: `-- Challenge 4`. A comment is *text MySQL ignores*: everything after `--` and a space, to the end of the line.
 

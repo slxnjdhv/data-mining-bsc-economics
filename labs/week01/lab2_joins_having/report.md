@@ -59,7 +59,7 @@ Output (17 rows):
 
 Borrowers with two loans (B01, B04, B05, B08, B10) appear twice. That is why summing **borrower** columns, such as income, after a join counts those people twice.
 
-If Pooja's L119 is still in the database (for example, the Schema SQL box held Tuesday's full script), Part 1 gives these numbers instead (Pooja then has a loan, and there are 17 loans):
+If Pooja's L119 is still in the database (for example, in Workbench you did not run the `DELETE` line, or the Schema SQL box held Tuesday's full script), Part 1 gives these numbers instead (Pooja then has a loan, and there are 17 loans):
 
 | # | Query | MySQL returns with L119 |
 | --- | --- | --- |
@@ -589,42 +589,42 @@ Each query below has one deliberate mistake. DB Fiddle shows the message in a re
 
 **1. Unqualified `borrower_id` in a join** (`SELECT borrower_id, name, amount FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id;`). Error Code 1052.
 
-DB Fiddle shows a red box: **Query Error:** `Column 'borrower_id' in field list is ambiguous`
+MySQL refuses it with the error `Column 'borrower_id' in field list is ambiguous`
 
 
 The column exists in both tables. Write `l.borrower_id` or `b.borrower_id`.
 
 **2. `SUM` in `WHERE`** (`SELECT purpose, SUM(amount) FROM loans WHERE SUM(amount) > 500 GROUP BY purpose;`). Error Code 1111.
 
-DB Fiddle shows a red box: **Query Error:** `Invalid use of group function`
+MySQL refuses it with the error `Invalid use of group function`
 
 
 "Group function" is MySQL's name for an aggregate function. Move the condition to `HAVING`.
 
 **3. An alias that was never defined** (`SELECT l.amount FROM loans;`). Error Code 1054.
 
-DB Fiddle shows a red box: **Query Error:** `Unknown column 'l.amount' in 'field list'`
+MySQL refuses it with the error `Unknown column 'l.amount' in 'field list'`
 
 
 Write `FROM loans l`.
 
 **4. A misspelt table** (`SELECT * FROM loan;`). Error Code 1146.
 
-DB Fiddle shows a red box: **Query Error:** `Table 'week01.loan' doesn't exist`
+MySQL refuses it with the error `Table 'week01.loan' doesn't exist`
 
 
 `week01.loan` means "the table `loan` in the database `week01`". The table is `loans`.
 
 **5. A plain column next to an aggregate, with no GROUP BY** (`SELECT purpose, SUM(amount) AS total FROM loans;`). Error Code 1140.
 
-DB Fiddle shows a red box: **Query Error:** `In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'week01.loans.purpose'; this is incompatible with sql_mode=only_full_group_by`
+MySQL refuses it with the error `In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'week01.loans.purpose'; this is incompatible with sql_mode=only_full_group_by`
 
 
 MySQL 8's **ONLY_FULL_GROUP_BY** check: every column in `SELECT` must be in `GROUP BY` or inside an aggregate. Add `GROUP BY purpose`.
 
 **6. A missing semicolon between two queries** (`SELECT name FROM borrowers WHERE state = 'Bihar'` then, on line 2, `SELECT name FROM borrowers;`). Error Code 1064.
 
-DB Fiddle shows a red box: **Query Error:** `You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'SELECT name FROM borrowers' at line 2`
+MySQL refuses it with the error `You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'SELECT name FROM borrowers' at line 2`
 
 
 A **syntax error**: MySQL read the two queries as one and got lost at the start of line 2. The mistake is just **before** the text after "near".

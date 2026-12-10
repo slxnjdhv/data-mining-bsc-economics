@@ -66,13 +66,13 @@ def plan(rows):
     return ('<details class="lessonplan" open><summary class="lab-title">60-minute lesson plan</summary><div class="tbl-wrap"><table class="dt">'
             '<thead><tr><th>Minutes</th><th>Station</th><th>Faculty does</th><th>Students do</th></tr></thead><tbody>' + body + '</tbody></table></div></details>')
 TUE_PLAN = plan([
-    (0, "00–05", "1 Empty database", "Check DB Browser is open on every PC; show New Database, Cancel, Execute SQL", "Make <code>loans.db</code>; open the Execute SQL tab (or Jupyter)"),
-    (5, "05–17", "2 Create the tables", "Type Step 1 live; explain types, primary key, foreign key, CHECK", "Run Steps 1–3; look at the Database Structure tab"),
-    (17, "17–25", "3 Insert the data", "Explain BEGIN … COMMIT; remind everyone to click Write Changes", "Run Steps 4–6; confirm 38 rows"),
-    (25, "25–33", "4 Break the rules", "Class vote on the four predictions, then run them", "Predict on paper, run Steps 7–10, copy each message"),
+    (0, "00–05", "1 Empty database", "Check MySQL Workbench opens and connects on every PC (DB Fiddle MySQL v8 as the fallback); show the lightning bolt and SCHEMAS refresh", "Workbench: <code>CREATE DATABASE week01; USE week01;</code>, double-click <code>week01</code> (DB Fiddle: same two lines in Schema SQL)"),
+    (5, "05–17", "2 Create the tables", "Type Step 1 live; explain VARCHAR, INT, DECIMAL, primary key, the separate FOREIGN KEY line (and the REFERENCES trap), CHECK", "Run Steps 1–3; <code>DESCRIBE</code> each table; <code>SHOW TABLES</code>"),
+    (17, "17–25", "3 Insert the data", "Explain START TRANSACTION … COMMIT; Workbench saves at once (autocommit), DB Fiddle rebuilds from Schema SQL", "Run Steps 4–6; confirm 38 rows"),
+    (25, "25–33", "4 Break the rules", "Class vote on the four predictions, then run them; read each MySQL error code aloud", "Predict on paper, run Steps 7–10, copy each code and message"),
     (33, "33–43", "5 First queries", "Walk the room: quotes, commas, ORDER BY", "Steps 11–13; press Check on Step 13"),
     (43, "43–55", "6 Average loan by state", "Discuss Punjab's one loan (n = 1) and Rajasthan's arrival", "Steps 14–16; checkpoints 11–13"),
-    (55, "55–60", "7 Change one thing, save", "Show Write Changes and Save SQL file", "Step 17; save, push, write one line"),
+    (55, "55–60", "7 Change one thing, save", "Show File → Save Script As (Workbench) and Save + link (DB Fiddle); leave <code>week01</code> on the PC for Wednesday", "Step 17; save the script, push, write one line"),
 ])
 WED_PLAN = plan([
     (0, "00–08", "1 Predict the row counts", "Whole-class vote on each of the four joins, then run", "Predict on paper, then run Part 1"),
@@ -101,29 +101,39 @@ def docs(day, lab, title, extra, box="", more=""):
             f'<a class="btn" href="{base}/report_SSE.pdf" target="_blank" rel="noopener">Lab report with real outputs (PDF)</a>{more}'
             f'<p class="note">{extra}</p>{box}</div></section>')
 TUE_DOCS = docs("tue", "lab1_build_database",
-    "The <b>manual</b> gives every step with exact DB Browser clicks and the same code for Jupyter, plus checkpoint questions. "
-    "The <b>report</b> shows the real output of every step, each rejected insert's exact SQLite message, and the answers.",
-    "Run the steps in order. Step 10 adds Pooja's loan L119, so from Step 11 on the loans table has 17 loans, and every expected output below includes it.",
-    more=('<a class="btn primary" href="https://colab.research.google.com/github/slxnjdhv/data-mining-bsc-economics/blob/main/labs/week01/lab1_build_database/lab1_colab.ipynb" '
-          'target="_blank" rel="noopener">Do this lab in Google Colab</a></div><p class="note">No installation: the Colab notebook runs the same 17 steps in your browser. '
-          'Sign in with your Google account, then choose File &rarr; Save a copy in Drive.</p>'),
-    box=fiddle_box("tue", "lab1_build_database", "PostgreSQL", "<b>PostgreSQL</b> &rarr; <b>16</b>", "week01_society_postgres.sql",
-        "Build the tables step by step as the manual says (the copy button gives Steps 1–6 in one go, if you fall behind).",
-        after=" The manual has a <b>DB Fiddle:</b> line for every step that differs."))
+    "Today's lab is in <b>MySQL 8</b>. The <b>manual</b> gives every step for <b>MySQL Workbench</b> on the lab PCs (Route A) and for <b>DB Fiddle</b> in the browser (Route B), "
+    "explains every technical word where it first appears, and ends with MySQL's error messages (with their codes) and a glossary. "
+    "The <b>report</b> shows MySQL's real output for every step, each rejected insert's exact message, and the answers.",
+    "Run the steps in order. Step 10 adds Pooja's loan L119, so from Step 11 on the loans table has 17 loans, and every expected output below includes it. "
+    "The boxes on this page run a small engine (SQLite) inside your browser: it accepts the same MySQL code and gives the same rows; for Steps 7–9 it also shows MySQL's own message.",
+    more=('</div><div class="lab-title" style="margin-top:10px">On the lab PCs: MySQL Workbench</div>'
+          '<p>Open Workbench, click the <b>Local instance</b> connection, and type each step into one query tab. '
+          'Run the new lines with the lightning bolt (<b>Ctrl+Shift+Enter</b>, with the lines selected); run one statement with <b>Ctrl+Enter</b>. '
+          'Workbench saves every change at once, and your <code>week01</code> database is still there on Wednesday. '
+          'If you fall behind, open <code>week01_society_mysql.sql</code> (File &rarr; Open SQL Script) and run it all: it rebuilds Steps 1–6.</p>'),
+    box=fiddle_box("tue", "lab1_build_database", "MySQL", "<b>MySQL v8</b>", "week01_society_mysql.sql",
+        "Add each building step (Part 1 and Steps 1–6) <b>below</b> the previous one in <b>Schema SQL</b>; the copy button gives Steps 1–6 in one go if you fall behind.",
+        after=" After Step 10, move Pooja's loan into Schema SQL so it stays. The manual has a <b>DB Fiddle:</b> line for every step that differs."))
 WED_DOCS = docs("wed", "lab2_joins_having",
-    "Today's lab is in <b>MySQL 8</b>. The <b>manual</b> shows how to set up on DB Fiddle (MySQL v8) or in MySQL Workbench, lists the warm-up, "
+    "Today's lab is in <b>MySQL 8</b>. The <b>manual</b> shows how to set up in MySQL Workbench (lab PCs) or on DB Fiddle (MySQL v8), lists the warm-up, "
     "the twelve challenges with hints and the checkpoint questions, explains every technical word where it first appears, and ends with a full glossary. "
     "The <b>report</b> has a model query, MySQL's real output, a line-by-line reading and an explanation for every challenge, plus MySQL's real error messages.",
     "Today's database is Tuesday's Steps 1–6: 12 borrowers and <b>16 loans</b>, without Pooja's test loan L119. "
     "The practice boxes on this page run SQLite inside your browser and load it for you; every query in this lab gives the same rows there as in MySQL. "
-    "In MySQL Workbench, open <code>week01_society_mysql.sql</code> and run it all with the lightning bolt.",
+    "In MySQL Workbench, the database you built on Tuesday is still there: delete Pooja's test loan with "
+    "<code>DELETE FROM loans WHERE loan_id = 'L119';</code> and check that <code>SELECT COUNT(*) FROM loans;</code> says 16, "
+    "or open <code>week01_society_mysql.sql</code> and run it all with the lightning bolt to rebuild it.",
     more="</div>",
     box=fiddle_box("wed", "lab2_joins_having", "MySQL", "<b>MySQL v8</b>", "week01_society_mysql.sql",
         "Paste the setup script below into <b>Schema SQL</b> once, then check that <code>SELECT COUNT(*) FROM loans;</code> says 16. "
         "If a query has a mistake, DB Fiddle shows MySQL's message in a red <b>Query Error</b> box; the manual's <i>If something goes wrong</i> table explains each one."))
 
-TUE_HEAD = '<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 (guided) · 60 minutes</div><h2>Build the loan database yourself</h2><p>You start with an empty database. Run each step in order, watch the tables appear, then query them. The same SQL works in DB Browser for SQLite on the lab PCs.</p>'
+TUE_HEAD = '<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 (guided) · 60 minutes</div><h2>Build the loan database yourself</h2>'
 WED_HEAD = '<div class="wrap dayhead"><div class="eyebrow">Wednesday · Lab L1 (guided) · 60 minutes</div><h2>Joins and HAVING practice</h2><p>The full database from Tuesday is loaded. Predict, then practise, then reflect.</p>'
+page = re.sub(r'(<h2>Build the loan database yourself</h2>)<p>.*?</p>',
+              lambda m: m.group(1) + "<p>Today's lab is in <b>MySQL 8</b>: in <b>MySQL Workbench</b> on the lab PCs, or on <b>DB Fiddle</b> (MySQL v8) in the browser. "
+              "You start with an empty database, create it, build three tables, fill them, try to break the rules, then query them. "
+              "The boxes on this page run the same steps in your browser, for checking.</p>", page, count=1)
 page = put(page, "<!--labplan-tue-start-->", "<!--labplan-tue-end-->", TUE_PLAN, TUE_HEAD)
 page = put(page, "<!--labplan-wed-start-->", "<!--labplan-wed-end-->", WED_PLAN, WED_HEAD)
 page = put(page, "<!--labdocs-tue-start-->", "<!--labdocs-tue-end-->", TUE_DOCS, '\n\n<section class="station wrap" id="t1"', before=True)
@@ -188,6 +198,10 @@ if "This box runs SQLite inside your browser" not in page:
     "the lab report lists every MySQL message with its fix. One difference to expect: MySQL ignores capitals in text, so <code>'maharashtra'</code> finds the Maharashtra borrowers there but not here.</p>", 1)
 page = page.replace("<p>Tuesday's database, as built by Steps 1–6 (12 borrowers, 16 loans, 10 states), is loaded. Predict, then practise, then reflect.</p>",
     "<p>Today's lab is in <b>MySQL 8</b> (DB Fiddle or MySQL Workbench). Tuesday's database, as built by Steps 1–6 (12 borrowers, 16 loans, 10 states), is loaded in this page too. Predict, then practise, then reflect.</p>", 1)
+page = page.replace("<p>Today's lab is in <b>MySQL 8</b> (DB Fiddle or MySQL Workbench). Tuesday's database, as built by Steps 1–6 (12 borrowers, 16 loans, 10 states), is loaded in this page too.",
+    "<p>Today's lab is in <b>MySQL 8</b> (MySQL Workbench or DB Fiddle), on the database you built on Tuesday. "
+    "This page loads it as Tuesday's Steps 1–6 built it (12 borrowers, 16 loans, 10 states).", 1)
+page = page.replace("MySQL on DB Fiddle or Workbench gives the same four numbers.", "MySQL in Workbench or on DB Fiddle gives the same four numbers.", 1)
 
 # lesson plan highlight: follow the timer on whichever day is open (was Monday only)
 page = once(page,

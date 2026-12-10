@@ -2,7 +2,7 @@
 
 Data Mining · B.Sc. Economics · Module 1, Data foundations · CO1: retrieve and aggregate economic data with SQL
 
-These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. The Wednesday lab runs in **MySQL 8** (on DB Fiddle in the browser, or in MySQL Workbench on the lab PCs); section 8.7 lists what MySQL does its own way. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.
+These notes cover all three sessions of Week 1: the Monday lecture and the Tuesday and Wednesday labs. Both labs run in **MySQL 8** (in MySQL Workbench on the lab PCs, or on DB Fiddle in the browser); section 8.7 lists what MySQL does its own way. Every example uses one small fictional dataset, the Deccan Teaching Credit Society, with 12 borrowers, 16 loans and 10 states. Each query in these notes was run on that data, and the output shown is the real output.
 
 ## 1. Why economists need databases
 
@@ -76,11 +76,11 @@ A **transaction** is a group of changes that must happen together. A bank transf
 | Isolation | Transactions running at the same time do not see each other's half-done work | Two transfers from one account do not both spend the same money |
 | Durability | Once committed, a change survives a crash | A confirmed transfer stays done after a power cut |
 
-In SQL a transaction is written between `BEGIN;` and `COMMIT;`. The Tuesday lab uses this to insert all 16 loans at once.
+In MySQL a transaction is written between `START TRANSACTION;` and `COMMIT;` (SQLite and PostgreSQL also accept `BEGIN;`). `ROLLBACK;` cancels every change since the start. The Tuesday lab uses this to insert all 16 loans at once.
 
 ### 2.4 How a query is processed
 
-1. **Application.** A loan officer's screen, a Python notebook or DB Browser sends SQL text to the DBMS.
+1. **Application.** A loan officer's screen, a Python notebook or MySQL Workbench sends SQL text to the DBMS.
 2. **Parser.** Checks the grammar and that every table and column exists.
 3. **Optimiser.** Chooses a plan, for example whether to read every row or use an index.
 4. **Executor.** Runs the plan: reads rows, applies filters, joins and groups.
@@ -149,8 +149,8 @@ A **constraint** is a rule that the DBMS checks on every insert, update and dele
 | NOT NULL | A value is required | `name TEXT NOT NULL` |
 | UNIQUE | No two rows share the value; NULL is allowed | Could be used for a PAN column |
 | CHECK | Every row must pass a condition | `CHECK (amount > 0)`, `CHECK (age >= 18)` |
-| FOREIGN KEY | The value must exist in the referenced table | `borrower_id … REFERENCES borrowers(borrower_id)` |
-| DEFAULT | Value used when none is given | `status TEXT DEFAULT 'Active'` |
+| FOREIGN KEY | The value must exist in the referenced table | `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)` |
+| DEFAULT | Value used when none is given | `status VARCHAR(10) DEFAULT 'Active'` |
 
 ### 4.3 Referential integrity
 
@@ -169,32 +169,38 @@ When a referenced row is deleted, the foreign key can say what happens:
 
 For a loan book, RESTRICT is the safe choice: you should not lose loan history by deleting a person.
 
-**SQLite note.** SQLite checks foreign keys only after `PRAGMA foreign_keys = ON;`. DB Browser for SQLite turns this on by default; in Python's `sqlite3` you must run it yourself.
+**MySQL note.** MySQL 8 always checks foreign keys, but only when the rule is written on its **own line**: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`. Written inside the column line (`borrower_id VARCHAR(5) REFERENCES borrowers(borrower_id)`), MySQL 8 accepts the table and **ignores** the rule: the Tuesday lab report shows an orphan loan for B99 going in. MySQL names each rule (`loans_ibfk_1` for the first foreign key of `loans`), and its error messages use those names. (SQLite, the engine in the website's practice boxes, checks foreign keys only after `PRAGMA foreign_keys = ON;`.)
 
 ## 5. The society's database
 
 ### 5.1 Schema
 
+The Tuesday lab builds it in MySQL 8:
+
 ```sql
+CREATE DATABASE week01;
+USE week01;
+
 CREATE TABLE borrowers(
-  borrower_id TEXT PRIMARY KEY,
-  name        TEXT NOT NULL,
-  state       TEXT NOT NULL,
-  age         INTEGER CHECK (age >= 18),
-  income_lakh REAL,                       -- annual income, Rs lakh
-  occupation  TEXT);
+  borrower_id VARCHAR(5)   PRIMARY KEY,
+  name        VARCHAR(40)  NOT NULL,
+  state       VARCHAR(30)  NOT NULL,
+  age         INT          CHECK (age >= 18),
+  income_lakh DECIMAL(4,1),                          -- annual income, Rs lakh
+  occupation  VARCHAR(40));
 
 CREATE TABLE loans(
-  loan_id     TEXT PRIMARY KEY,
-  borrower_id TEXT NOT NULL REFERENCES borrowers(borrower_id),
-  amount      INTEGER NOT NULL CHECK (amount > 0),   -- Rs thousand
-  purpose     TEXT,
-  rate        REAL,                                  -- % a year
-  status      TEXT CHECK (status IN ('Active','Repaid','Default')));
+  loan_id     VARCHAR(5)   PRIMARY KEY,
+  borrower_id VARCHAR(5)   NOT NULL,
+  amount      INT          NOT NULL CHECK (amount > 0),   -- Rs thousand
+  purpose     VARCHAR(20),
+  rate        DECIMAL(4,1),                               -- % a year
+  status      VARCHAR(10)  CHECK (status IN ('Active','Repaid','Default')),
+  FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id));
 
 CREATE TABLE states(
-  state  TEXT PRIMARY KEY,
-  region TEXT NOT NULL);
+  state  VARCHAR(30) PRIMARY KEY,
+  region VARCHAR(20) NOT NULL);
 ```
 
 ### 5.2 The data
@@ -212,11 +218,21 @@ Units: `amount` is in ₹ thousand, so 150 means ₹1.5 lakh. `rate` is % a year
 | DDL (data definition) | Create and change structure | CREATE, ALTER, DROP |
 | DML (data manipulation) | Add, change and remove rows | INSERT, UPDATE, DELETE |
 | DQL (data query) | Ask questions | SELECT |
-| TCL (transaction control) | Group changes | BEGIN, COMMIT, ROLLBACK |
+| TCL (transaction control) | Group changes | START TRANSACTION (or BEGIN), COMMIT, ROLLBACK |
 
-### 5.4 Data types in SQLite
+### 5.4 Data types in MySQL
 
-SQLite has five storage classes: NULL, INTEGER, REAL, TEXT and BLOB. A column's declared type is a preference (its type affinity), not a strict rule, so SQLite will store text in an INTEGER column unless a CHECK forbids it. Other databases such as PostgreSQL are strict. Choose types carefully and add CHECK rules for anything that matters.
+A **data type** says what kind of value a column may hold. The types the labs use:
+
+| MySQL type | Holds | Example column |
+| --- | --- | --- |
+| `VARCHAR(n)` | Text of up to n characters | `name VARCHAR(40)`, keys such as `loan_id VARCHAR(5)` |
+| `INT` | Whole numbers | `age`, `amount` (₹ thousand) |
+| `DECIMAL(p,s)` | Exact decimals: up to p digits, s after the point | `income_lakh DECIMAL(4,1)` holds 12.0 |
+| `DATE` | A calendar date, written `'2026-12-01'` | a loan's start date (not used in Week 1) |
+| `TEXT` | Long text; cannot be a key without a length | comments, addresses |
+
+Use `DECIMAL`, not `FLOAT`, for money and rates: it stores 4.8 exactly. MySQL 8 is **strict**: it refuses a value that does not fit the type (text in an `INT` column, or 12345.6 in a `DECIMAL(4,1)`). SQLite, the engine in the website's practice boxes, is loose: a declared type is only a preference (its *type affinity*), so it would store text in an INTEGER column unless a CHECK forbids it. In either system, add CHECK rules for anything that matters.
 
 ## 6. Retrieving rows: SELECT, WHERE and ORDER BY
 
@@ -352,12 +368,12 @@ Asha has two loans, so she appears twice in the join of borrowers and loans. Sum
 
 The first figure is wrong for "total income of our borrowers". Aggregate at the right level before joining, or use the table that holds that level.
 
-### 8.7 Wednesday's lab in MySQL 8
+### 8.7 The Week 1 labs in MySQL 8
 
-The Wednesday lab (joins and HAVING) runs in **MySQL 8**, the free database system behind many websites and reporting systems. Two ways to run it:
+Both Week 1 labs run in **MySQL 8**, the free database system behind many websites and reporting systems. On Tuesday you build the `week01` database (Steps 1–17); on Wednesday you query it with joins and HAVING. Two ways to run them:
 
-- **DB Fiddle** (www.db-fiddle.com), **Database: MySQL v8**. Paste the setup script `week01_society_mysql.sql` into the left box (**Schema SQL**), type each query in the right box (**Query SQL**) and press **Run**. Nothing to install.
-- **MySQL Workbench** on the lab PCs. Open the setup script (File → Open SQL Script) and run it all with the lightning bolt; then type queries in a new query tab and press **Ctrl+Enter**.
+- **MySQL Workbench** on the lab PCs (first choice). Connect to the local MySQL server, type each step into a query tab, and run it with the lightning bolt (**Ctrl+Shift+Enter**) or one statement with **Ctrl+Enter**. Workbench saves every change at once (*autocommit*), so Tuesday's database is still there on Wednesday. The setup script `week01_society_mysql.sql` (File → Open SQL Script, then the lightning bolt) rebuilds Steps 1–6 at any time.
+- **DB Fiddle** (www.db-fiddle.com), **Database: MySQL v8**, at home or as the fallback. The left box (**Schema SQL**) builds the database, the right box (**Query SQL**) asks the question, and every **Run** rebuilds the database from the left box. Nothing to install.
 
 The SQL in sections 6–8 is the same in MySQL, and every count and total is identical. What MySQL does its own way:
 
@@ -369,11 +385,15 @@ The SQL in sections 6–8 is the same in MySQL, and every count and total is ide
 | `SELECT purpose, SUM(amount) FROM loans;` (no GROUP BY) | Runs, picks one purpose | Refused: `only_full_group_by` |
 | `AVG(amount)` | `259.0` | `259.0000` (a DECIMAL); use `ROUND` |
 | Key columns | `TEXT` is fine | Use `VARCHAR(n)` for keys |
-| Foreign key | `REFERENCES` beside the column works | Write a separate line: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)` |
+| Foreign key | `REFERENCES` beside the column works | Write a separate line: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`; beside the column it is ignored |
+| Transaction | `BEGIN; … COMMIT;` | `START TRANSACTION; … COMMIT;`; a refused line does not cancel the transaction: use `ROLLBACK;` |
+| Error messages | `UNIQUE constraint failed: loans.loan_id` | `Duplicate entry 'L101' for key 'loans.PRIMARY'` (error 1062) |
 
-The Wednesday lab manual explains every technical word where it first appears and has a full glossary; the lab report shows MySQL's real output for every challenge and every error.
+Both lab manuals explain every technical word where it first appears and end with a full glossary; the lab reports show MySQL's real output for every step and every error.
 
 ## 9. Common errors and how to fix them
+
+In the website's practice boxes (SQLite):
 
 | Message or symptom | Cause | Fix |
 | --- | --- | --- |
@@ -387,10 +407,15 @@ The Wednesday lab manual explains every technical word where it first appears an
 | Far too many rows after a join | Missing or wrong ON condition | Check the ON clause; check the row count |
 | Totals too large after a join | Join multiplied rows | Aggregate before joining |
 
-The same mistakes in **MySQL 8** (Wednesday lab), with the error code Workbench shows:
+The same mistakes in **MySQL 8** (Tuesday and Wednesday labs), with the error code Workbench shows:
 
 | MySQL message | Cause | Fix |
 | --- | --- | --- |
+| `Duplicate entry 'L101' for key 'loans.PRIMARY'` (1062) | Primary key value already used | Choose a new ID; if you ran an INSERT step twice, the rows are already in |
+| `Cannot add or update a child row: a foreign key constraint fails (… loans_ibfk_1 …)` (1452) | The borrower does not exist (or loans inserted before borrowers) | Insert the borrower first |
+| `Check constraint 'loans_chk_1' is violated.` (3819) | A value breaks a CHECK rule, such as amount ≤ 0 | Correct the value |
+| `Table 'borrowers' already exists` (1050) | A CREATE TABLE run twice | Harmless: go on |
+| `No database selected` (1046) | Workbench does not know which database to use | `USE week01;` or double-click `week01` under SCHEMAS |
 | `Table 'week01.loan' doesn't exist` (1146) | Misspelt table name | The table is `loans` |
 | `Column 'borrower_id' in field list is ambiguous` (1052) | The column is in both joined tables | Write `l.borrower_id` or `b.borrower_id` |
 | `Unknown column 'l.amount' in 'field list'` (1054) | Alias `l` used but never defined | Write `FROM loans l` |
@@ -423,7 +448,7 @@ The same mistakes in **MySQL 8** (Wednesday lab), with the error code Workbench 
 | INNER JOIN | Keeps only pairs of rows that match the ON condition |
 | Join | Combining rows of two tables on matching values |
 | LEFT JOIN | Keeps every row of the left table; NULLs where the right table has no match |
-| MySQL | A free, widely used DBMS; Wednesday's lab uses MySQL 8 |
+| MySQL | A free, widely used DBMS; the Tuesday and Wednesday labs use MySQL 8 |
 | MySQL Workbench | The free desktop program for typing SQL into MySQL |
 | Normalisation | Designing tables so that each fact is stored once |
 | NULL | A missing or unknown value; test it with IS NULL |
@@ -468,7 +493,7 @@ The same mistakes in **MySQL 8** (Wednesday lab), with the error code Workbench 
 - Ponniah, P. (2010). *Data Warehousing Fundamentals for IT Professionals*, 2nd ed. Wiley. Chapter 1, for the database background to Week 2.
 - Kaggle Learn, Intro to SQL (free): https://www.kaggle.com/learn/intro-to-sql
 - SQLite documentation, SELECT: https://www.sqlite.org/lang_select.html
-- DB Browser for SQLite (free, open source): https://sqlitebrowser.org
+- MySQL 8.4 Reference Manual, FOREIGN KEY constraints: https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html
 - MySQL 8.4 Reference Manual, SELECT and JOIN: https://dev.mysql.com/doc/refman/8.4/en/select.html
 - MySQL Workbench (free): https://dev.mysql.com/downloads/workbench/
 - DB Fiddle (MySQL in the browser): https://www.db-fiddle.com

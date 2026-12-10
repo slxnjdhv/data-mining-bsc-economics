@@ -24,14 +24,20 @@ def _load(fname):
         runs[rid] = run
     return runs
 
-_DB = {"pg": _load("results_dbfiddle.txt"), "mysql": _load("results_mysql.txt")}
+_DB = {"pg": _load("results_dbfiddle.txt"), "mysql": {**_load("results_mysql.txt"), **_load("results_tue_mysql.txt")}}
 _RUNS = _DB["pg"]
 
 def esc(v): return v.replace("|", "\\|")
 
-def stmt_md(s):
+def code(t):
+    """Inline code that survives backticks inside (MySQL quotes names with them)."""
+    return f"`` {t} ``" if "`" in t else f"`{t}`"
+
+def stmt_md(s, db="pg"):
     if "error" in s:
-        return f"DB Fiddle shows a red box: **Query Error:** `{s['error']}`\n"
+        if db == "mysql":
+            return f"MySQL refuses it with the error {code(s['error'])}\n"
+        return f"DB Fiddle shows a red box: **Query Error:** {code(s['error'])}\n"
     if not s["cols"]:
         return "The statement ran without an error; it returns no rows.\n"
     n = len(s["rows"])
@@ -51,14 +57,14 @@ def render(spec, db="pg"):
     out = []
     if run["schema_errors"]:
         errs = run["schema_errors"]
-        out.append(f"The Schema SQL box fails with the error `{errs[0].rsplit(' (x', 1)[0]}`\n")
+        out.append(f"The Schema SQL box fails with the error {code(errs[0].rsplit(' (x', 1)[0])}\n")
         if run["first_failed"]:
-            out.append(f"The first statement that failed: `{run['first_failed'].strip()}`\n")
+            out.append(f"The first statement that failed: {code(run['first_failed'].strip())}\n")
         if len(errs) > 1:
-            out.append(f"Every later statement in the same transaction then fails with `{errs[1].rsplit(' (x', 1)[0]}`.\n")
+            out.append(f"Every later statement in the same transaction then fails with {code(errs[1].rsplit(' (x', 1)[0])}.\n")
     qs = run["q"]
     if which: qs = [qs[int(which[1:]) - 1]]
-    out += [stmt_md(s) for s in qs]
+    out += [stmt_md(s, db) for s in qs]
     return "\n".join(out)
 
 def all_ids(db="pg"): return list(_DB[db])

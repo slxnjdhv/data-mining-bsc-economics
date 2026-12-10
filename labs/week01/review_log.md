@@ -142,3 +142,27 @@ The patched page was driven in headless Edge (Playwright): all 17 Tuesday steps 
 - **Still images:** `code/make_pictures.py` saves the last frame of each picture as `img/pic_*.png`.
   - **Manual:** Picture 1 (DB Fiddle) in Route A; Picture 2 (run order) in the Background recap; Pictures 3–5 (joins) after Part 1's checkpoints, marked "after you have run the four queries".
   - **Report:** 7 pictures beside their challenges, placed outside the website markers.
+
+## 2026-12-10 · Tuesday lab converted to MySQL (Workbench first, DB Fiddle second)
+
+- **Why:** both Week 1 labs now use MySQL 8, so Tuesday builds the `week01` database that Wednesday queries. Route A is MySQL Workbench on the lab PCs; Route B is DB Fiddle (MySQL v8). DB Browser, PostgreSQL and the Colab button were removed from the Tuesday manual and the Tue tab. Workbench wording is generic (connection "Local instance MySQL80", lightning bolt, SCHEMAS); **check it on a lab PC before class**.
+- **Real outputs:** all 36 Tuesday runs (`dbfiddle/make_runs_tue_mysql.py`) were executed on DB Fiddle, MySQL 8.4.8. Replies are saved in `dbfiddle/results_tue_mysql.txt` (SHA-1 matched against the page) and rendered with `{{M:…}}`. Key findings used in the docs:
+  - Step 7: error 1062 `Duplicate entry 'L101' for key 'loans.PRIMARY'`.
+  - Step 8: error 1452 with `loans_ibfk_1`.
+  - Step 9: error 3819 `Check constraint 'loans_chk_1' is violated.`
+  - **REFERENCES written inside the column line is ignored by MySQL 8**: the B99 loan was accepted. The lab keeps the separate `FOREIGN KEY` line and teaches the trap.
+  - ROLLBACK test: 17 inside the transaction, 16 after.
+  - Double quotes around text work in MySQL; `SELECT name state` silently aliases.
+- **Manual:** rewritten. It adds a "Words you need" table, data types, a Workbench how-to, the optional "Look inside" (information_schema) and ROLLBACK test, an error table with codes, a glossary, and new DB Fiddle MySQL screenshots. Wednesday's manual now puts Workbench first and tells Workbench users to `DELETE` L119.
+- **Report:** rewritten with MySQL outputs and line-by-line readings. It notes that in MySQL a refused line does not cancel the transaction (ROLLBACK is your choice).
+- **Website:**
+  - `patch_tue_mysql_week01.py`: the Tue step boxes show MySQL code and run through `toLite()` (drops CREATE DATABASE/USE; START TRANSACTION → BEGIN). There is a new unnumbered Part 1 box, and MySQL's messages and codes show on Steps 7–9.
+  - `patch_easy_tue_week01.py`: 8 animated pictures (Workbench, DB Fiddle, CREATE TABLE, key guards, REFERENCES trap, transaction, the four tests, average by state with n). The answer pictures are in closed `<details>`.
+  - Teacher notes, lesson plan and the notes' code explanations were updated.
+- **Notes:** the 5.1 schema is now MySQL; 5.4 covers data types in MySQL; there is a MySQL foreign-key note, a section 8.7 for both labs, and Tuesday's MySQL errors in section 9.
+- **Tested** in headless Edge (local file and `docs/` copy):
+  - Steps are labelled Part 1, then Steps 1–17.
+  - All steps run; the counts go 12/16/10, then 17 after Step 10.
+  - Steps 13 and 15 pass Check.
+  - No JavaScript errors.
+- **Not changed:** `lab1_colab.ipynb`, `make_colab.py` and the SQLite script `code/lab1_build_database.py` stay in the repository. The report still uses its chart `outputs/avg_loan_by_state.png`, which has the same numbers.
