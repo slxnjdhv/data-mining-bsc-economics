@@ -83,7 +83,7 @@ SELECT name, state FROM borrowers WHERE state = 'Maharashtra';
 
 {{M:m_e_lower}}
 
-PostgreSQL and SQLite return 0 rows for `'maharashtra'`. Write text exactly as stored, so your query works everywhere.
+Many other database systems compare text exactly and would return 0 rows for `'maharashtra'`. Write text exactly as stored, so your query works everywhere.
 
 <!--/web-->
 
@@ -422,4 +422,4 @@ A **syntax error**: MySQL read the two queries as one and got lost at the start 
 
 {{M:m_e_dquote}}
 
-Both run in MySQL. PostgreSQL refuses `"Default"` (it reads double quotes as a column name), and PostgreSQL and SQLite return no rows for `'maharashtra'`. Write text exactly as stored, in single quotes.
+Both run in MySQL. Many other database systems refuse `"Default"` (they read double quotes as a column name) and return no rows for `'maharashtra'`. Write text exactly as stored, in single quotes.

@@ -1,0 +1,140 @@
+# Week 1 notes: every query run on DB Fiddle, Database: MySQL v8 (8.4), on 2026-12-14.
+# Format: "@@ <sql>" then the header row, then the data rows, cells separated by "¦".
+@@ SELECT * FROM borrowers;
+borrower_id¦name¦state¦age¦income_lakh¦occupation
+B01¦Asha Patil¦Maharashtra¦34¦4.8¦Farmer
+B02¦Ravi Kumar¦Bihar¦29¦3.2¦Shopkeeper
+B03¦Meena Iyer¦Tamil Nadu¦41¦9.5¦Teacher
+B04¦Imran Shaikh¦Maharashtra¦38¦6.1¦Tailoring unit
+B05¦Lakshmi Reddy¦Telangana¦45¦7.4¦Dairy farmer
+B06¦Gurpreet Singh¦Punjab¦52¦12.0¦Farmer
+B07¦Anita Das¦West Bengal¦27¦3.9¦Weaver
+B08¦Suresh Yadav¦Uttar Pradesh¦36¦4.2¦Driver
+B09¦Fatima Khan¦Uttar Pradesh¦31¦5.0¦Beautician
+B10¦Kiran Joshi¦Gujarat¦47¦10.8¦Trader
+B11¦Deepak Nair¦Kerala¦33¦8.6¦Software tester
+B12¦Pooja Sharma¦Rajasthan¦24¦2.6¦Student
+@@ SELECT * FROM loans;
+loan_id¦borrower_id¦amount¦purpose¦rate¦status
+L101¦B01¦150¦Agriculture¦7.0¦Repaid
+L102¦B01¦220¦Agriculture¦7.5¦Active
+L103¦B02¦80¦MSME¦12.5¦Default
+L104¦B03¦400¦Housing¦8.6¦Active
+L105¦B04¦260¦MSME¦11.0¦Active
+L106¦B04¦120¦MSME¦11.5¦Repaid
+L107¦B05¦180¦Agriculture¦7.2¦Active
+L108¦B06¦650¦Agriculture¦6.8¦Repaid
+L109¦B07¦60¦MSME¦13.0¦Default
+L110¦B08¦300¦Vehicle¦9.8¦Active
+L111¦B09¦90¦MSME¦12.0¦Active
+L112¦B10¦520¦Housing¦8.4¦Active
+L113¦B10¦140¦Vehicle¦9.5¦Repaid
+L114¦B11¦350¦Education¦9.9¦Active
+L115¦B08¦110¦Education¦10.5¦Default
+L116¦B05¦95¦Agriculture¦7.4¦Default
+@@ SELECT name, state, income_lakh FROM borrowers WHERE income_lakh > 6 ORDER BY income_lakh DESC;
+name¦state¦income_lakh
+Gurpreet Singh¦Punjab¦12.0
+Kiran Joshi¦Gujarat¦10.8
+Meena Iyer¦Tamil Nadu¦9.5
+Deepak Nair¦Kerala¦8.6
+Lakshmi Reddy¦Telangana¦7.4
+Imran Shaikh¦Maharashtra¦6.1
+@@ SELECT loan_id, purpose, amount FROM loans WHERE (purpose = 'MSME' OR purpose = 'Vehicle') AND amount > 100 ORDER BY amount DESC;
+loan_id¦purpose¦amount
+L110¦Vehicle¦300
+L105¦MSME¦260
+L113¦Vehicle¦140
+L106¦MSME¦120
+@@ SELECT loan_id, borrower_id, amount FROM loans ORDER BY amount DESC LIMIT 3;
+loan_id¦borrower_id¦amount
+L108¦B06¦650
+L112¦B10¦520
+L104¦B03¦400
+@@ SELECT COUNT(*) AS n_loans, SUM(amount) AS total_k, ROUND(AVG(amount), 1) AS avg_k, MAX(amount) AS max_k FROM loans;
+n_loans¦total_k¦avg_k¦max_k
+16¦3725¦232.8¦650
+@@ SELECT purpose, COUNT(*) AS n_loans, ROUND(AVG(amount), 1) AS avg_k FROM loans GROUP BY purpose ORDER BY avg_k DESC;
+purpose¦n_loans¦avg_k
+Housing¦2¦460.0
+Agriculture¦5¦259.0
+Education¦2¦230.0
+Vehicle¦2¦220.0
+MSME¦5¦122.0
+@@ SELECT purpose, ROUND(AVG(amount), 1) AS avg_k FROM loans WHERE status <> 'Default' GROUP BY purpose HAVING AVG(amount) > 200 ORDER BY avg_k DESC;
+purpose¦avg_k
+Housing¦460.0
+Education¦350.0
+Agriculture¦300.0
+Vehicle¦220.0
+@@ SELECT l.loan_id, b.name, b.state, l.amount FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id WHERE l.status = 'Default';
+loan_id¦name¦state¦amount
+L103¦Ravi Kumar¦Bihar¦80
+L109¦Anita Das¦West Bengal¦60
+L115¦Suresh Yadav¦Uttar Pradesh¦110
+L116¦Lakshmi Reddy¦Telangana¦95
+@@ SELECT b.borrower_id, b.name FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id WHERE l.loan_id IS NULL;
+borrower_id¦name
+B12¦Pooja Sharma
+@@ SELECT b.state, COUNT(*) AS n_loans, ROUND(AVG(l.amount), 1) AS avg_loan_k FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id GROUP BY b.state ORDER BY avg_loan_k DESC;
+state¦n_loans¦avg_loan_k
+Punjab¦1¦650.0
+Tamil Nadu¦1¦400.0
+Kerala¦1¦350.0
+Gujarat¦2¦330.0
+Maharashtra¦4¦187.5
+Uttar Pradesh¦3¦166.7
+Telangana¦2¦137.5
+Bihar¦1¦80.0
+West Bengal¦1¦60.0
+@@ SELECT s.region, COUNT(*) AS n_loans, SUM(l.amount) AS total_k FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id JOIN states s ON s.state = b.state GROUP BY s.region ORDER BY total_k DESC;
+region¦n_loans¦total_k
+West¦6¦1410
+South¦4¦1025
+North¦1¦650
+Central¦3¦500
+East¦2¦140
+@@ SELECT SUM(b.income_lakh) AS income_after_join FROM borrowers b JOIN loans l ON l.borrower_id = b.borrower_id;
+income_after_join
+108.8
+@@ SELECT SUM(income_lakh) AS true_total_income FROM borrowers;
+true_total_income
+78.1
+@@ SELECT loan_id, rate FROM loans WHERE rate BETWEEN 9 AND 11 ORDER BY rate;
+loan_id¦rate
+L113¦9.5
+L110¦9.8
+L114¦9.9
+L115¦10.5
+L105¦11.0
+@@ SELECT status, COUNT(*) AS n_loans FROM loans GROUP BY status;
+status¦n_loans
+Repaid¦4
+Active¦8
+Default¦4
+@@ SELECT purpose, SUM(amount) AS total_k FROM loans GROUP BY purpose HAVING SUM(amount) > 500;
+purpose¦total_k
+Agriculture¦1295
+MSME¦610
+Housing¦920
+@@ SELECT b.name, COUNT(l.loan_id) AS n_loans FROM borrowers b LEFT JOIN loans l ON l.borrower_id = b.borrower_id GROUP BY b.borrower_id ORDER BY n_loans DESC, b.name;
+name¦n_loans
+Asha Patil¦2
+Imran Shaikh¦2
+Kiran Joshi¦2
+Lakshmi Reddy¦2
+Suresh Yadav¦2
+Anita Das¦1
+Deepak Nair¦1
+Fatima Khan¦1
+Gurpreet Singh¦1
+Meena Iyer¦1
+Ravi Kumar¦1
+Pooja Sharma¦0
+@@ SELECT s.region, ROUND(AVG(CASE WHEN l.status = 'Default' THEN 1.0 ELSE 0 END), 3) AS default_rate FROM loans l JOIN borrowers b ON l.borrower_id = b.borrower_id JOIN states s ON s.state = b.state GROUP BY s.region ORDER BY default_rate DESC;
+region¦default_rate
+East¦1.0
+Central¦0.333
+South¦0.25
+West¦0.0
+North¦0.0

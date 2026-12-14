@@ -57,7 +57,7 @@ A loan is in **default** when the borrower has stopped repaying it. The **defaul
 | --- | --- | --- |
 | **MySQL Workbench** (lab PCs, first choice) | The free desktop program from the makers of MySQL. You type SQL in a query tab and see the result in a grid | Installed on the lab PCs with MySQL Server 8. At home: MySQL Installer for Windows (dev.mysql.com/downloads), "Developer Default" |
 | **DB Fiddle** (at home, or if Workbench is not available) | A free website that runs a real MySQL 8 server for you. Paste the database once, then type each query and press **Run**. No installation, no sign-in | **www.db-fiddle.com**, set **Database: MySQL v8** (see below) |
-| **The course website** | Week 1 page, **Wed · Lab** tab. **Check** marks your answer, **Hint** helps | Open `week01_databases_sql.html`. Its practice boxes run a small database engine (SQLite) inside your browser; every query in this lab gives the same answer there as in MySQL |
+| **The course website** | Week 1 page, **Wed · Lab** tab. **Check** marks your answer, **Hint** helps | Open `week01_databases_sql.html`. Its practice boxes run a small practice engine inside your browser (not a full MySQL server); every query in this lab gives the same answer there as in MySQL, and errors are shown in MySQL's words |
 
 **Terms in this table.** A **server** is a program that waits for requests and answers them; the MySQL server is the part that holds the data. A **client** is the program you type into (Workbench, or DB Fiddle's page) that sends your SQL to the server and shows the reply.
 
@@ -138,9 +138,9 @@ The units: `amount` in **₹ thousand** (₹2 lakh = 200), `rate` in % a year.
 
 ## Four things MySQL does its own way
 
-Other database systems (PostgreSQL, SQLite, Oracle) behave differently on these points. Every one was checked on DB Fiddle with MySQL 8.4.
+Other database systems behave differently on these points, so it is worth knowing them. Every one was checked on DB Fiddle with MySQL 8.4.
 
-1. **Capitals in text do not matter.** `WHERE state = 'maharashtra'` finds the two Maharashtra borrowers. MySQL's default **collation** (*the rule for comparing and sorting text*) is **case-insensitive** (*ignores the difference between capital and small letters*). PostgreSQL and SQLite return 0 rows here, so still write text exactly as it is stored.
+1. **Capitals in text do not matter.** `WHERE state = 'maharashtra'` finds the two Maharashtra borrowers. MySQL's default **collation** (*the rule for comparing and sorting text*) is **case-insensitive** (*ignores the difference between capital and small letters*). Many other database systems return 0 rows here, so still write text exactly as it is stored.
 2. **Double quotes make text.** `WHERE status = "Default"` works in MySQL. In standard SQL, double quotes name a column, so write text in **single** quotes `'Default'`: your query then works in every database.
 3. **A JOIN without ON is accepted** and pairs every row with every row (a CROSS JOIN). Totals become far too big, and there is **no error** (Checkpoint 10).
 4. **Columns in SELECT must be grouped.** `SELECT purpose, SUM(amount) FROM loans;` is refused with a message that ends `this is incompatible with sql_mode=only_full_group_by`. **sql_mode** is *a MySQL setting that switches strict checks on or off*; `ONLY_FULL_GROUP_BY` (on by default in MySQL 8) means: every column in `SELECT` must be in `GROUP BY` or inside an aggregate function. The fix is to add `GROUP BY purpose`.

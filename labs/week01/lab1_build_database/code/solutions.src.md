@@ -89,7 +89,7 @@ No rows are returned. `DESCRIBE loans;` gives:
 
 `borrower_id` shows `Key = MUL` (*multiple*): it is a **foreign key**, and many loans may share one borrower. The last line of the statement, `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`, means every value must already exist in `borrowers`. Rules guard the data: `NOT NULL` on `borrower_id` and `amount`, `CHECK (amount > 0)`, and a list of the only three statuses allowed. A loan book with a status like `'Closed?'` or a negative amount would break every later count and average.
 
-**The trap: `REFERENCES` inside the column line.** Many books (and SQLite or PostgreSQL code) write the foreign key inside the column line: `borrower_id VARCHAR(5) NOT NULL REFERENCES borrowers(borrower_id),`. We built `loans` that way, with no separate `FOREIGN KEY` line, and tried Step 8's loan for borrower B99:
+**The trap: `REFERENCES` inside the column line.** Many books and websites write the foreign key inside the column line: `borrower_id VARCHAR(5) NOT NULL REFERENCES borrowers(borrower_id),`. We built `loans` that way, with no separate `FOREIGN KEY` line, and tried Step 8's loan for borrower B99:
 
 {{M:t_trap}}
 
@@ -456,7 +456,7 @@ Harmless: the first table is there with its rows; go on. On DB Fiddle, delete th
 
 Harmless: the database is there. Run `USE week01;` and go on. (The course script uses `CREATE DATABASE IF NOT EXISTS week01;`, which skips the step when the database exists.)
 
-**4. A `TEXT` key, copied from SQLite code** (`CREATE TABLE t(borrower_id TEXT PRIMARY KEY);`, error 1170):
+**4. A `TEXT` key, copied from another database's code** (`CREATE TABLE t(borrower_id TEXT PRIMARY KEY);`, error 1170):
 
 {{M:t_e_textkey}}
 
@@ -486,7 +486,7 @@ MySQL accepts double quotes around text, so this works here. Most other database
 
 {{M:t_e_nogroup}}
 
-`state` is not inside an aggregate and not in a `GROUP BY`, so MySQL does not know which state to show next to one average of all 12 borrowers. It **refuses** rather than guess. (`only_full_group_by` is the MySQL setting that makes it refuse; it is on by default in MySQL 8. Older MySQL versions, and SQLite, return a misleading row instead.) Fix: add `GROUP BY state`.
+`state` is not inside an aggregate and not in a `GROUP BY`, so MySQL does not know which state to show next to one average of all 12 borrowers. It **refuses** rather than guess. (`only_full_group_by` is the MySQL setting that makes it refuse; it is on by default in MySQL 8. Older MySQL versions return a misleading row instead.) Fix: add `GROUP BY state`.
 
 **10. A missing semicolon** between two queries (error 1064):
 
@@ -508,4 +508,4 @@ Without the comma, `state` became an **alias** for `name`: one column, headed `s
 - **Decimals.** An average of a `DECIMAL(4,1)` column: Workbench `5.45000`, DB Fiddle `5.45`. `ROUND(…, 2)` gives `5.45` on both.
 - **Saving.** Workbench saves every statement at once (autocommit); your **script** is saved separately with File → Save Script. DB Fiddle keeps nothing between Runs; your work is the text in the boxes and the link from **Save**.
 - **Row order.** Without `ORDER BY`, the order of rows (and of groups) is not promised. Every query in this report that needs an order has `ORDER BY`.
-- **The website** runs a small database engine (SQLite) inside your browser. It accepts this lab's MySQL code (it skips `CREATE DATABASE` and `USE`, and treats `START TRANSACTION` like SQLite's `BEGIN`), and gives the same rows for Steps 11–17. **Start again with an empty database** wipes it.
+- **The website** runs a small practice engine inside your browser (not a full MySQL server). It accepts this lab's MySQL code (it skips `CREATE DATABASE` and `USE`), shows MySQL's messages, and gives the same rows for Steps 11–17. **Start again with an empty database** wipes it.

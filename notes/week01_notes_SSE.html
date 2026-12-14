@@ -45,7 +45,7 @@ a{color:var(--sse)}
     <tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
     <tr><td>Week</td><td>1 of 15 · Monday theory, Tuesday and Wednesday labs</td></tr>
     <tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr>
-    <tr><td>Version</td><td>10 December 2026</td></tr>
+    <tr><td>Version</td><td>14 December 2026</td></tr>
   </table>
   <div class="toc"><h3>Contents</h3><ul><li><a href="#1-why-economists-need-databases">1. Why economists need databases</a></li><li><a href="#2-databases-and-database-management-systems">2. Databases and database management systems</a></li><li><a href="#3-the-relational-model">3. The relational model</a></li><li><a href="#4-keys-and-constraints">4. Keys and constraints</a></li><li><a href="#5-the-societys-database">5. The society's database</a></li><li><a href="#6-retrieving-rows-select-where-and-order-by">6. Retrieving rows: SELECT, WHERE and ORDER BY</a></li><li><a href="#7-summarising-aggregates-group-by-and-having">7. Summarising: aggregates, GROUP BY and HAVING</a></li><li><a href="#8-combining-tables-joins">8. Combining tables: joins</a></li><li><a href="#9-common-errors-and-how-to-fix-them">9. Common errors and how to fix them</a></li><li><a href="#10-glossary">10. Glossary</a></li><li><a href="#11-practice-questions">11. Practice questions</a></li><li><a href="#12-readings-and-resources">12. Readings and resources</a></li></ul></div>
 </section>
@@ -127,10 +127,10 @@ a{color:var(--sse)}
 <h3 id="21-definitions">2.1 Definitions</h3>
 <ul>
 <li>A <strong>database</strong> is an organised collection of related data.</li>
-<li>A <strong>database management system (DBMS)</strong> is the software that stores the data, checks it, controls who can see it, and answers questions about it. Examples: SQLite, MySQL, PostgreSQL, Oracle, Microsoft SQL Server.</li>
+<li>A <strong>database management system (DBMS)</strong> is the software that stores the data, checks it, controls who can see it, and answers questions about it. Examples: <strong>MySQL</strong> (the one this course uses), PostgreSQL, Oracle, Microsoft SQL Server.</li>
 <li>A <strong>relational database</strong> stores data in linked tables. Almost all business and government databases are relational.</li>
 </ul>
-<p>Where you meet them: SQLite runs inside every Android and iPhone app and in many desktop programs. MySQL and PostgreSQL run most websites. Oracle and SQL Server run many core banking systems.</p>
+<p>Where you meet them: MySQL and PostgreSQL run most websites, online shops and government portals. Oracle and SQL Server run many core banking systems. This course uses <strong>MySQL 8</strong>: in MySQL Workbench on the lab PCs, or in the browser on DB Fiddle.</p>
 <h3 id="22-what-a-dbms-gives-that-a-shared-spreadsheet-does-not">2.2 What a DBMS gives that a shared spreadsheet does not</h3>
 <table>
 <thead>
@@ -206,7 +206,7 @@ a{color:var(--sse)}
 </tr>
 </tbody>
 </table>
-<p>In MySQL a transaction is written between <code>START TRANSACTION;</code> and <code>COMMIT;</code> (SQLite and PostgreSQL also accept <code>BEGIN;</code>). <code>ROLLBACK;</code> cancels every change since the start. The Tuesday lab uses this to insert all 16 loans at once.</p>
+<p>In MySQL a transaction is written between <code>START TRANSACTION;</code> and <code>COMMIT;</code>. <code>ROLLBACK;</code> cancels every change since the start. The Tuesday lab uses this to insert all 16 loans at once.</p>
 <h3 id="24-how-a-query-is-processed">2.4 How a query is processed</h3>
 <ol>
 <li><strong>Application.</strong> A loan officer's screen, a Python notebook or MySQL Workbench sends SQL text to the DBMS.</li>
@@ -431,7 +431,7 @@ a{color:var(--sse)}
 </tbody>
 </table>
 <p>For a loan book, RESTRICT is the safe choice: you should not lose loan history by deleting a person.</p>
-<p><strong>MySQL note.</strong> MySQL 8 always checks foreign keys, but only when the rule is written on its <strong>own line</strong>: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code>. Written inside the column line (<code>borrower_id VARCHAR(5) REFERENCES borrowers(borrower_id)</code>), MySQL 8 accepts the table and <strong>ignores</strong> the rule: the Tuesday lab report shows an orphan loan for B99 going in. MySQL names each rule (<code>loans_ibfk_1</code> for the first foreign key of <code>loans</code>), and its error messages use those names. (SQLite, the engine in the website's practice boxes, checks foreign keys only after <code>PRAGMA foreign_keys = ON;</code>.)</p>
+<p><strong>MySQL note.</strong> MySQL 8 always checks foreign keys, but only when the rule is written on its <strong>own line</strong>: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code>. Written inside the column line (<code>borrower_id VARCHAR(5) REFERENCES borrowers(borrower_id)</code>), MySQL 8 accepts the table and <strong>ignores</strong> the rule: the Tuesday lab report shows an orphan loan for B99 going in. MySQL names each rule (<code>loans_ibfk_1</code> for the first foreign key of <code>loans</code>), and its error messages use those names.</p>
 <h2 id="5-the-societys-database">5. The society's database</h2>
 <h3 id="51-schema">5.1 Schema</h3>
 <p>The Tuesday lab builds it in MySQL 8:</p>
@@ -463,7 +463,7 @@ CREATE TABLE states(
 <pre><code class="language-sql">SELECT *
 FROM borrowers;
 </code></pre>
-<p>Output (12 rows):</p>
+<p>MySQL output (12 rows):</p>
 <table>
 <thead>
 <tr>
@@ -521,7 +521,7 @@ FROM borrowers;
 <td>Gurpreet Singh</td>
 <td>Punjab</td>
 <td>52</td>
-<td>12</td>
+<td>12.0</td>
 <td>Farmer</td>
 </tr>
 <tr>
@@ -545,7 +545,7 @@ FROM borrowers;
 <td>Fatima Khan</td>
 <td>Uttar Pradesh</td>
 <td>31</td>
-<td>5</td>
+<td>5.0</td>
 <td>Beautician</td>
 </tr>
 <tr>
@@ -577,7 +577,7 @@ FROM borrowers;
 <pre><code class="language-sql">SELECT *
 FROM loans;
 </code></pre>
-<p>Output (16 rows):</p>
+<p>MySQL output (16 rows):</p>
 <table>
 <thead>
 <tr>
@@ -595,7 +595,7 @@ FROM loans;
 <td>B01</td>
 <td>150</td>
 <td>Agriculture</td>
-<td>7</td>
+<td>7.0</td>
 <td>Repaid</td>
 </tr>
 <tr>
@@ -627,7 +627,7 @@ FROM loans;
 <td>B04</td>
 <td>260</td>
 <td>MSME</td>
-<td>11</td>
+<td>11.0</td>
 <td>Active</td>
 </tr>
 <tr>
@@ -659,7 +659,7 @@ FROM loans;
 <td>B07</td>
 <td>60</td>
 <td>MSME</td>
-<td>13</td>
+<td>13.0</td>
 <td>Default</td>
 </tr>
 <tr>
@@ -675,7 +675,7 @@ FROM loans;
 <td>B09</td>
 <td>90</td>
 <td>MSME</td>
-<td>12</td>
+<td>12.0</td>
 <td>Active</td>
 </tr>
 <tr>
@@ -791,7 +791,7 @@ FROM loans;
 </tr>
 </tbody>
 </table>
-<p>Use <code>DECIMAL</code>, not <code>FLOAT</code>, for money and rates: it stores 4.8 exactly. MySQL 8 is <strong>strict</strong>: it refuses a value that does not fit the type (text in an <code>INT</code> column, or 12345.6 in a <code>DECIMAL(4,1)</code>). SQLite, the engine in the website's practice boxes, is loose: a declared type is only a preference (its <em>type affinity</em>), so it would store text in an INTEGER column unless a CHECK forbids it. In either system, add CHECK rules for anything that matters.</p>
+<p>Use <code>DECIMAL</code>, not <code>FLOAT</code>, for money and rates: it stores 4.8 exactly. MySQL 8 is <strong>strict</strong>: it refuses a value that does not fit the type (text in an <code>INT</code> column, or 12345.6 in a <code>DECIMAL(4,1)</code>). Add CHECK rules as well for anything that matters (age ≥ 18, amount &gt; 0).</p>
 <h2 id="6-retrieving-rows-select-where-and-order-by">6. Retrieving rows: SELECT, WHERE and ORDER BY</h2>
 <h3 id="61-the-skeleton">6.1 The skeleton</h3>
 <pre><code class="language-sql">SELECT column_list      -- which columns
@@ -805,7 +805,7 @@ FROM borrowers
 WHERE income_lakh &gt; 6
 ORDER BY income_lakh DESC;
 </code></pre>
-<p>Output (6 rows):</p>
+<p>MySQL output (6 rows):</p>
 <table>
 <thead>
 <tr>
@@ -818,7 +818,7 @@ ORDER BY income_lakh DESC;
 <tr>
 <td>Gurpreet Singh</td>
 <td>Punjab</td>
-<td>12</td>
+<td>12.0</td>
 </tr>
 <tr>
 <td>Kiran Joshi</td>
@@ -897,7 +897,7 @@ ORDER BY income_lakh DESC;
 <p>Rules that catch beginners:</p>
 <ol>
 <li>Text goes in <strong>single</strong> quotes: <code>'Default'</code>. In standard SQL, double quotes name a column. (MySQL also reads <code>"Default"</code> as text, but single quotes work in every database.)</li>
-<li>In SQLite and PostgreSQL, <code>=</code> compares text exactly, so <code>'default'</code> does not match <code>'Default'</code>. <strong>MySQL</strong> ignores capitals by default (its <em>collation</em>, the rule for comparing text, is case-insensitive), so there <code>'maharashtra'</code> matches <code>'Maharashtra'</code>. Write text exactly as stored either way.</li>
+<li><strong>MySQL ignores capitals</strong> when it compares text: its default <em>collation</em> (the rule for comparing text) is case-insensitive, so <code>'maharashtra'</code> matches <code>'Maharashtra'</code>. Many other databases compare exactly, so write text exactly as stored.</li>
 <li>AND is evaluated before OR. Use brackets whenever you mix them.</li>
 <li>NULL means "unknown". <code>x = NULL</code> is never true; write <code>x IS NULL</code>.</li>
 </ol>
@@ -906,7 +906,7 @@ FROM loans
 WHERE (purpose = 'MSME' OR purpose = 'Vehicle') AND amount &gt; 100
 ORDER BY amount DESC;
 </code></pre>
-<p>Output (4 rows):</p>
+<p>MySQL output (4 rows):</p>
 <table>
 <thead>
 <tr>
@@ -945,7 +945,7 @@ FROM loans
 ORDER BY amount DESC
 LIMIT 3;
 </code></pre>
-<p>Output (3 rows):</p>
+<p>MySQL output (3 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1013,7 +1013,7 @@ LIMIT 3;
 <pre><code class="language-sql">SELECT COUNT(*) AS n_loans, SUM(amount) AS total_k, ROUND(AVG(amount), 1) AS avg_k, MAX(amount) AS max_k
 FROM loans;
 </code></pre>
-<p>Output (1 row):</p>
+<p>MySQL output (1 row):</p>
 <table>
 <thead>
 <tr>
@@ -1039,7 +1039,7 @@ FROM loans
 GROUP BY purpose
 ORDER BY avg_k DESC;
 </code></pre>
-<p>Output (5 rows):</p>
+<p>MySQL output (5 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1052,31 +1052,31 @@ ORDER BY avg_k DESC;
 <tr>
 <td>Housing</td>
 <td>2</td>
-<td>460</td>
+<td>460.0</td>
 </tr>
 <tr>
 <td>Agriculture</td>
 <td>5</td>
-<td>259</td>
+<td>259.0</td>
 </tr>
 <tr>
 <td>Education</td>
 <td>2</td>
-<td>230</td>
+<td>230.0</td>
 </tr>
 <tr>
 <td>Vehicle</td>
 <td>2</td>
-<td>220</td>
+<td>220.0</td>
 </tr>
 <tr>
 <td>MSME</td>
 <td>5</td>
-<td>122</td>
+<td>122.0</td>
 </tr>
 </tbody>
 </table>
-<p><strong>The grouping rule.</strong> Every column in SELECT must be in GROUP BY or inside an aggregate. <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code> asks for one loan_id per group, which makes no sense. PostgreSQL refuses it, and so does MySQL 8 (its <code>ONLY_FULL_GROUP_BY</code> check: "… contains nonaggregated column …; this is incompatible with sql_mode=only_full_group_by"). SQLite quietly picks one, which is worse because the result looks fine.</p>
+<p><strong>The grouping rule.</strong> Every column in SELECT must be in GROUP BY or inside an aggregate. <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code> asks for one loan_id per group, which makes no sense. MySQL 8 refuses it with error 1055 (its <code>ONLY_FULL_GROUP_BY</code> check: "… contains nonaggregated column …; this is incompatible with sql_mode=only_full_group_by"). The fix is to put the column in GROUP BY or drop it.</p>
 <p><strong>Economics link.</strong> GROUP BY is a pivot table in Excel, <code>collapse (mean) amount, by(purpose)</code> in Stata, and <code>df.groupby("purpose")["amount"].mean()</code> in pandas.</p>
 <p><strong>Read averages as an economist.</strong> Agriculture's average loan is ₹259 thousand, yet four of its five loans are ₹220 thousand or less. One loan of ₹650 thousand pulls the mean up. Loan sizes are right-skewed, so report the count beside every average and look at the median or the largest values before drawing conclusions.</p>
 <h3 id="73-having">7.3 HAVING</h3>
@@ -1088,7 +1088,7 @@ GROUP BY purpose
 HAVING AVG(amount) &gt; 200
 ORDER BY avg_k DESC;
 </code></pre>
-<p>Output (4 rows):</p>
+<p>MySQL output (4 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1099,19 +1099,19 @@ ORDER BY avg_k DESC;
 <tbody>
 <tr>
 <td>Housing</td>
-<td>460</td>
+<td>460.0</td>
 </tr>
 <tr>
 <td>Education</td>
-<td>350</td>
+<td>350.0</td>
 </tr>
 <tr>
 <td>Agriculture</td>
-<td>300</td>
+<td>300.0</td>
 </tr>
 <tr>
 <td>Vehicle</td>
-<td>220</td>
+<td>220.0</td>
 </tr>
 </tbody>
 </table>
@@ -1157,7 +1157,7 @@ ORDER BY avg_k DESC;
 </tr>
 </tbody>
 </table>
-<p>Two consequences: <code>WHERE AVG(amount) &gt; 200</code> is an error (SQLite: "misuse of aggregate function"; MySQL: "Invalid use of group function"), and an alias defined in SELECT cannot be used in WHERE.</p>
+<p>Two consequences: <code>WHERE AVG(amount) &gt; 200</code> is an error (MySQL: "Invalid use of group function", error 1111), and an alias defined in SELECT cannot be used in WHERE.</p>
 <h2 id="8-combining-tables-joins">8. Combining tables: joins</h2>
 <h3 id="81-why-joins">8.1 Why joins</h3>
 <p>Normalised data is spread across tables. The state is in <code>borrowers</code> and the amount is in <code>loans</code>, so "average loan size by state" needs both. A <strong>join</strong> matches rows from two tables on a key.</p>
@@ -1198,14 +1198,14 @@ ORDER BY avg_k DESC;
 </tr>
 </tbody>
 </table>
-<p>SQLite supports RIGHT and FULL OUTER joins from version 3.39; MySQL has RIGHT JOIN but no FULL OUTER JOIN. Most analysts write every outer join as a LEFT JOIN.</p>
+<p>MySQL has RIGHT JOIN but no FULL OUTER JOIN. Most analysts write every outer join as a LEFT JOIN.</p>
 <p><strong>Watch the ON.</strong> In MySQL a <code>JOIN</code> written without <code>ON</code> is accepted and behaves as a CROSS JOIN, with no error. On Wednesday's Challenge 12, a missing <code>ON</code> after <code>JOIN states s</code> gives 160 rows and a total of 37,250 instead of 3,725.</p>
 <pre><code class="language-sql">SELECT l.loan_id, b.name, b.state, l.amount
 FROM loans l
 JOIN borrowers b ON l.borrower_id = b.borrower_id
 WHERE l.status = 'Default';
 </code></pre>
-<p>Output (4 rows):</p>
+<p>MySQL output (4 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1249,7 +1249,7 @@ FROM borrowers b
 LEFT JOIN loans l ON l.borrower_id = b.borrower_id
 WHERE l.loan_id IS NULL;
 </code></pre>
-<p>Output (1 row):</p>
+<p>MySQL output (1 row):</p>
 <table>
 <thead>
 <tr>
@@ -1271,7 +1271,7 @@ JOIN borrowers b ON l.borrower_id = b.borrower_id
 GROUP BY b.state
 ORDER BY avg_loan_k DESC;
 </code></pre>
-<p>Output (9 rows):</p>
+<p>MySQL output (9 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1284,22 +1284,22 @@ ORDER BY avg_loan_k DESC;
 <tr>
 <td>Punjab</td>
 <td>1</td>
-<td>650</td>
+<td>650.0</td>
 </tr>
 <tr>
 <td>Tamil Nadu</td>
 <td>1</td>
-<td>400</td>
+<td>400.0</td>
 </tr>
 <tr>
 <td>Kerala</td>
 <td>1</td>
-<td>350</td>
+<td>350.0</td>
 </tr>
 <tr>
 <td>Gujarat</td>
 <td>2</td>
-<td>330</td>
+<td>330.0</td>
 </tr>
 <tr>
 <td>Maharashtra</td>
@@ -1319,12 +1319,12 @@ ORDER BY avg_loan_k DESC;
 <tr>
 <td>Bihar</td>
 <td>1</td>
-<td>80</td>
+<td>80.0</td>
 </tr>
 <tr>
 <td>West Bengal</td>
 <td>1</td>
-<td>60</td>
+<td>60.0</td>
 </tr>
 </tbody>
 </table>
@@ -1337,7 +1337,7 @@ JOIN states s ON s.state = b.state
 GROUP BY s.region
 ORDER BY total_k DESC;
 </code></pre>
-<p>Output (5 rows):</p>
+<p>MySQL output (5 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1380,7 +1380,7 @@ ORDER BY total_k DESC;
 FROM borrowers b
 JOIN loans l ON l.borrower_id = b.borrower_id;
 </code></pre>
-<p>Output (1 row):</p>
+<p>MySQL output (1 row):</p>
 <table>
 <thead>
 <tr>
@@ -1396,7 +1396,7 @@ JOIN loans l ON l.borrower_id = b.borrower_id;
 <pre><code class="language-sql">SELECT SUM(income_lakh) AS true_total_income
 FROM borrowers;
 </code></pre>
-<p>Output (1 row):</p>
+<p>MySQL output (1 row):</p>
 <table>
 <thead>
 <tr>
@@ -1416,123 +1416,57 @@ FROM borrowers;
 <li><strong>MySQL Workbench</strong> on the lab PCs (first choice). Connect to the local MySQL server, type each step into a query tab, and run it with the lightning bolt (<strong>Ctrl+Shift+Enter</strong>) or one statement with <strong>Ctrl+Enter</strong>. Workbench saves every change at once (<em>autocommit</em>), so Tuesday's database is still there on Wednesday. The setup script <code>week01_society_mysql.sql</code> (File → Open SQL Script, then the lightning bolt) rebuilds Steps 1–6 at any time.</li>
 <li><strong>DB Fiddle</strong> (www.db-fiddle.com), <strong>Database: MySQL v8</strong>, at home or as the fallback. The left box (<strong>Schema SQL</strong>) builds the database, the right box (<strong>Query SQL</strong>) asks the question, and every <strong>Run</strong> rebuilds the database from the left box. Nothing to install.</li>
 </ul>
-<p>The SQL in sections 6–8 is the same in MySQL, and every count and total is identical. What MySQL does its own way:</p>
+<p>Every query and output in these notes was run in MySQL 8 (on DB Fiddle, MySQL v8). Points where MySQL has its own way of doing things:</p>
 <table>
 <thead>
 <tr>
 <th>Point</th>
-<th>SQLite</th>
-<th>MySQL 8</th>
+<th>What MySQL 8 does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>WHERE state = 'maharashtra'</code></td>
-<td>0 rows (capitals matter)</td>
-<td>2 rows (capitals ignored)</td>
+<td>2 rows: capitals are ignored when text is compared</td>
 </tr>
 <tr>
 <td><code>WHERE status = "Default"</code></td>
-<td>Read as text by an old quirk, or fails with <code>no such column</code></td>
-<td>Works: double quotes are text</td>
+<td>Works: MySQL reads double quotes as text (single quotes are the standard; use them)</td>
 </tr>
 <tr>
 <td><code>JOIN</code> with no <code>ON</code></td>
-<td>Pairs every row with every row</td>
-<td>Same: accepted, no error</td>
+<td>Accepted with no error; pairs every row with every row (a CROSS JOIN)</td>
 </tr>
 <tr>
 <td><code>SELECT purpose, SUM(amount) FROM loans;</code> (no GROUP BY)</td>
-<td>Runs, picks one purpose</td>
-<td>Refused: <code>only_full_group_by</code></td>
+<td>Refused: error 1140, <code>only_full_group_by</code></td>
 </tr>
 <tr>
 <td><code>AVG(amount)</code></td>
-<td><code>259.0</code></td>
-<td><code>259.0000</code> (a DECIMAL); use <code>ROUND</code></td>
+<td>A DECIMAL: Workbench shows <code>259.0000</code>, DB Fiddle <code>259.0</code>; use <code>ROUND(AVG(amount), 1)</code></td>
 </tr>
 <tr>
 <td>Key columns</td>
-<td><code>TEXT</code> is fine</td>
-<td>Use <code>VARCHAR(n)</code> for keys</td>
+<td>Use <code>VARCHAR(n)</code>; a <code>TEXT</code> key is refused (error 1170)</td>
 </tr>
 <tr>
 <td>Foreign key</td>
-<td><code>REFERENCES</code> beside the column works</td>
-<td>Write a separate line: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code>; beside the column it is ignored</td>
+<td>Write a separate line: <code>FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)</code>; <code>REFERENCES</code> beside the column is ignored</td>
 </tr>
 <tr>
 <td>Transaction</td>
-<td><code>BEGIN; … COMMIT;</code></td>
 <td><code>START TRANSACTION; … COMMIT;</code>; a refused line does not cancel the transaction: use <code>ROLLBACK;</code></td>
 </tr>
 <tr>
 <td>Error messages</td>
-<td><code>UNIQUE constraint failed: loans.loan_id</code></td>
-<td><code>Duplicate entry 'L101' for key 'loans.PRIMARY'</code> (error 1062)</td>
+<td>Each has a number, such as <code>Duplicate entry 'L101' for key 'loans.PRIMARY'</code> (error 1062)</td>
 </tr>
 </tbody>
 </table>
+<p>The website's practice boxes run a small engine inside your browser so that you can practise without a server. They accept the same MySQL code and give the same rows; where an error message differs, the page shows MySQL's message.</p>
 <p>Both lab manuals explain every technical word where it first appears and end with a full glossary; the lab reports show MySQL's real output for every step and every error.</p>
 <h2 id="9-common-errors-and-how-to-fix-them">9. Common errors and how to fix them</h2>
-<p>In the website's practice boxes (SQLite):</p>
-<table>
-<thead>
-<tr>
-<th>Message or symptom</th>
-<th>Cause</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>no such table: loan</code></td>
-<td>Misspelt table name</td>
-<td>Check the schema; the table is <code>loans</code></td>
-</tr>
-<tr>
-<td><code>no such column: Default</code></td>
-<td>Text written in double quotes</td>
-<td>Use single quotes: <code>'Default'</code></td>
-</tr>
-<tr>
-<td><code>UNIQUE constraint failed: loans.loan_id</code></td>
-<td>Primary key value already used</td>
-<td>Choose a new ID, or update the existing row</td>
-</tr>
-<tr>
-<td><code>FOREIGN KEY constraint failed</code></td>
-<td>The referenced borrower does not exist, or the row is still referenced</td>
-<td>Insert the borrower first; do not delete referenced rows</td>
-</tr>
-<tr>
-<td><code>CHECK constraint failed</code></td>
-<td>A value breaks a rule, such as amount ≤ 0</td>
-<td>Correct the value</td>
-</tr>
-<tr>
-<td><code>misuse of aggregate function AVG()</code></td>
-<td>Aggregate in WHERE</td>
-<td>Move the condition to HAVING</td>
-</tr>
-<tr>
-<td>A query returns 0 rows</td>
-<td>Case mismatch, or a stray space in text</td>
-<td>Check the exact values with <code>SELECT DISTINCT col</code></td>
-</tr>
-<tr>
-<td>Far too many rows after a join</td>
-<td>Missing or wrong ON condition</td>
-<td>Check the ON clause; check the row count</td>
-</tr>
-<tr>
-<td>Totals too large after a join</td>
-<td>Join multiplied rows</td>
-<td>Aggregate before joining</td>
-</tr>
-</tbody>
-</table>
-<p>The same mistakes in <strong>MySQL 8</strong> (Tuesday and Wednesday labs), with the error code Workbench shows:</p>
+<p>Every message below is MySQL 8's own, with the error code Workbench shows (DB Fiddle shows the same text without the code):</p>
 <table>
 <thead>
 <tr>
@@ -1596,6 +1530,21 @@ FROM borrowers;
 <td><code>You have an error in your SQL syntax; … near '…'</code> (1064)</td>
 <td>Grammar mistake, such as a missing <code>;</code> or comma</td>
 <td>Look just before the text after "near"</td>
+</tr>
+<tr>
+<td>No error, but 0 rows</td>
+<td>A stray space or a misspelt value in the text you compare</td>
+<td>Check the exact values with <code>SELECT DISTINCT col FROM …</code></td>
+</tr>
+<tr>
+<td>No error, but far too many rows after a join</td>
+<td>Missing or wrong <code>ON</code> condition (MySQL runs it as a CROSS JOIN)</td>
+<td>Check every <code>ON</code>; check the row count</td>
+</tr>
+<tr>
+<td>No error, but totals too large after a join</td>
+<td>The join repeated rows (a borrower with two loans counted twice)</td>
+<td>Aggregate before joining, or sum from the right table</td>
 </tr>
 </tbody>
 </table>
@@ -1776,7 +1725,7 @@ FROM borrowers;
 <li>Update: a household moves district, and the district is changed on only one member's row. Delete: deleting the last surveyed member's row also deletes the household's district and consumption. Insert: a household cannot be recorded until at least one member row exists.</li>
 <li>Two members can share a name, and people change names (for example after marriage). Use a surrogate key such as <code>borrower_id</code>.</li>
 <li>The firm and the quarter together: (firm_id, quarter), where firm_id is a stable code such as the CIN or an exchange symbol. It is a composite key.</li>
-<li>The database is the data (the society's tables); the DBMS is the software (SQLite). "Our loan book" is a database; "MySQL" is a DBMS.</li>
+<li>The database is the data (the society's tables); the DBMS is the software (MySQL). "Our loan book" is a database; "MySQL" is a DBMS.</li>
 <li>Deleting a borrower would silently delete all their loans, so repayment history, which credit analysis and audits need, would be lost. RESTRICT is safer.</li>
 </ol>
 <p><strong>B. Queries</strong></p>
@@ -1786,7 +1735,7 @@ FROM loans
 WHERE rate BETWEEN 9 AND 11
 ORDER BY rate;
 </code></pre>
-<p>Output (5 rows):</p>
+<p>MySQL output (5 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1813,7 +1762,7 @@ ORDER BY rate;
 </tr>
 <tr>
 <td>L105</td>
-<td>11</td>
+<td>11.0</td>
 </tr>
 </tbody>
 </table>
@@ -1822,7 +1771,7 @@ ORDER BY rate;
 FROM loans
 GROUP BY status;
 </code></pre>
-<p>Output (3 rows):</p>
+<p>MySQL output (3 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1832,15 +1781,15 @@ GROUP BY status;
 </thead>
 <tbody>
 <tr>
+<td>Repaid</td>
+<td>4</td>
+</tr>
+<tr>
 <td>Active</td>
 <td>8</td>
 </tr>
 <tr>
 <td>Default</td>
-<td>4</td>
-</tr>
-<tr>
-<td>Repaid</td>
 <td>4</td>
 </tr>
 </tbody>
@@ -1851,7 +1800,7 @@ FROM loans
 GROUP BY purpose
 HAVING SUM(amount) &gt; 500;
 </code></pre>
-<p>Output (3 rows):</p>
+<p>MySQL output (3 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1865,12 +1814,12 @@ HAVING SUM(amount) &gt; 500;
 <td>1295</td>
 </tr>
 <tr>
-<td>Housing</td>
-<td>920</td>
-</tr>
-<tr>
 <td>MSME</td>
 <td>610</td>
+</tr>
+<tr>
+<td>Housing</td>
+<td>920</td>
 </tr>
 </tbody>
 </table>
@@ -1881,7 +1830,7 @@ LEFT JOIN loans l ON l.borrower_id = b.borrower_id
 GROUP BY b.borrower_id
 ORDER BY n_loans DESC, b.name;
 </code></pre>
-<p>Output (12 rows):</p>
+<p>MySQL output (12 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1949,7 +1898,7 @@ JOIN states s ON s.state = b.state
 GROUP BY s.region
 ORDER BY default_rate DESC;
 </code></pre>
-<p>Output (5 rows):</p>
+<p>MySQL output (5 rows):</p>
 <table>
 <thead>
 <tr>
@@ -1960,7 +1909,7 @@ ORDER BY default_rate DESC;
 <tbody>
 <tr>
 <td>East</td>
-<td>1</td>
+<td>1.0</td>
 </tr>
 <tr>
 <td>Central</td>
@@ -1972,11 +1921,11 @@ ORDER BY default_rate DESC;
 </tr>
 <tr>
 <td>West</td>
-<td>0</td>
+<td>0.0</td>
 </tr>
 <tr>
 <td>North</td>
-<td>0</td>
+<td>0.0</td>
 </tr>
 </tbody>
 </table>
@@ -1991,7 +1940,6 @@ ORDER BY default_rate DESC;
 <li>Han, J., Pei, J. and Tong, H. (2022). <em>Data Mining: Concepts and Techniques</em>, 4th ed. Morgan Kaufmann. Chapter 1.</li>
 <li>Ponniah, P. (2010). <em>Data Warehousing Fundamentals for IT Professionals</em>, 2nd ed. Wiley. Chapter 1, for the database background to Week 2.</li>
 <li>Kaggle Learn, Intro to SQL (free): https://www.kaggle.com/learn/intro-to-sql</li>
-<li>SQLite documentation, SELECT: https://www.sqlite.org/lang_select.html</li>
 <li>MySQL 8.4 Reference Manual, FOREIGN KEY constraints: https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html</li>
 <li>MySQL 8.4 Reference Manual, SELECT and JOIN: https://dev.mysql.com/doc/refman/8.4/en/select.html</li>
 <li>MySQL Workbench (free): https://dev.mysql.com/downloads/workbench/</li>

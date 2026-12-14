@@ -1,6 +1,7 @@
-"""Build Week 1: run every notes query in SQLite, write the notes (Markdown for GitHub and an
+"""Build Week 1: take every notes query's output from its real MySQL 8 run (DB Fiddle, MySQL v8,
+saved in labs/week01/dbfiddle/results_notes_mysql.txt; never hand-typed), write the notes (Markdown for GitHub and an
 HTML fragment), and inject teaching blocks + the Notes tab into the website. Safe to re-run."""
-import re, sqlite3, html, sys, os
+import re, html, sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "content"))
 import markdown
 from week01_teaching import TEACH
@@ -26,19 +27,17 @@ LOANS = [("L101","B01",150,"Agriculture",7.0,"Repaid"),("L102","B01",220,"Agricu
 STATES = [("Maharashtra","West"),("Gujarat","West"),("Rajasthan","North"),("Punjab","North"),("Uttar Pradesh","Central"),
  ("Bihar","East"),("West Bengal","East"),("Tamil Nadu","South"),("Telangana","South"),("Kerala","South")]
 
-db = sqlite3.connect(":memory:")
-db.executescript("""PRAGMA foreign_keys=ON;
-CREATE TABLE borrowers(borrower_id TEXT PRIMARY KEY, name TEXT NOT NULL, state TEXT NOT NULL, age INTEGER CHECK(age>=18), income_lakh REAL, occupation TEXT);
-CREATE TABLE loans(loan_id TEXT PRIMARY KEY, borrower_id TEXT NOT NULL REFERENCES borrowers(borrower_id), amount INTEGER NOT NULL CHECK(amount>0), purpose TEXT, rate REAL, status TEXT CHECK(status IN ('Active','Repaid','Default')));
-CREATE TABLE states(state TEXT PRIMARY KEY, region TEXT NOT NULL);""")
-db.executemany("INSERT INTO borrowers VALUES(?,?,?,?,?,?)", BORROWERS)
-db.executemany("INSERT INTO loans VALUES(?,?,?,?,?,?)", LOANS)
-db.executemany("INSERT INTO states VALUES(?,?)", STATES)
+RES_FILE = os.path.join(ROOT, "labs", "week01", "dbfiddle", "results_notes_mysql.txt")
+MYSQL = {}
+for chunk in open(RES_FILE, encoding="utf-8").read().split("\n@@ ")[1:]:
+    lines = chunk.rstrip("\n").split("\n")
+    MYSQL[" ".join(lines[0].split())] = ([c for c in lines[1].split("¦")], [r.split("¦") for r in lines[2:]])
 
-def fmt(v):
-    if v is None: return "NULL"
-    if isinstance(v, float): return f"{v:g}" if abs(v - round(v, 3)) < 1e-9 else f"{v:.3f}"
-    return str(v)
+def mysql_run(sql):
+    key = " ".join(sql.strip().split())
+    if key not in MYSQL:
+        raise SystemExit(f"No MySQL run saved for: {key}\nRun it on DB Fiddle (MySQL v8) and add it to {RES_FILE}")
+    return MYSQL[key]
 
 def pretty_sql(sql):
     s = sql.strip()
@@ -48,17 +47,17 @@ def pretty_sql(sql):
     return s
 
 def qblock(sql):
-    cur = db.execute(sql); cols = [d[0] for d in cur.description]; rows = cur.fetchall()
+    cols, rows = mysql_run(sql)
     t = "| " + " | ".join(cols) + " |\n| " + " | ".join("---" for _ in cols) + " |\n"
-    t += "".join("| " + " | ".join(fmt(v) for v in r) + " |\n" for r in rows)
+    t += "".join("| " + " | ".join(r) + " |\n" for r in rows)
     n = len(rows)
-    return f"```sql\n{pretty_sql(sql)}\n```\n\nOutput ({n} row{'s' if n != 1 else ''}):\n\n{t}"
+    return f"```sql\n{pretty_sql(sql)}\n```\n\nMySQL output ({n} row{'s' if n != 1 else ''}):\n\n{t}"
 
 def val(sql):
-    return db.execute(sql).fetchone()[0]
+    return float(mysql_run(sql)[1][0][0])
 
-income_join = val("SELECT SUM(b.income_lakh) FROM borrowers b JOIN loans l ON l.borrower_id=b.borrower_id")
-income_true = val("SELECT SUM(income_lakh) FROM borrowers")
+income_join = val("SELECT SUM(b.income_lakh) AS income_after_join FROM borrowers b JOIN loans l ON l.borrower_id = b.borrower_id;")
+income_true = val("SELECT SUM(income_lakh) AS true_total_income FROM borrowers;")
 
 ANSWERS = f"""### Answers
 
@@ -69,7 +68,7 @@ ANSWERS = f"""### Answers
 1. Update: a household moves district, and the district is changed on only one member's row. Delete: deleting the last surveyed member's row also deletes the household's district and consumption. Insert: a household cannot be recorded until at least one member row exists.
 2. Two members can share a name, and people change names (for example after marriage). Use a surrogate key such as `borrower_id`.
 3. The firm and the quarter together: (firm_id, quarter), where firm_id is a stable code such as the CIN or an exchange symbol. It is a composite key.
-4. The database is the data (the society's tables); the DBMS is the software (SQLite). "Our loan book" is a database; "MySQL" is a DBMS.
+4. The database is the data (the society's tables); the DBMS is the software (MySQL). "Our loan book" is a database; "MySQL" is a DBMS.
 5. Deleting a borrower would silently delete all their loans, so repayment history, which credit analysis and audits need, would be lost. RESTRICT is safer.
 
 **B. Queries**

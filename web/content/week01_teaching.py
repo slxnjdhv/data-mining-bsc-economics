@@ -22,20 +22,20 @@ TEACH = {
  ]),
 "s2": dict(
  points=[
-  "A <b>database</b> is an organised collection of related data. A <b>DBMS</b> is the software that manages it: SQLite, MySQL, PostgreSQL, Oracle, SQL Server.",
+  "A <b>database</b> is an organised collection of related data. A <b>DBMS</b> is the software that manages it. This course uses <b>MySQL 8</b>; others are PostgreSQL, Oracle, SQL Server and SQLite.",
   "Users and programs never open the data file. They send <b>SQL</b>, and the DBMS decides how to get the answer. SQL is <b>declarative</b>: you say what you want, not how to fetch it.",
   "A DBMS gives what a shared spreadsheet cannot: many users at once, access rights, rules that block bad data, and recovery after a crash.",
   "It also protects <b>transactions</b>. A transfer debits one account and credits another: both happen, or neither does (atomicity, the A in ACID).",
   "Three levels separate users from storage: external views, the conceptual design, and internal storage. You can change storage without rewriting queries (data independence).",
  ],
- example="Where you meet each DBMS: SQLite sits inside every Android and iPhone app; MySQL and PostgreSQL run most websites; Oracle and SQL Server run many core banking systems.",
+ example="Where you meet MySQL: it runs a large share of the world's websites, online shops and government portals, and many banks use it for reporting. You will use it on Tuesday in MySQL Workbench, or in the browser on DB Fiddle.",
  ask="Why can't 500 branches of a bank all edit one shared Excel file?",
  answer="Two clerks would overwrite each other (concurrency), anyone could see every customer (no access control), nothing stops a typo like a negative balance (no integrity rules), and one corrupted file loses everything (no recovery).",
  pitfall="Mixing up the database (the data) with the DBMS (the software). 'We use MySQL' names the software, not the data.",
  takeaway="You ask the DBMS in SQL; it checks, plans and fetches. You never touch the files.",
  notes=[
   "Click 'Send the query' and narrate each box as it lights up.",
-  "Ask who has used an app that saves data offline: it almost certainly uses SQLite.",
+  "Ask who has booked a ticket or paid a bill online: the website almost certainly sent SQL to a DBMS such as MySQL.",
   "Keep ACID to one example (the transfer). The full idea returns in later courses.",
  ]),
 "s3": dict(
@@ -81,13 +81,13 @@ TEACH = {
   "ORDER BY sorts; DESC means largest first. LIMIT 5 keeps the top five.",
  ],
  example="<code>SELECT loan_id, amount FROM loans WHERE status = 'Active' AND amount &gt; 200 ORDER BY amount DESC;</code> returns six rows, from L112 (520) down to L102 (220). Write it on the board, ask how many rows it returns, then run it.",
- ask="What does <code>WHERE status = 'default'</code> (lower case) return in SQLite?",
- answer="No rows. In SQLite, = compares text exactly, and the data says 'Default' with a capital D. Some databases ignore case; never rely on it.",
+ ask="What does <code>WHERE status = 'default'</code> (lower case) return in MySQL?",
+ answer="The 4 defaulted loans. MySQL ignores capitals when it compares text (its default <i>collation</i> is case-insensitive), so 'default' matches 'Default'. Many other databases would return no rows, so write text exactly as it is stored.",
  pitfall="Writing text in double quotes. In standard SQL \"Default\" means a column called Default, not the text.",
  takeaway="SELECT picks columns, WHERE picks rows, ORDER BY sorts what is left.",
  notes=[
   "Build three queries with the controls, and ask the class to predict the row count before each run.",
-  "Press 'Check in SQLite' once to show the animation and the real engine agree.",
+  "Press 'Check with the database' once to show the animation and the real query agree.",
  ]),
 "s6": dict(
  points=[
@@ -99,7 +99,7 @@ TEACH = {
  example="<code>SELECT purpose, COUNT(*), AVG(amount) FROM loans GROUP BY purpose;</code> gives 5 rows, one per purpose. Agriculture: 5 loans, average ₹259 thousand.",
  ask="Agriculture's average loan is ₹259 thousand, but four of its five loans are ₹220 thousand or less. Why is the average misleading here?",
  answer="Gurpreet Singh's ₹650 thousand loan pulls the mean up. Loan sizes are right-skewed, so report the median too, or the mean without the largest loan. This is the mean-versus-median point from statistics, now in SQL.",
- pitfall="Selecting a column that is not grouped, such as <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code>. Which loan_id should one group show? Other databases refuse it; SQLite picks one silently, which is worse.",
+ pitfall="Selecting a column that is not grouped, such as <code>SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose</code>. Which loan_id should one group show? MySQL 8 refuses it (error 1055: <i>this is incompatible with sql_mode=only_full_group_by</i>). Add the column to GROUP BY or drop it.",
  takeaway="GROUP BY turns many rows into one row per group; aggregates decide what that row says.",
  notes=[
   "Run 'Group the rows' with AVG(amount) by purpose, then switch to COUNT(*) and status.",
@@ -114,7 +114,7 @@ TEACH = {
  ],
  example="Purposes with an average loan above ₹2 lakh, counting only loans not in default: <code>WHERE status &lt;&gt; 'Default'</code> (row filter), then <code>GROUP BY purpose HAVING AVG(amount) &gt; 200</code> (group filter).",
  ask="Can you write <code>WHERE AVG(amount) &gt; 200</code>?",
- answer="No. SQLite answers 'misuse of aggregate function AVG()'. Averages do not exist when WHERE runs; move the condition to HAVING.",
+ answer="No. MySQL answers 'Invalid use of group function' (error 1111). Averages do not exist when WHERE runs; move the condition to HAVING.",
  pitfall="Putting a row condition in HAVING. It may work, but it filters after the expensive grouping and confuses readers. Row conditions belong in WHERE.",
  takeaway="WHERE filters rows, HAVING filters groups.",
  notes=[
@@ -125,7 +125,7 @@ TEACH = {
  points=[
   "Normalised data is split across tables; a JOIN puts it back together on a key.",
   "INNER JOIN keeps only rows that match on both sides. LEFT JOIN keeps every row of the left table and fills missing values with NULL.",
-  "RIGHT and FULL OUTER joins exist too. SQLite supports them from version 3.39; most analysts rewrite them as LEFT joins.",
+  "RIGHT JOIN exists too (MySQL has no FULL OUTER JOIN); most analysts write every outer join as a LEFT JOIN.",
   "A join can multiply rows: a borrower with two loans appears twice. Forgetting ON pairs every row with every row (a cross join).",
   "Always alias tables (loans l, borrowers b) and say which table each column comes from.",
  ],

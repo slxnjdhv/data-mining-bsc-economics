@@ -116,7 +116,7 @@ Output (2 rows):
 | Imran Shaikh | Maharashtra |
 
 
-PostgreSQL and SQLite return 0 rows for `'maharashtra'`. Write text exactly as stored, so your query works everywhere.
+Many other database systems compare text exactly and would return 0 rows for `'maharashtra'`. Write text exactly as stored, so your query works everywhere.
 
 <!--/web-->
 
@@ -642,4 +642,4 @@ Output (1 row):
 | 4 |
 
 
-Both run in MySQL. PostgreSQL refuses `"Default"` (it reads double quotes as a column name), and PostgreSQL and SQLite return no rows for `'maharashtra'`. Write text exactly as stored, in single quotes.
+Both run in MySQL. Many other database systems refuse `"Default"` (they read double quotes as a column name) and return no rows for `'maharashtra'`. Write text exactly as stored, in single quotes.

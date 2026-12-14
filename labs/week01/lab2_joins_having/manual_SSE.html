@@ -41,7 +41,7 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Lab manual</div><h1>Joins and HAVING practice (MySQL)</h1><div class="meta">Week 1 · Wednesday · Lab L1 (guided) · 60 minutes · Deccan Teaching Credit Society (fictional data) · MySQL 8</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>1 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Free: MySQL Workbench (lab PCs) or MySQL 8 on DB Fiddle (in the browser)</td></tr>
-<tr><td>Version</td><td>10 December 2026</td></tr></table>
+<tr><td>Version</td><td>14 December 2026</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul><li><a href="#aim">Aim</a></li><li><a href="#learning-outcomes">Learning outcomes</a></li><li><a href="#words-you-need-before-you-start">Words you need before you start</a></li><li><a href="#tools-you-need-all-free">Tools you need (all free)</a></li><li><a href="#get-the-database-ready-before-the-class-starts">Get the database ready (before the class starts)</a></li><li><a href="#background-recap">Background recap</a></li><li><a href="#four-things-mysql-does-its-own-way">Four things MySQL does its own way</a></li><li><a href="#the-plan-for-the-hour">The plan for the hour</a></li><li><a href="#part-1-predict-the-row-counts-8-min">Part 1 · Predict the row counts (8 min)</a></li><li><a href="#part-2-join-and-having-challenges-40-min">Part 2 · Join and HAVING challenges (40 min)</a></li><li><a href="#part-3-reflect-and-hand-in-12-min">Part 3 · Reflect and hand in (12 min)</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#glossary">Glossary</a></li><li><a href="#appendix-week01_society_mysqlsql">Appendix · week01_society_mysql.sql</a></li></ul></div></section>
 <main><h2 id="aim">Aim</h2>
 <p>Practise the two ideas that trip people up most in SQL: <strong>joining tables</strong> (putting rows of two tables side by side when they share a value) and <strong>filtering groups with HAVING</strong> (keeping or dropping whole groups after they have been summed or counted). You first predict how many rows four joins return, then solve twelve challenges on the society's loan database, from one-table warm-ups to three-table joins, and finish by writing your own business question.</p>
@@ -152,7 +152,7 @@ a{color:var(--sse)}
 <tr>
 <td><strong>The course website</strong></td>
 <td>Week 1 page, <strong>Wed · Lab</strong> tab. <strong>Check</strong> marks your answer, <strong>Hint</strong> helps</td>
-<td>Open <code>week01_databases_sql.html</code>. Its practice boxes run a small database engine (SQLite) inside your browser; every query in this lab gives the same answer there as in MySQL</td>
+<td>Open <code>week01_databases_sql.html</code>. Its practice boxes run a small practice engine inside your browser (not a full MySQL server); every query in this lab gives the same answer there as in MySQL, and errors are shown in MySQL's words</td>
 </tr>
 </tbody>
 </table>
@@ -243,9 +243,9 @@ a{color:var(--sse)}
 <p><img alt="The order MySQL runs a query" src="img/pic_w2a.png" /></p>
 <p><em>Picture 2. The logical run order, using Challenge 11. FROM takes all 16 loans; WHERE keeps the 4 defaults (a row filter); GROUP BY makes groups; HAVING keeps the groups with at least 2 (a group filter); only then SELECT and ORDER BY. That is why WHERE can never use SUM or COUNT.</em></p>
 <h2 id="four-things-mysql-does-its-own-way">Four things MySQL does its own way</h2>
-<p>Other database systems (PostgreSQL, SQLite, Oracle) behave differently on these points. Every one was checked on DB Fiddle with MySQL 8.4.</p>
+<p>Other database systems behave differently on these points, so it is worth knowing them. Every one was checked on DB Fiddle with MySQL 8.4.</p>
 <ol>
-<li><strong>Capitals in text do not matter.</strong> <code>WHERE state = 'maharashtra'</code> finds the two Maharashtra borrowers. MySQL's default <strong>collation</strong> (<em>the rule for comparing and sorting text</em>) is <strong>case-insensitive</strong> (<em>ignores the difference between capital and small letters</em>). PostgreSQL and SQLite return 0 rows here, so still write text exactly as it is stored.</li>
+<li><strong>Capitals in text do not matter.</strong> <code>WHERE state = 'maharashtra'</code> finds the two Maharashtra borrowers. MySQL's default <strong>collation</strong> (<em>the rule for comparing and sorting text</em>) is <strong>case-insensitive</strong> (<em>ignores the difference between capital and small letters</em>). Many other database systems return 0 rows here, so still write text exactly as it is stored.</li>
 <li><strong>Double quotes make text.</strong> <code>WHERE status = "Default"</code> works in MySQL. In standard SQL, double quotes name a column, so write text in <strong>single</strong> quotes <code>'Default'</code>: your query then works in every database.</li>
 <li><strong>A JOIN without ON is accepted</strong> and pairs every row with every row (a CROSS JOIN). Totals become far too big, and there is <strong>no error</strong> (Checkpoint 10).</li>
 <li><strong>Columns in SELECT must be grouped.</strong> <code>SELECT purpose, SUM(amount) FROM loans;</code> is refused with a message that ends <code>this is incompatible with sql_mode=only_full_group_by</code>. <strong>sql_mode</strong> is <em>a MySQL setting that switches strict checks on or off</em>; <code>ONLY_FULL_GROUP_BY</code> (on by default in MySQL 8) means: every column in <code>SELECT</code> must be in <code>GROUP BY</code> or inside an aggregate function. The fix is to add <code>GROUP BY purpose</code>.</li>

@@ -41,7 +41,7 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Lab report</div><h1>Lab report: joins and HAVING practice (MySQL)</h1><div class="meta">Week 1 · Wednesday · Lab L1 (guided) · Solutions with real MySQL output · Deccan Teaching Credit Society (fictional data)</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>1 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Free: MySQL Workbench (lab PCs) or MySQL 8 on DB Fiddle (in the browser)</td></tr>
-<tr><td>Version</td><td>10 December 2026</td></tr></table>
+<tr><td>Version</td><td>14 December 2026</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul><li><a href="#about-this-report">About this report</a></li><li><a href="#part-1-predict-the-row-counts">Part 1 · Predict the row counts</a></li><li><a href="#part-2-the-twelve-challenges">Part 2 · The twelve challenges</a></li><li><a href="#part-3-reflection-an-example">Part 3 · Reflection: an example</a></li><li><a href="#common-errors-real-mysql-output">Common errors (real MySQL output)</a></li></ul></div></section>
 <main><h2 id="about-this-report">About this report</h2>
 <p>This is the <strong>solution manual</strong> for the Wednesday lab. Every query below was run on <strong>MySQL 8.4</strong> (server version 8.4.8) on <strong>DB Fiddle</strong> (www.db-fiddle.com, <strong>Database: MySQL v8</strong>) in December 2026. The Schema SQL box held <code>data/week01_society_mysql.sql</code>; the Query SQL box held one query at a time. The tables below are MySQL's <strong>real replies</strong>, copied by a script and checked against them, not typed by hand.</p>
@@ -293,7 +293,7 @@ a{color:var(--sse)}
 </tr>
 </tbody>
 </table>
-<p>PostgreSQL and SQLite return 0 rows for <code>'maharashtra'</code>. Write text exactly as stored, so your query works everywhere.</p>
+<p>Many other database systems compare text exactly and would return 0 rows for <code>'maharashtra'</code>. Write text exactly as stored, so your query works everywhere.</p>
 <!--/web-->
 
 <h3 id="challenge-2-loans-above-2-lakh-basic">Challenge 2 · Loans above ₹2 lakh (Basic)</h3>
@@ -1149,5 +1149,5 @@ ORDER BY l.amount DESC;
 </tr>
 </tbody>
 </table>
-<p>Both run in MySQL. PostgreSQL refuses <code>"Default"</code> (it reads double quotes as a column name), and PostgreSQL and SQLite return no rows for <code>'maharashtra'</code>. Write text exactly as stored, in single quotes.</p></main>
+<p>Both run in MySQL. Many other database systems refuse <code>"Default"</code> (they read double quotes as a column name) and return no rows for <code>'maharashtra'</code>. Write text exactly as stored, in single quotes.</p></main>
 </td></tr></tbody></table></body></html>

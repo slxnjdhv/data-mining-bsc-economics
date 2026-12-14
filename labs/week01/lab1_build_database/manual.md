@@ -47,7 +47,7 @@ You met these on Monday. Read them once now; the Glossary has the full list.
 | --- | --- | --- |
 | **MySQL Workbench** (Route A, lab PCs) | The free desktop program from the makers of MySQL. You type SQL in a query tab and see the result in a grid. Your database **stays** on the PC after you close it | Installed on the lab PCs with MySQL Server 8. At home: MySQL Installer for Windows (dev.mysql.com/downloads), "Developer Default" |
 | **DB Fiddle** (Route B, any browser) | A free website that runs a real MySQL 8 server for you. No installation, no sign-in | **www.db-fiddle.com**, set **Database: MySQL v8** (see Part 1) |
-| **The course website** (Route C) | Week 1 page, **Tue · Lab** tab: the same steps with a **Run** button, for checking | Open `week01_databases_sql.html`. Its boxes run a small database engine (SQLite) inside your browser; it accepts the MySQL code of this lab and shows MySQL's messages for the break-the-rules steps |
+| **The course website** (Route C) | Week 1 page, **Tue · Lab** tab: the same steps with a **Run** button, for checking | Open `week01_databases_sql.html`. Its boxes run a small practice engine inside your browser (not a full MySQL server); it accepts the MySQL code of this lab, gives the same rows, and shows MySQL's messages with their error codes |
 | **LibreOffice Calc** (optional) | Opening a result you export as CSV | libreoffice.org |
 
 **Terms in this table.** A **server** is *a program that waits for requests and answers them*; the MySQL server is the part that holds the data. A **client** is *the program you type into* (Workbench, or the DB Fiddle page); it sends your SQL to the server and shows the reply.
@@ -490,7 +490,7 @@ Every message below was produced by **MySQL 8.4** on DB Fiddle while testing thi
 | **1007** `Can't create database 'week01'; database exists` | `CREATE DATABASE` ran twice, or another class made `week01` | Workbench: just run `USE week01;` and go on (or see Part 1). DB Fiddle: keep only one `CREATE DATABASE` line |
 | **1046** `No database selected` (Workbench) | Workbench does not know which database to use | Double-click `week01` under SCHEMAS, or run `USE week01;` |
 | **1146** `Table 'week01.loan' doesn't exist` | A spelling mistake in a table name | The table is `loans` |
-| **1170** `BLOB/TEXT column 'borrower_id' used in key specification without a key length` | You used the type `TEXT` for a key column (as some SQLite books do) | Use `VARCHAR(5)` for keys |
+| **1170** `BLOB/TEXT column 'borrower_id' used in key specification without a key length` | You used the type `TEXT` for a key column (as some books and websites do) | Use `VARCHAR(5)` for keys |
 | **1140** `In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'week01.borrowers.state' …` | `SELECT state, AVG(…)` without `GROUP BY state` | Add `GROUP BY state` |
 | **1064** `You have an error in your SQL syntax; … near 'SELECT name FROM borrowers' at line 2` | A `;` is missing at the end of the statement before | End every statement with `;` |
 | No error, but a column called `state` full of names | A missing comma: `SELECT name state` means "show `name` and call it `state`" | Write `SELECT name, state` |

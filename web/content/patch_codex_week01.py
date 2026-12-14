@@ -48,7 +48,7 @@ BLOCKS = [
    "`purpose` is text: Agriculture, MSME, Housing, Education or Vehicle.",
    "`rate` is the interest rate, % a year, an exact decimal.",
    ("`status` must be one of three words: Active, Repaid or Default. **IN (...)** lists the allowed values.",
-    "MySQL compares text without regard to capitals, so it would let 'default' through; SQLite would refuse it. Type the three words exactly."),
+    "MySQL compares text without regard to capitals, so it would let 'default' through and store it in small letters. Type the three words exactly."),
    ("**FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)** makes `borrower_id` a **foreign key**: the ID must already exist in `borrowers`. "
     "This is why a loan for B99, a person who does not exist, is refused (MySQL Error Code 1452).",
     "Write it on its own line. MySQL 8 ignores REFERENCES written at the end of the column line."),

@@ -69,7 +69,7 @@ page = page[:a] + f"const MGR = {J(MGR)};\n" + LAB + page[b:]
 
 def rep(old, new, count=1):
     global page
-    if new in page: return
+    if new in page or (old not in page and "function mysqlMsg(" in page): return  # already moved on by patch_mysql_all_week01.py
     assert old in page, old[:80]
     page = page.replace(old, new, count)
 

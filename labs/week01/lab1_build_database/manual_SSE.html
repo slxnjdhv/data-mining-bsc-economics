@@ -41,7 +41,7 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Lab manual</div><h1>Build the loan database (MySQL)</h1><div class="meta">Week 1 · Tuesday · Lab L1 (guided) · 60 minutes · Deccan Teaching Credit Society (fictional data) · MySQL 8</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>1 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Free: MySQL Workbench (lab PCs) or MySQL 8 on DB Fiddle (in the browser)</td></tr>
-<tr><td>Version</td><td>10 December 2026</td></tr></table>
+<tr><td>Version</td><td>14 December 2026</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul><li><a href="#aim">Aim</a></li><li><a href="#learning-outcomes">Learning outcomes</a></li><li><a href="#words-you-need-before-you-start">Words you need before you start</a></li><li><a href="#tools-you-need-all-free">Tools you need (all free)</a></li><li><a href="#background-recap-from-monday">Background recap (from Monday)</a></li><li><a href="#the-plan-for-the-hour">The plan for the hour</a></li><li><a href="#part-1-your-empty-database-5-min">Part 1 · Your empty database (5 min)</a></li><li><a href="#part-2-create-the-tables-12-min">Part 2 · Create the tables (12 min)</a></li><li><a href="#part-3-insert-the-data-8-min">Part 3 · Insert the data (8 min)</a></li><li><a href="#part-4-try-to-break-the-rules-8-min">Part 4 · Try to break the rules (8 min)</a></li><li><a href="#part-5-first-queries-10-min">Part 5 · First queries (10 min)</a></li><li><a href="#part-6-group-by-and-the-managers-question-12-min">Part 6 · GROUP BY and the manager's question (12 min)</a></li><li><a href="#part-7-change-one-thing-then-save-5-min">Part 7 · Change one thing, then save (5 min)</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#glossary">Glossary</a></li><li><a href="#appendix-steps-16-in-one-script">Appendix · Steps 1–6 in one script</a></li></ul></div></section>
 <main><h2 id="aim">Aim</h2>
 <p>You will build a small loan database for the <strong>Deccan Teaching Credit Society</strong> from nothing: one database, three linked tables, 38 rows of data, rules that refuse bad data, and the first queries a manager would ask. At the end you answer the manager's question: <strong>what is the average loan size in each state?</strong></p>
@@ -140,7 +140,7 @@ a{color:var(--sse)}
 <tr>
 <td><strong>The course website</strong> (Route C)</td>
 <td>Week 1 page, <strong>Tue · Lab</strong> tab: the same steps with a <strong>Run</strong> button, for checking</td>
-<td>Open <code>week01_databases_sql.html</code>. Its boxes run a small database engine (SQLite) inside your browser; it accepts the MySQL code of this lab and shows MySQL's messages for the break-the-rules steps</td>
+<td>Open <code>week01_databases_sql.html</code>. Its boxes run a small practice engine inside your browser (not a full MySQL server); it accepts the MySQL code of this lab, gives the same rows, and shows MySQL's messages with their error codes</td>
 </tr>
 <tr>
 <td><strong>LibreOffice Calc</strong> (optional)</td>
@@ -582,7 +582,7 @@ ORDER BY avg_loan_k DESC, b.state;
 </tr>
 <tr>
 <td><strong>1170</strong> <code>BLOB/TEXT column 'borrower_id' used in key specification without a key length</code></td>
-<td>You used the type <code>TEXT</code> for a key column (as some SQLite books do)</td>
+<td>You used the type <code>TEXT</code> for a key column (as some books and websites do)</td>
 <td>Use <code>VARCHAR(5)</code> for keys</td>
 </tr>
 <tr>

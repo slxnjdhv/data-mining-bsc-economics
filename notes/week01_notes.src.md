@@ -49,10 +49,10 @@ Designing tables so that each fact is stored once is called **normalisation**. Y
 ### 2.1 Definitions
 
 - A **database** is an organised collection of related data.
-- A **database management system (DBMS)** is the software that stores the data, checks it, controls who can see it, and answers questions about it. Examples: SQLite, MySQL, PostgreSQL, Oracle, Microsoft SQL Server.
+- A **database management system (DBMS)** is the software that stores the data, checks it, controls who can see it, and answers questions about it. Examples: **MySQL** (the one this course uses), PostgreSQL, Oracle, Microsoft SQL Server.
 - A **relational database** stores data in linked tables. Almost all business and government databases are relational.
 
-Where you meet them: SQLite runs inside every Android and iPhone app and in many desktop programs. MySQL and PostgreSQL run most websites. Oracle and SQL Server run many core banking systems.
+Where you meet them: MySQL and PostgreSQL run most websites, online shops and government portals. Oracle and SQL Server run many core banking systems. This course uses **MySQL 8**: in MySQL Workbench on the lab PCs, or in the browser on DB Fiddle.
 
 ### 2.2 What a DBMS gives that a shared spreadsheet does not
 
@@ -76,7 +76,7 @@ A **transaction** is a group of changes that must happen together. A bank transf
 | Isolation | Transactions running at the same time do not see each other's half-done work | Two transfers from one account do not both spend the same money |
 | Durability | Once committed, a change survives a crash | A confirmed transfer stays done after a power cut |
 
-In MySQL a transaction is written between `START TRANSACTION;` and `COMMIT;` (SQLite and PostgreSQL also accept `BEGIN;`). `ROLLBACK;` cancels every change since the start. The Tuesday lab uses this to insert all 16 loans at once.
+In MySQL a transaction is written between `START TRANSACTION;` and `COMMIT;`. `ROLLBACK;` cancels every change since the start. The Tuesday lab uses this to insert all 16 loans at once.
 
 ### 2.4 How a query is processed
 
@@ -169,7 +169,7 @@ When a referenced row is deleted, the foreign key can say what happens:
 
 For a loan book, RESTRICT is the safe choice: you should not lose loan history by deleting a person.
 
-**MySQL note.** MySQL 8 always checks foreign keys, but only when the rule is written on its **own line**: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`. Written inside the column line (`borrower_id VARCHAR(5) REFERENCES borrowers(borrower_id)`), MySQL 8 accepts the table and **ignores** the rule: the Tuesday lab report shows an orphan loan for B99 going in. MySQL names each rule (`loans_ibfk_1` for the first foreign key of `loans`), and its error messages use those names. (SQLite, the engine in the website's practice boxes, checks foreign keys only after `PRAGMA foreign_keys = ON;`.)
+**MySQL note.** MySQL 8 always checks foreign keys, but only when the rule is written on its **own line**: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`. Written inside the column line (`borrower_id VARCHAR(5) REFERENCES borrowers(borrower_id)`), MySQL 8 accepts the table and **ignores** the rule: the Tuesday lab report shows an orphan loan for B99 going in. MySQL names each rule (`loans_ibfk_1` for the first foreign key of `loans`), and its error messages use those names.
 
 ## 5. The society's database
 
@@ -232,7 +232,7 @@ A **data type** says what kind of value a column may hold. The types the labs us
 | `DATE` | A calendar date, written `'2026-12-01'` | a loan's start date (not used in Week 1) |
 | `TEXT` | Long text; cannot be a key without a length | comments, addresses |
 
-Use `DECIMAL`, not `FLOAT`, for money and rates: it stores 4.8 exactly. MySQL 8 is **strict**: it refuses a value that does not fit the type (text in an `INT` column, or 12345.6 in a `DECIMAL(4,1)`). SQLite, the engine in the website's practice boxes, is loose: a declared type is only a preference (its *type affinity*), so it would store text in an INTEGER column unless a CHECK forbids it. In either system, add CHECK rules for anything that matters.
+Use `DECIMAL`, not `FLOAT`, for money and rates: it stores 4.8 exactly. MySQL 8 is **strict**: it refuses a value that does not fit the type (text in an `INT` column, or 12345.6 in a `DECIMAL(4,1)`). Add CHECK rules as well for anything that matters (age ≥ 18, amount > 0).
 
 ## 6. Retrieving rows: SELECT, WHERE and ORDER BY
 
@@ -263,7 +263,7 @@ LIMIT  n;               -- how many
 Rules that catch beginners:
 
 1. Text goes in **single** quotes: `'Default'`. In standard SQL, double quotes name a column. (MySQL also reads `"Default"` as text, but single quotes work in every database.)
-2. In SQLite and PostgreSQL, `=` compares text exactly, so `'default'` does not match `'Default'`. **MySQL** ignores capitals by default (its *collation*, the rule for comparing text, is case-insensitive), so there `'maharashtra'` matches `'Maharashtra'`. Write text exactly as stored either way.
+2. **MySQL ignores capitals** when it compares text: its default *collation* (the rule for comparing text) is case-insensitive, so `'maharashtra'` matches `'Maharashtra'`. Many other databases compare exactly, so write text exactly as stored.
 3. AND is evaluated before OR. Use brackets whenever you mix them.
 4. NULL means "unknown". `x = NULL` is never true; write `x IS NULL`.
 
@@ -295,7 +295,7 @@ GROUP BY follows **split, apply, combine**: split the rows into groups that shar
 
 {{Q:SELECT purpose, COUNT(*) AS n_loans, ROUND(AVG(amount), 1) AS avg_k FROM loans GROUP BY purpose ORDER BY avg_k DESC;}}
 
-**The grouping rule.** Every column in SELECT must be in GROUP BY or inside an aggregate. `SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose` asks for one loan_id per group, which makes no sense. PostgreSQL refuses it, and so does MySQL 8 (its `ONLY_FULL_GROUP_BY` check: "… contains nonaggregated column …; this is incompatible with sql_mode=only_full_group_by"). SQLite quietly picks one, which is worse because the result looks fine.
+**The grouping rule.** Every column in SELECT must be in GROUP BY or inside an aggregate. `SELECT purpose, loan_id, AVG(amount) … GROUP BY purpose` asks for one loan_id per group, which makes no sense. MySQL 8 refuses it with error 1055 (its `ONLY_FULL_GROUP_BY` check: "… contains nonaggregated column …; this is incompatible with sql_mode=only_full_group_by"). The fix is to put the column in GROUP BY or drop it.
 
 **Economics link.** GROUP BY is a pivot table in Excel, `collapse (mean) amount, by(purpose)` in Stata, and `df.groupby("purpose")["amount"].mean()` in pandas.
 
@@ -318,7 +318,7 @@ WHERE filters rows before grouping. HAVING filters groups after grouping, so onl
 | HAVING | 5. SELECT | Compute output columns and aliases |
 | ORDER BY | 6. ORDER BY | Sort; aliases can be used here |
 
-Two consequences: `WHERE AVG(amount) > 200` is an error (SQLite: "misuse of aggregate function"; MySQL: "Invalid use of group function"), and an alias defined in SELECT cannot be used in WHERE.
+Two consequences: `WHERE AVG(amount) > 200` is an error (MySQL: "Invalid use of group function", error 1111), and an alias defined in SELECT cannot be used in WHERE.
 
 ## 8. Combining tables: joins
 
@@ -336,7 +336,7 @@ Normalised data is spread across tables. The state is in `borrowers` and the amo
 | FULL OUTER JOIN | Every row of both tables | Rare in analysis |
 | CROSS JOIN | Every row paired with every row | 12 × 16 = 192, usually a mistake |
 
-SQLite supports RIGHT and FULL OUTER joins from version 3.39; MySQL has RIGHT JOIN but no FULL OUTER JOIN. Most analysts write every outer join as a LEFT JOIN.
+MySQL has RIGHT JOIN but no FULL OUTER JOIN. Most analysts write every outer join as a LEFT JOIN.
 
 **Watch the ON.** In MySQL a `JOIN` written without `ON` is accepted and behaves as a CROSS JOIN, with no error. On Wednesday's Challenge 12, a missing `ON` after `JOIN states s` gives 160 rows and a total of 37,250 instead of 3,725.
 
@@ -375,39 +375,27 @@ Both Week 1 labs run in **MySQL 8**, the free database system behind many websit
 - **MySQL Workbench** on the lab PCs (first choice). Connect to the local MySQL server, type each step into a query tab, and run it with the lightning bolt (**Ctrl+Shift+Enter**) or one statement with **Ctrl+Enter**. Workbench saves every change at once (*autocommit*), so Tuesday's database is still there on Wednesday. The setup script `week01_society_mysql.sql` (File → Open SQL Script, then the lightning bolt) rebuilds Steps 1–6 at any time.
 - **DB Fiddle** (www.db-fiddle.com), **Database: MySQL v8**, at home or as the fallback. The left box (**Schema SQL**) builds the database, the right box (**Query SQL**) asks the question, and every **Run** rebuilds the database from the left box. Nothing to install.
 
-The SQL in sections 6–8 is the same in MySQL, and every count and total is identical. What MySQL does its own way:
+Every query and output in these notes was run in MySQL 8 (on DB Fiddle, MySQL v8). Points where MySQL has its own way of doing things:
 
-| Point | SQLite | MySQL 8 |
-| --- | --- | --- |
-| `WHERE state = 'maharashtra'` | 0 rows (capitals matter) | 2 rows (capitals ignored) |
-| `WHERE status = "Default"` | Read as text by an old quirk, or fails with `no such column` | Works: double quotes are text |
-| `JOIN` with no `ON` | Pairs every row with every row | Same: accepted, no error |
-| `SELECT purpose, SUM(amount) FROM loans;` (no GROUP BY) | Runs, picks one purpose | Refused: `only_full_group_by` |
-| `AVG(amount)` | `259.0` | `259.0000` (a DECIMAL); use `ROUND` |
-| Key columns | `TEXT` is fine | Use `VARCHAR(n)` for keys |
-| Foreign key | `REFERENCES` beside the column works | Write a separate line: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`; beside the column it is ignored |
-| Transaction | `BEGIN; … COMMIT;` | `START TRANSACTION; … COMMIT;`; a refused line does not cancel the transaction: use `ROLLBACK;` |
-| Error messages | `UNIQUE constraint failed: loans.loan_id` | `Duplicate entry 'L101' for key 'loans.PRIMARY'` (error 1062) |
+| Point | What MySQL 8 does |
+| --- | --- |
+| `WHERE state = 'maharashtra'` | 2 rows: capitals are ignored when text is compared |
+| `WHERE status = "Default"` | Works: MySQL reads double quotes as text (single quotes are the standard; use them) |
+| `JOIN` with no `ON` | Accepted with no error; pairs every row with every row (a CROSS JOIN) |
+| `SELECT purpose, SUM(amount) FROM loans;` (no GROUP BY) | Refused: error 1140, `only_full_group_by` |
+| `AVG(amount)` | A DECIMAL: Workbench shows `259.0000`, DB Fiddle `259.0`; use `ROUND(AVG(amount), 1)` |
+| Key columns | Use `VARCHAR(n)`; a `TEXT` key is refused (error 1170) |
+| Foreign key | Write a separate line: `FOREIGN KEY (borrower_id) REFERENCES borrowers(borrower_id)`; `REFERENCES` beside the column is ignored |
+| Transaction | `START TRANSACTION; … COMMIT;`; a refused line does not cancel the transaction: use `ROLLBACK;` |
+| Error messages | Each has a number, such as `Duplicate entry 'L101' for key 'loans.PRIMARY'` (error 1062) |
+
+The website's practice boxes run a small engine inside your browser so that you can practise without a server. They accept the same MySQL code and give the same rows; where an error message differs, the page shows MySQL's message.
 
 Both lab manuals explain every technical word where it first appears and end with a full glossary; the lab reports show MySQL's real output for every step and every error.
 
 ## 9. Common errors and how to fix them
 
-In the website's practice boxes (SQLite):
-
-| Message or symptom | Cause | Fix |
-| --- | --- | --- |
-| `no such table: loan` | Misspelt table name | Check the schema; the table is `loans` |
-| `no such column: Default` | Text written in double quotes | Use single quotes: `'Default'` |
-| `UNIQUE constraint failed: loans.loan_id` | Primary key value already used | Choose a new ID, or update the existing row |
-| `FOREIGN KEY constraint failed` | The referenced borrower does not exist, or the row is still referenced | Insert the borrower first; do not delete referenced rows |
-| `CHECK constraint failed` | A value breaks a rule, such as amount ≤ 0 | Correct the value |
-| `misuse of aggregate function AVG()` | Aggregate in WHERE | Move the condition to HAVING |
-| A query returns 0 rows | Case mismatch, or a stray space in text | Check the exact values with `SELECT DISTINCT col` |
-| Far too many rows after a join | Missing or wrong ON condition | Check the ON clause; check the row count |
-| Totals too large after a join | Join multiplied rows | Aggregate before joining |
-
-The same mistakes in **MySQL 8** (Tuesday and Wednesday labs), with the error code Workbench shows:
+Every message below is MySQL 8's own, with the error code Workbench shows (DB Fiddle shows the same text without the code):
 
 | MySQL message | Cause | Fix |
 | --- | --- | --- |
@@ -422,6 +410,9 @@ The same mistakes in **MySQL 8** (Tuesday and Wednesday labs), with the error co
 | `Invalid use of group function` (1111) | Aggregate in WHERE | Move the condition to HAVING |
 | `… incompatible with sql_mode=only_full_group_by` (1140) | A plain column next to an aggregate, without GROUP BY | Add the column to GROUP BY |
 | `You have an error in your SQL syntax; … near '…'` (1064) | Grammar mistake, such as a missing `;` or comma | Look just before the text after "near" |
+| No error, but 0 rows | A stray space or a misspelt value in the text you compare | Check the exact values with `SELECT DISTINCT col FROM …` |
+| No error, but far too many rows after a join | Missing or wrong `ON` condition (MySQL runs it as a CROSS JOIN) | Check every `ON`; check the row count |
+| No error, but totals too large after a join | The join repeated rows (a borrower with two loans counted twice) | Aggregate before joining, or sum from the right table |
 
 ## 10. Glossary
 
@@ -492,7 +483,6 @@ The same mistakes in **MySQL 8** (Tuesday and Wednesday labs), with the error co
 - Han, J., Pei, J. and Tong, H. (2022). *Data Mining: Concepts and Techniques*, 4th ed. Morgan Kaufmann. Chapter 1.
 - Ponniah, P. (2010). *Data Warehousing Fundamentals for IT Professionals*, 2nd ed. Wiley. Chapter 1, for the database background to Week 2.
 - Kaggle Learn, Intro to SQL (free): https://www.kaggle.com/learn/intro-to-sql
-- SQLite documentation, SELECT: https://www.sqlite.org/lang_select.html
 - MySQL 8.4 Reference Manual, FOREIGN KEY constraints: https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html
 - MySQL 8.4 Reference Manual, SELECT and JOIN: https://dev.mysql.com/doc/refman/8.4/en/select.html
 - MySQL Workbench (free): https://dev.mysql.com/downloads/workbench/
