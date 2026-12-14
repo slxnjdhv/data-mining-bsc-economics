@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NFHS-5 EDA walkthrough</title>
+<meta name="claude:search" content="An animated, step-by-step walkthrough of the Week 4 Tuesday lab for second-year B.Sc. Economics students: exploring NFHS-5 district data on child stunting with Python. Each of the 13 lab steps has a moving picture, the exact code with line-by-line explanations, the real output, a common mistake and a check question. It ends with three written findings, a guided tour of the one-page dashboard, a self-quiz and a glossary.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#ffffff; --sunk:#f3f5f7; --ink:#13202a; --ink-2:#4b5b66; --line:#d3dcdf;
+  --accent:#2747a8; --accent-soft:#e3e9fb; --pk:#a86400; --pk-soft:#fbefd9; --fk:#0d7568; --fk-soft:#dcf2ee;
+  --good:#1d7a3a; --good-soft:#e1f3e6; --bad:#b42318; --bad-soft:#fbe5e2; --mark:#ffe680; --hl:#fff1bf;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color-scheme:light;
+}
+html,html[data-theme="dark"],:root[data-theme="dark"]{background:#ffffff;color:#13202a;color-scheme:light}
+*{box-sizing:border-box}
+body,html[data-theme="dark"] body{background:#ffffff;color:#13202a;font:16px/1.65 var(--f-body);margin:0;overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;margin:0;color:#13202a}
+h1{font-size:clamp(1.8rem,5vw,3rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.4rem,3.4vw,2rem);margin:0 0 10px}
+h3{font-size:clamp(1.15rem,2.6vw,1.45rem)}
+h4{font-size:1.02rem;margin:18px 0 6px}
+p{margin:8px 0;max-width:75ch}
+a{color:var(--accent)}
+code,.mono,pre{font-family:var(--f-mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code,.mono{font-size:.88em}
+p code,li code,td code,summary code,dd code{background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+b{font-weight:600;color:#13202a;background-image:linear-gradient(var(--mark),var(--mark));background-repeat:no-repeat;background-position:0 88%;background-size:100% 42%;padding:0 2px;border-radius:2px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header.top{padding:26px 0 8px}
+.kicker{font:600 .85rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.aim{font-size:1.15rem;color:var(--ink-2);margin:6px 0 14px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.facts span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.88rem;background:#fff}
+
+/* sticky step links: one row that scrolls sideways */
+nav.steps{position:sticky;top:0;z-index:20;background:#ffffff;border-bottom:1px solid var(--line);box-shadow:0 6px 14px -14px rgba(19,32,42,.6);
+  display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:8px 18px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+nav.steps a{flex:0 0 auto;text-decoration:none;color:#13202a;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.86rem;background:#fff}
+nav.steps a.cur{background:var(--accent);border-color:var(--accent);color:#fff}
+
+section{scroll-margin-top:58px}
+.card{border:1px solid var(--line);border-radius:14px;padding:22px;margin:26px 0;background:#fff;scroll-margin-top:58px}
+.sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.no{font:700 .85rem var(--f-display);background:var(--accent);color:#fff;border-radius:999px;padding:3px 12px;white-space:nowrap}
+.why{background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;max-width:none}
+.box{border-radius:10px;padding:12px 16px;margin:14px 0}
+.box h4{margin-top:0}
+.read{background:var(--fk-soft);border-left:4px solid var(--fk)}
+.tells{background:var(--good-soft);border-left:4px solid var(--good)}
+.mistake{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.excel{background:var(--pk-soft);border-left:4px solid var(--pk)}
+.note{font-size:.92rem;color:var(--ink-2)}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cols2>*,.stepcode>*{min-width:0}
+@media (min-width:880px){.cols2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* animated figures */
+figure.anim{margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfcfd}
+.stage svg{display:block;width:100%;height:auto;font-family:var(--f-body)}
+.hero .stage svg{max-height:62vh}
+figure.anim:not(.hero) .stage svg{max-width:820px;margin:0 auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.ctrl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:.9rem}
+.ctrl .b-play{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;min-width:8.5em}
+.ctrl button[aria-pressed="true"]{background:var(--pk-soft);border-color:var(--pk)}
+.ctrl button:disabled{opacity:.45;cursor:default}
+ol.caps{margin:6px 0 0;padding-left:0;list-style:none;counter-reset:cap}
+ol.caps li{counter-increment:cap;position:relative;padding:4px 8px 4px 34px;border-radius:6px;color:#6b7a84;font-size:.95rem;transition:background .3s,color .3s}
+ol.caps li::before{content:counter(cap);position:absolute;left:6px;top:5px;width:20px;height:20px;border-radius:50%;background:#e3e7ea;color:#4b5b66;font:600 .75rem/20px var(--f-display);text-align:center}
+ol.caps li.done{color:#13202a}
+ol.caps li.on{background:var(--hl);color:#13202a}
+ol.caps li.on::before,ol.caps li.done::before{background:var(--accent);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:6px;border-radius:2px;display:inline-block}
+.hstage{display:grid;gap:10px;padding:6px}
+.frow{display:grid;grid-template-columns:30px 1fr 1fr 1fr;gap:8px;align-items:stretch}
+.fno{font:700 1.1rem var(--f-display);display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-radius:8px}
+.fchip{border-radius:8px;padding:8px 10px;font-size:.92rem;line-height:1.35}
+.fchip small{display:block;font:600 .72rem var(--f-display);text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.fchip.claim{background:var(--accent-soft)} .fchip.number{background:var(--hl)} .fchip.sowhat{background:var(--good-soft)}
+@media (max-width:620px){.frow{grid-template-columns:26px 1fr}.frow .fchip{grid-column:2}.fno{grid-row:span 3}}
+
+/* svg text */
+.stage .axl{stroke:#8a99a3;stroke-width:1.5}
+.stage .tk{font-size:13px;fill:#4b5b66}
+.stage .axt{font-size:14px;fill:#4b5b66}
+.stage .lab{font:600 16px var(--f-display)}
+.stage .lab.big{font-size:22px}
+.stage .ann{font-size:13.5px;fill:#13202a}
+.stage .b{font-weight:600}
+.stage .tiny{font-size:10.5px;fill:#13202a}
+.stage .tt{font-size:9px;fill:#13202a}
+.stage .cell{font-size:13px;fill:#13202a}
+.stage .cell.small{font-size:11.5px}
+.stage .cellh{font-size:12.5px;font-weight:600;fill:#13202a}
+.stage .chip{font-size:13px;font-weight:600;fill:#fff}
+.stage .mono{font-family:var(--f-mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.stage .dt1{font:700 13px var(--f-display);fill:#13202a}
+.stage .dt2{font-size:9.6px;fill:#4b5b66}
+.stage .kbig{font:700 20px var(--f-display)}
+.stage .ksm{font-size:9px;fill:#4b5b66}
+.stage .ptl{font-size:10px;font-weight:600;fill:#13202a}
+
+/* code */
+.stepcode{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}
+@media (min-width:980px){
+  .stepcode{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+  .stepcode .code{position:sticky;top:56px}
+  .stepcode .codewrap{max-height:calc(100vh - 120px);overflow:auto}
+}
+.code{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfcfd;min-width:0}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:var(--sunk);font-size:.82rem;color:var(--ink-2);flex-wrap:wrap}
+.copy{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 12px;cursor:pointer;font-size:.85rem}
+.codewrap{overflow-x:auto;position:relative;max-width:100%}
+.codewrap pre{margin:0;padding:8px 0;font:13px/1.6 var(--f-mono);color:#13202a}
+.codewrap code{counter-reset:ln;font-size:1em;background:none;padding:0}
+.ln{display:block;padding:0 12px 0 0;white-space:pre;cursor:pointer;min-width:max-content}
+.ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2.6em;padding-right:.9em;text-align:right;color:#9aa7b0;user-select:none}
+.ln.on{background:var(--hl);box-shadow:inset 4px 0 0 var(--pk)}
+.cm{color:#6b7a84;font-style:italic}
+.st{color:#0d7568}
+ol.lbl{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+ol.lbl li{padding:7px 10px;border:1px solid transparent;border-radius:8px;cursor:pointer;font-size:.94rem;line-height:1.5}
+ol.lbl li:hover{background:var(--sunk)}
+ol.lbl li.on{background:var(--hl);border-color:#e9cf6a}
+.lref{display:inline-block;font:600 .72rem var(--f-mono);background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 6px;margin-right:8px;white-space:nowrap}
+.hint{font-size:.88rem;color:var(--ink-2);margin:0 0 6px}
+
+/* outputs */
+.tw{overflow-x:auto;max-width:100%;margin:8px 0;border:1px solid var(--line);border-radius:8px}
+table.dt{border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums;min-width:100%}
+table.dt th,table.dt td{padding:5px 10px;border-bottom:1px solid #e6ebee;text-align:right;white-space:nowrap}
+table.dt th{background:var(--sunk);font-weight:600}
+table.dt tbody th{text-align:left;background:#fafbfc}
+table.dt td:first-child{text-align:left}
+details.rawout{margin:8px 0}
+details.rawout summary{cursor:pointer;font-size:.9rem;color:var(--accent)}
+pre.out,pre.err{margin:0;padding:10px 12px;font:12.5px/1.5 var(--f-mono);white-space:pre}
+details.rawout .codewrap{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;margin-top:6px}
+.errwrap{overflow-x:auto;background:#fff;border:1px solid #efc2bd;border-radius:6px;margin:6px 0}
+pre.err{color:var(--bad)}
+img.chart{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fff}
+details.check{border:1px dashed var(--accent);border-radius:10px;padding:10px 14px;margin-top:14px;background:#fff}
+details.check summary,details.q summary{cursor:pointer;font-weight:600}
+details.check[open] summary,details.q[open] summary{margin-bottom:6px}
+.ans{background:var(--good-soft);border-radius:6px;padding:8px 12px}
+
+/* findings */
+.finding{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.finding blockquote{margin:0 0 8px;padding:8px 12px;background:var(--sunk);border-radius:6px;font-size:.95rem}
+.parts{display:grid;grid-template-columns:1fr;gap:6px}
+@media (min-width:760px){.parts{grid-template-columns:1fr 1fr 1fr}}
+.parts div{border-radius:8px;padding:7px 10px;font-size:.92rem}
+.parts .p1{background:var(--accent-soft)} .parts .p2{background:var(--hl)} .parts .p3{background:var(--good-soft)}
+.parts small{display:block;font:600 .72rem var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+
+/* dashboard tour */
+.dashframe{position:relative;max-width:100%;margin:10px 0}
+.dashframe img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.hbox{position:absolute;border:2px solid transparent;border-radius:6px;pointer-events:none;transition:border-color .25s,background .25s}
+.hbox.cur{border-color:var(--pk);background:rgba(255,230,128,.18)}
+.hs{position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--pk);color:#fff;font:700 .8rem/22px var(--f-display);text-align:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hs.cur{background:var(--bad)}
+@media (max-width:560px){.hs{width:20px;height:20px;font-size:.65rem;line-height:16px}}
+ol.callouts{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+ol.callouts li{border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+ol.callouts li .num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--pk);color:#fff;font:700 .75rem/22px var(--f-display);text-align:center;margin-right:8px}
+ol.callouts li .txt{display:none}
+ol.callouts li .hidehint{color:var(--ink-2);font-size:.88rem}
+ol.callouts li.shown .txt{display:block;margin-top:4px}
+ol.callouts li.shown .hidehint{display:none}
+ol.callouts li.cur{border-color:var(--pk);background:var(--hl)}
+.showall{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+.rule{border:2px solid var(--accent);border-radius:12px;padding:14px 18px;background:var(--accent-soft);margin:16px 0}
+
+/* quiz and glossary */
+details.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}
+dl.gloss{display:grid;grid-template-columns:1fr;gap:2px 18px}
+@media (min-width:760px){dl.gloss{grid-template-columns:minmax(150px,220px) 1fr}}
+dl.gloss dt{font-weight:600;font-family:var(--f-display);margin-top:8px}
+dl.gloss dd{margin:0 0 4px;color:#13202a}
+@media (min-width:760px){dl.gloss dt,dl.gloss dd{margin:0;padding:6px 0;border-bottom:1px solid #edf0f2}}
+footer{color:var(--ink-2);font-size:.88rem;padding:24px 0 40px}
+@media (max-width:520px){
+  .wrap{padding:0 12px} .card{padding:14px 12px;border-radius:12px} figure.anim{padding:6px}
+  nav.steps{padding:8px 12px} .box{padding:10px 12px} body{font-size:15.5px}
+}
+@media (max-width:600px){
+  figure.anim:not(.hero):not([data-pic=s11]) .stage{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  figure.anim:not(.hero) .stage svg{min-width:520px}
+  figure.anim:not(.hero):not([data-pic=s11]) .stage::after{content:"Swipe sideways to see the whole picture";display:block;font-size:.78rem;color:#4b5b66;position:sticky;left:0}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top wrap" id="top">
+  <div class="kicker">Week 4 · Tuesday lab · B.Sc. Economics · Data Mining</div>
+  <h1>EDA on NFHS-5 district data: three findings and a one-page dashboard</h1>
+  <p class="aim"><b>Aim:</b> Explore India's districts and tell one clear story with a dashboard.</p>
+  <div class="facts"><span>341 districts</span><span>21 states and UTs</span><span>13 steps</span><span>about 60 minutes</span><span>no coding experience needed to follow</span></div>
+  <figure class="anim hero" data-pic="hero" aria-label="Animation: district dots form a histogram, then a scatter plot, then a dashboard">
+    <div class="stage"><svg viewBox="0 0 800 380" role="img" aria-label="Each dot is one district"></svg></div>
+    {{CTRL}}
+    <ol class="caps">
+      <li>Each dot is one district (341 of them). They fall into bins by how many children are stunted: a <b>histogram</b>. The red line is the median, 33.8%.</li>
+      <li>The same dots move: across = women's schooling, up = stunting. Now it is a <b>scatter plot</b>. The red line slopes down: r = -0.55.</li>
+      <li>The dots shrink into one panel, and KPI tiles, state bars, a histogram and a ranked table join them: a one-page <b>dashboard</b>.</li>
+    </ol>
+  </figure>
+</header>
+
+<nav class="steps" aria-label="Jump to a step">
+  <a href="#start">Start here</a><a href="#words">Words first</a><a href="#s1">1 Set up</a><a href="#s2">2 Load</a><a href="#s3">3 Reshape</a><a href="#s4">4 Summary</a><a href="#chooser">Which chart?</a><a href="#s5">5 Histogram</a><a href="#s6">6 Log scale</a><a href="#s7">7 Scatter</a><a href="#s8">8 Heatmap</a><a href="#s9">9 By state</a><a href="#s10">10 Inside states</a><a href="#s11">11 Findings</a><a href="#s12">12 Dashboard</a><a href="#s13">13 Export</a><a href="#findings">Three findings</a><a href="#dash">Dashboard tour</a><a href="#quiz">Quiz</a><a href="#glossary">Glossary</a>
+</nav>
+
+<main class="wrap">
+
+<section id="start" class="card">
+  <h2>Start here</h2>
+  <p><b>EDA</b> means <i>exploratory data analysis</i>: looking carefully at data before building any model. You ask: what does each variable look like? Which variables move together? How do groups differ? What is odd? EDA ends in <b>findings</b> (sentences with numbers), not in a model.</p>
+  <p>The question in this lab: <b>child stunting</b>. A child is <i>stunted</i> when he or she is too short for his or her age. It is a sign of long-term under-nutrition, and it harms learning and earnings for life. NFHS-5 measured it in every district. <b>Where should a nutrition drive start, and what goes with high stunting?</b></p>
+  <div class="cols2">
+    <div class="box excel">
+      <h4>How to use this page</h4>
+      <p>Open the lab in Jupyter (file <code>code/lab_l1_eda_dashboard.py</code>) or in Google Colab (<code>code/lab_l1_colab_solved.ipynb</code>; the Colab notebook reads the CSV from the course GitHub page, or from a copy you upload). Run the steps <b>in order</b>: each step uses names made in the steps before it.</p>
+      <p>For each step: press <b>Play</b> on the picture, read the code, click the "Line by line" notes, then compare your output with the real output shown here.</p>
+    </div>
+    <div class="box read">
+      <h4>The data (cite it)</h4>
+      <p><b>NFHS-5</b> (National Family Health Survey 2019–21) district fact sheets, published by the International Institute for Population Sciences (IIPS), Mumbai, and the Ministry of Health and Family Welfare. Machine-readable file compiled by Pratap Vardhan (github.com/pratapvardhan/NFHS-5), licence CC BY 4.0. File: <code>data/nfhs5_districts_long.csv</code>.</p>
+      <p><b>Phase 1 districts only:</b> 341 districts in 21 states and UTs. Uttar Pradesh, Madhya Pradesh, Rajasthan, Odisha, Jharkhand, Tamil Nadu and others are <i>not</i> in it, so the results do not describe all of India.</p>
+    </div>
+  </div>
+</section>
+
+<section id="words" class="card">
+  <h2>Python and EDA words you need first</h2>
+  <p>Only the words this lab uses. Each has a small moving picture and the Excel idea it matches. Press <b>Play</b> on each.</p>
+
+  <h3>1. DataFrame: a table in Python</h3>
+  <p>A <b>DataFrame</b> is pandas' name for a table, like one Excel sheet. Each <b>row</b> is one record (here, one district). Each <b>column</b> is one variable, with a name. The row labels on the left (0, 1, 2 ...) are the <b>index</b>. In this lab the main table is called <code>df</code>.</p>
+  <figure class="anim" data-pic="w_df"><div class="stage"><svg viewBox="0 0 560 200" role="img" aria-label="A small DataFrame builds up"></svg></div>{{CTRL}}
+    <ol class="caps"><li>Columns have names. Each column is one variable.</li><li>Each row is one district: Nicobar, North &amp; Middle Andaman, South Andaman, Anantapur ...</li><li>The numbers on the left (0, 1, 2, 3) are the index: pandas' row labels.</li></ol></figure>
+  <p class="box excel"><b>Excel:</b> a sheet with headers in row 1. pandas just calls it a DataFrame.</p>
+
+  <h3>2. Long data and wide data (this lab reshapes!)</h3>
+  <p><b>Long</b> data has one row for each <i>district and indicator</i> pair: Nicobar-stunting, Nicobar-schooling, and so on. The NFHS file comes this way. <b>Wide</b> data has one row per district and one column per indicator. Charts and correlations need wide data. Turning long into wide is called a <b>pivot</b>.</p>
+  <figure class="anim" data-pic="w_long"><div class="stage"><svg viewBox="0 0 622 230" role="img" aria-label="Values move from a long table into a wide table"></svg></div>{{CTRL}}
+    <ol class="caps"><li>Long: one row for each district AND indicator. Two districts × three indicators = six rows. (73 = stunting, 15 = women's schooling, 39 = out-of-pocket spending.)</li><li>The pivot moves each value to its district's row and its indicator's column.</li><li>Wide: one row per district. Same numbers, new shape.</li></ol></figure>
+  <p class="box excel"><b>Excel:</b> a PivotTable with District in Rows, Indicator in Columns and the value in Values. In pandas: <code>pivot_table</code>.</p>
+
+  <h3>3. Column: one variable</h3>
+  <p>You pick one column with square brackets and its name in quotes: <code>df["stunted_pct"]</code>. One column on its own is called a <b>Series</b>. Two brackets, <code>df[["District", "stunted_pct"]]</code>, pick several columns and give a smaller table.</p>
+  <figure class="anim" data-pic="w_col"><div class="stage"><svg viewBox="0 0 560 200" role="img" aria-label="One column is taken out of a table"></svg></div>{{CTRL}}
+    <ol class="caps"><li>A table with three columns.</li><li>We point at the column named stunted_pct.</li><li><code>df["stunted_pct"]</code> takes that column out: a list of numbers with the same row order.</li></ol></figure>
+  <p class="box excel"><b>Excel:</b> clicking the letter of column C to select the whole column.</p>
+
+  <h3>4. groupby: one answer per group</h3>
+  <p><b>groupby</b> splits the rows into groups (for example by state), computes something for each group (a mean, a median, a count) and puts the answers in one small table. Read <code>df.groupby("state_short")["stunted_pct"].mean()</code> as "group by state, take stunting, compute the mean".</p>
+  <figure class="anim" data-pic="w_group"><div class="stage"><svg viewBox="0 0 560 190" role="img" aria-label="District chips sort into state groups and collapse to a mean"></svg></div>{{CTRL}}
+    <ol class="caps"><li>Eight real districts, mixed up. Colour = state (Goa, Ladakh, Sikkim). The number is stunting (%).</li><li>groupby: each district moves to its state's group.</li><li>Then one number per group: the mean. Goa 26.2, Ladakh 30.4, Sikkim 24.9.</li></ol></figure>
+  <p class="box excel"><b>Excel:</b> <code>=AVERAGEIFS(C:C, A:A, "Goa")</code> once for each state, or a PivotTable with State in Rows and "Average of stunting" in Values.</p>
+
+  <h3>5. describe(): a summary in one word</h3>
+  <p><code>.describe()</code> computes, for every number column: <b>count</b> (how many values), <b>mean</b> (average), <b>std</b> (standard deviation: how spread out values are around the mean), <b>min</b>, the quartiles 25%, 50% (the <b>median</b>, the middle value) and 75%, and <b>max</b>.</p>
+  <figure class="anim" data-pic="w_desc"><div class="stage"><svg viewBox="0 0 560 225" role="img" aria-label="A column of values becomes a summary card"></svg></div>{{CTRL}}
+    <ol class="caps"><li>The stunting column: 341 values.</li><li><code>.describe()</code> gives eight numbers about them.</li><li>The mean (34.15) and the median (33.8) are close: the values are spread about evenly on both sides.</li></ol></figure>
+  <p class="box excel"><b>Excel:</b> <code>=COUNT()</code>, <code>=AVERAGE()</code>, <code>=STDEV()</code>, <code>=MIN()</code>, <code>=QUARTILE()</code>, <code>=MEDIAN()</code>, <code>=MAX()</code>, all at once.</p>
+
+  <h3>6. plt, a figure and axes</h3>
+  <p><code>plt</code> is matplotlib's drawing tool. A <b>figure</b> (<code>fig</code>) is the whole picture, the sheet of paper. An <b>axes</b> (<code>ax</code>) is one chart box on that paper, with its own x-axis (across) and y-axis (up). <code>fig, ax = plt.subplots(1, 3, figsize=(12, 3.6))</code> makes one sheet, 12 × 3.6 inches, with three chart boxes: <code>ax[0]</code>, <code>ax[1]</code>, <code>ax[2]</code>. Python counts from 0.</p>
+  <figure class="anim" data-pic="w_fig"><div class="stage"><svg viewBox="0 0 560 200" role="img" aria-label="A figure with three axes"></svg></div>{{CTRL}}
+    <ol class="caps"><li>The figure: an empty sheet, 12 × 3.6 inches.</li><li>Three axes (chart boxes) on it: ax[0], ax[1], ax[2].</li><li>Each seaborn command draws in the box you name with <code>ax=</code>.</li></ol></figure>
+  <p class="box excel"><b>Excel:</b> the figure is the chart area; an axes is the plot area inside it.</p>
+
+  <h3>7. Saving a chart</h3>
+  <p><code>fig.savefig("outputs/chart1.png", dpi=150)</code> writes the picture to a file. <b>dpi</b> (dots per inch) sets the sharpness. Then <code>plt.close(fig)</code> removes the figure from memory; the saved file stays.</p>
+  <figure class="anim" data-pic="w_save"><div class="stage"><svg viewBox="0 0 560 210" role="img" aria-label="A chart is saved into the outputs folder"></svg></div>{{CTRL}}
+    <ol class="caps"><li>A finished figure, still only in the computer's memory.</li><li><code>fig.savefig(...)</code> writes a copy as a PNG file in the outputs folder.</li><li><code>plt.close(fig)</code> clears the figure from memory. The file is safe.</li></ol></figure>
+  <p class="box excel"><b>Excel:</b> right-click a chart → Save as Picture.</p>
+</section>
+
+<!-- ======================= STEP 1 ======================= -->
+<section id="s1" class="card">
+  <div class="sh"><span class="no">Step 1</span><h3>Set up: open the toolboxes, name the folders, choose three colours</h3></div>
+  <p class="why"><b>Why an economist cares.</b> A ministry analyst reruns the same analysis every year when new survey rounds arrive. Setting the tools, folders and colours once, at the top, means the whole report can be rerun with one click and every chart looks the same.</p>
+  <figure class="anim" data-pic="s1"><div class="stage"><svg viewBox="0 0 640 260" role="img" aria-label="Tools go into a toolbox, folders appear, three colours are chosen"></svg></div>{{CTRL}}
+    <ol class="caps"><li><code>import ... as ...</code> opens five toolboxes and gives them short nicknames.</li><li>Three folders: the script sits in <code>code/</code>; it reads from <code>data/</code> and writes to <code>outputs/</code>. ".." means "one folder up".</li><li>Three colours, chosen once: blue for what matters, grey for context, red for reference lines and warnings.</li></ol></figure>
+  <div class="stepcode">{{CODE:1}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code (or click a code line).</p>{{LINES:1}}</div></div>
+  <h4>Real output</h4>
+  {{OUT:1}}
+  <p>It printed: <code>{{OUTLINE:1.1}}</code>. Your version numbers may differ a little; that is fine.</p>
+  <div class="box tells"><h4>What this tells us</h4><p>Nothing about India yet. It tells you the tools are ready. If this step fails, nothing later can work, so fix it first.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>A typing error in a library name, or a library that is not installed. Python stops with:</p><div class="errwrap"><pre class="err">{{ERR:e1}}</pre></div><p>Fix: check the spelling (<code>seaborn</code>). On your own computer, install it once with <code>pip install seaborn</code>. Colab and Anaconda already have it.</p></div>
+  <details class="check"><summary>Check yourself: you run the lab in Colab and no chart appears on the screen. Which line would you delete?</summary><p class="ans"><code>matplotlib.use("Agg")</code>. "Agg" sends charts only to files. Without that line, Jupyter and Colab show charts under the cell. The PNG files are saved either way.</p></details>
+</section>
+
+<!-- ======================= STEP 2 ======================= -->
+<section id="s2" class="card">
+  <div class="sh"><span class="no">Step 2</span><h3>Load the long file and choose six indicators</h3></div>
+  <p class="why"><b>Why an economist cares.</b> NFHS-5 has 104 indicators per district. A policy question needs only a few. Here we pick six: stunting (the outcome), women's schooling, clean cooking fuel, sanitation, child anaemia and <b>out-of-pocket</b> spending per delivery (what families pay from their own pocket in a public hospital).</p>
+  <figure class="anim" data-pic="s2"><div class="stage"><svg viewBox="0 0 640 285" role="img" aria-label="Rows of the long file; the indicator number is cut out; six indicators are kept"></svg></div>{{CTRL}}
+    <ol class="caps"><li>The long file: 35,464 rows. Here are 8 real rows for Nicobar district. Each indicator's text starts with its number.</li><li><code>.str.extract</code> cuts the number off the front of the text and puts it in a new column, <code>num</code>.</li><li><code>.isin(IND)</code> keeps only the six numbers we chose (blue outline). The rest are dropped.</li></ol></figure>
+  <div class="stepcode">{{CODE:2}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:2}}</div></div>
+  <h4>Real output</h4>
+  {{OUT:2}}
+  <p>First line: <code>{{OUTLINE:2.1}}</code> = 341 districts × 104 indicators, 8 columns. Then the six chosen indicators with their full official wording.</p>
+  <div class="box tells"><h4>What this tells us</h4><p>Read the full wording: it tells you the <b>unit</b>. Stunting is "height-for-age" (%) for children under 5. Anaemia is for children aged 6–59 months below 11.0 g/dl of haemoglobin. Out-of-pocket spending is in <b>rupees per delivery</b>, not a percentage. The small numbers glued to words ("stunted (height-for-age)18") are footnote numbers in the fact sheet, not part of the value.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Running the script from the wrong folder, so Python cannot find the file:</p><div class="errwrap"><pre class="err">{{ERR:e2a}}</pre></div><p>Or typing a column name with the wrong case. Column names are case-sensitive:</p><div class="errwrap"><pre class="err">{{ERR:e2b}}</pre></div><p>Fix: run from the <code>code</code> folder (or put the full path in <code>DATA</code>), and copy column names exactly: <code>"Indicator"</code>.</p></div>
+  <details class="check"><summary>Check yourself: why is it safer to choose indicators by their number than by copying their text?</summary><p class="ans">The number is short and unique. The text is long, has footnote numbers and symbols like "&lt;", and some wordings appear twice. One typo in the text silently selects nothing.</p></details>
+</section>
+
+<!-- ======================= STEP 3 ======================= -->
+<section id="s3" class="card">
+  <div class="sh"><span class="no">Step 3</span><h3>Treat "not shown" as missing, then pivot to one row per district</h3></div>
+  <p class="why"><b>Why an economist cares.</b> Survey numbers based on very few households are unreliable. NFHS marks them: "not shown" (fewer than 25 cases) and "based on 25–49 cases" (use with caution). A district officer must not set a target on a number the survey itself does not trust. After cleaning, we reshape so that each district is one row, ready for charts.</p>
+  <figure class="anim" data-pic="s3"><div class="stage"><svg viewBox="0 0 680 295" role="img" aria-label="Long rows move into a wide table one value at a time"></svg></div>{{CTRL}}
+    <ol class="caps"><li>The chosen rows, still long: three rows per district (indicator 73, 15 and 39).</li><li>Nicobar's indicator 73 value (21.6) moves to the Nicobar row, under the stunting column.</li><li>Nicobar's other two values fill the rest of its row.</li><li>The other districts fill their rows. Nine long rows became three wide rows.</li><li>A "not shown" value stays empty: NaN. In the real data one cell is NaN (Prakasam's out-of-pocket spending). Result: 341 rows × 8 columns.</li></ol></figure>
+  <div class="stepcode">{{CODE:3}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:3}}</div></div>
+  <h4>Real output</h4>
+  <p>The notes on the 2,046 chosen values (2,032 + 13 + 1):</p>
+  {{TABLE:notes}}
+  <p>Missing values per column in the wide table, and its first five rows:</p>
+  <div class="cols2"><div>{{TABLE:missing}}</div><div>{{TABLE:head5}}</div></div>
+  {{OUT:3}}
+  <div class="box tells"><h4>What this tells us</h4><p>Only out-of-pocket spending has notes: 13 districts rest on 25–49 births (keep them, but be careful), and one is "not shown". That one is already blank in the file, so the check prints 0 and the wide table has exactly one missing value. The other five indicators are complete for all 341 districts. We use both State and District as the row label because "Aurangabad" is a district in both Bihar and Maharashtra.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Using District alone as the row label. With <code>.pivot</code>, Python refuses:</p><div class="errwrap"><pre class="err">{{ERR:e3a}}</pre></div><p>With <code>.pivot_table</code> it is worse: no error, but the two Aurangabads are silently averaged into one row:</p><div class="errwrap"><pre class="err">{{ERR:e3b}}</pre></div><p>340 rows instead of 341. Fix: <code>index=["State", "District"]</code>.</p></div>
+  <details class="check"><summary>Check yourself: 13 values of out-of-pocket spending rest on only 25–49 cases. Should you delete them?</summary><p class="ans">No. They are the best estimates available. Keep them, flag them, and do not build a headline on one flagged district. If they matter, show the result with and without them.</p></details>
+</section>
+
+<!-- ======================= STEP 4 ======================= -->
+<section id="s4" class="card">
+  <div class="sh"><span class="no">Step 4</span><h3>Summary statistics, with skewness</h3></div>
+  <p class="why"><b>Why an economist cares.</b> Before any chart, you want the range, the centre and the spread of each indicator. For money variables like hospital spending, the <b>mean</b> and the <b>median</b> can tell different stories: a few very expensive districts pull the mean up. A budget planned on the mean can be wrong for the typical family.</p>
+  <figure class="anim" data-pic="s4"><div class="stage"><svg viewBox="0 0 640 310" role="img" aria-label="Mean and median on two strips of dots"></svg></div>{{CTRL}}
+    <ol class="caps"><li>Each dot is one district's stunting.</li><li>Median 33.8 and mean 34.15 almost touch: the shape is roughly symmetric (skew 0.21).</li><li>Now out-of-pocket spending per delivery, in rupees. Most districts are on the left; a few are far to the right.</li><li>The median is Rs 3,671 but the mean is Rs 4,214: the long right tail pulls the mean up (skew 1.84).</li></ol></figure>
+  <div class="stepcode">{{CODE:4}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:4}}</div></div>
+  <h4>Real output</h4>
+  {{TABLE:summary}}
+  {{OUT:4}}
+  <div class="box read"><h4>How to read this table</h4><p>One row per indicator. <b>count</b>: districts with a value (340 for spending: one is missing). <b>mean</b> vs <b>median</b>: close means a symmetric shape. <b>std</b>: typical distance from the mean. <b>min</b> and <b>max</b>: the range. <b>skew</b>: near 0 is symmetric, above about 1 is a long right tail, negative is a tail to the left.</p></div>
+  <div class="box tells"><h4>What this tells us</h4><p>Stunting runs from 15.5% to 59.0%: in the worst district almost three in five children are stunted. Spending is right-skewed (skew 1.84; mean Rs 4,214 above median Rs 3,671). Child anaemia has a negative skew (−0.73): most districts are high (median 67.9%) with a tail of lower values.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Asking for a column by its old name after renaming it:</p><div class="errwrap"><pre class="err">{{ERR:e4}}</pre></div><p>Fix: after <code>.rename(columns={"50%": "median"})</code>, the column is called <code>"median"</code>.</p></div>
+  <details class="check"><summary>Check yourself: child anaemia has a negative skew. What does that say about its shape?</summary><p class="ans">Most districts are high, with a longer tail towards low values. The mean (65.23%) is below the median (67.9%).</p></details>
+</section>
+
+<!-- ======================= CHART CHOOSER ======================= -->
+<section id="chooser" class="card">
+  <h2>Before the charts: which chart answers which question?</h2>
+  <p>Pick the chart from the <b>question</b>, not from what looks nice. Steps 5 to 12 use five kinds of chart. Press Play to see which question each one answers.</p>
+  <figure class="anim" data-pic="chooser"><div class="stage"><svg viewBox="0 0 640 330" role="img" aria-label="Five questions matched to five charts"></svg></div>{{CTRL}}
+    <ol class="caps"><li>"How are the values spread?" → a histogram or a box plot (Steps 5 and 6).</li><li>"Do two numbers move together?" → a scatter plot with a line (Step 7).</li><li>"Which of many pairs move together?" → a heatmap of correlations (Step 8).</li><li>"How do groups differ?" → a box plot per state (Step 9).</li><li>"Where should we act first?" → KPI tiles and a ranked table on a dashboard (Step 12).</li></ol></figure>
+</section>
+
+<!-- ======================= STEP 5 ======================= -->
+<section id="s5" class="card">
+  <div class="sh"><span class="no">Step 5</span><h3>Chart 1: how stunting is spread, three ways</h3></div>
+  <p class="why"><b>Why an economist cares.</b> A national average hides the districts in trouble. The <b>distribution</b> shows how many districts are near the middle and how many are far out at the top: those are where a nutrition programme like POSHAN Abhiyaan should look first.</p>
+  <figure class="anim" data-pic="s5"><div class="stage"><svg viewBox="0 0 640 320" role="img" aria-label="A histogram builds bar by bar, then a box plot appears"></svg></div>{{CTRL}}
+    <ol class="caps"><li><code>bins=20</code>: the range 15.5 to 59.0 is cut into 20 equal intervals (bins).</li><li>Count the districts in each bin and draw a bar that tall, one bar at a time. That is a histogram.</li><li>The red dashed line marks the median, 33.8%.</li><li>A box plot says the same in five marks: the box runs from Q1 (28.3) to Q3 (39.6), the thick line is the median, the whiskers reach the last normal values, and circles are outliers.</li></ol></figure>
+  <div class="stepcode">{{CODE:5}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:5}}</div></div>
+  <h4>Real output</h4>
+  {{OUT:5}}
+  <img class="chart" alt="Chart 1: histogram, density and box plot of stunting across 341 districts" loading="lazy" {{IMG:chart1}}>
+  <div class="box read"><h4>How to read this chart</h4><p><b>Left, histogram:</b> across = stunting (%), up = number of districts in that bin. <b>Middle, density:</b> the same shape smoothed into one curve; the height is not a count, only the shape matters. <b>Right, box plot:</b> the box holds the middle half of districts; the line in the box is the median; the whiskers reach up to 1.5 box-lengths; dots beyond are <b>outliers</b>.</p></div>
+  <div class="box tells"><h4>What this tells us</h4><p>The median district has 33.8% of children stunted. The middle half of districts lie between 28.3% and 39.6% (<b>IQR</b> 11.3 points). The shape is nearly symmetric (skew 0.21), with a few districts above 55%.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Asking for a fourth chart box when you made only three:</p><div class="errwrap"><pre class="err">{{ERR:e5}}</pre></div><p>Fix: <code>plt.subplots(1, 3)</code> gives <code>ax[0]</code>, <code>ax[1]</code>, <code>ax[2]</code> only. Python counts from 0.</p></div>
+  <details class="check"><summary>Check yourself: which of the three panels shows the quartiles directly? Which would you show to a district collector?</summary><p class="ans">The box plot shows Q1, the median and Q3 directly. For a collector, the histogram or box plot with a line at her own district's value, because her question is "where do we stand?".</p></details>
+</section>
+
+<!-- ======================= STEP 6 ======================= -->
+<section id="s6" class="card">
+  <div class="sh"><span class="no">Step 6</span><h3>Chart 2: a skewed money variable on a normal and a log scale</h3></div>
+  <p class="why"><b>Why an economist cares.</b> Out-of-pocket spending on a delivery in a <i>public</i> hospital should be close to zero under schemes like Janani Suraksha Yojana. Rupee amounts usually have a few very large values. On a normal axis they squeeze everyone else into a corner; a <b>log scale</b> lets you see the typical districts and the expensive ones on one chart.</p>
+  <figure class="anim" data-pic="s6"><div class="stage"><svg viewBox="0 0 640 300" role="img" aria-label="Dots move from a normal axis to a log axis"></svg></div>{{CTRL}}
+    <ol class="caps"><li>Normal scale: each dot is one district, stacked by bin. Most are squeezed to the left (skew 1.84).</li><li>The five highest are all in Manipur, Rs 13,144 to Rs 18,578 per delivery.</li><li>Log scale: each step to the right multiplies by the same amount. The dots spread out and the shape is close to symmetric (skew of log -0.25).</li><li>Rs 1,000 → 2,000 takes the same width as Rs 5,000 → 10,000: both are "× 2". No value changed; only the ruler did.</li></ol></figure>
+  <div class="stepcode">{{CODE:6}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:6}}</div></div>
+  <h4>Real output</h4>
+  {{TABLE:top5oop}}
+  {{OUT:6}}
+  <img class="chart" alt="Chart 2: out-of-pocket spending per delivery on a normal and on a log scale" loading="lazy" {{IMG:chart2}}>
+  <div class="box read"><h4>How to read this chart</h4><p>Both panels show the same 340 districts. <b>Left:</b> the axis is in steps of equal rupees; the long right tail is obvious. <b>Right:</b> the axis is in steps of equal <i>ratios</i> (look at the tick labels: 10³ = 1,000, 10⁴ = 10,000). The red line in both is the median, Rs 3,671.</p></div>
+  <div class="box tells"><h4>What this tells us</h4><p>The typical family pays about Rs 3,671 per delivery in a public facility; the mean (Rs 4,214) is higher because of a few expensive districts, all five top ones in Manipur. That cluster is a finding to check, not an error to delete: it may be real prices, few public deliveries, or estimates based on few cases.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Taking the log of a zero (or forgetting <code>.dropna()</code>). The log of 0 does not exist:</p><div class="errwrap"><pre class="err">{{ERR:e6}}</pre></div><p>Fix: a log scale needs values above 0. Drop missing values first, and never log a column that has zeros without thinking about what they mean.</p></div>
+  <details class="check"><summary>Check yourself: why does the log scale make this chart easier to read? Does it change any district's value?</summary><p class="ans">A few very high values stretch a normal axis. On a log axis equal distances are equal ratios, so the bulk of districts spreads out. No value changes; only the axis does.</p></details>
+</section>
+
+<!-- ======================= STEP 7 ======================= -->
+<section id="s7" class="card">
+  <div class="sh"><span class="no">Step 7</span><h3>Chart 3: scatter plot with a line, women's schooling and stunting</h3></div>
+  <p class="why"><b>Why an economist cares.</b> Mothers' education is one of the strongest predictors of child health in studies across India. A scatter plot is the first check in our data. But a policymaker must not read it as "schooling causes less stunting": the same districts are richer, more urban and better served.</p>
+  <figure class="anim" data-pic="s7"><div class="stage"><svg viewBox="0 0 640 350" role="img" aria-label="Scatter plot builds; regression line; slope triangle; causation warning"></svg></div>{{CTRL}}
+    <ol class="caps"><li>Each dot is one district: across = % of women with 10 or more years of schooling, up = % of children stunted.</li><li>The best straight line slopes down. r = -0.55 and the line is stunted = 46.70 + (-0.307) × schooling.</li><li>The slope as a triangle: 10 points more schooling, about 3.1 points less stunting, on average.</li><li>Warning: correlation is not causation. Income, sanitation, food and health services move together with schooling.</li></ol></figure>
+  <div class="stepcode">{{CODE:7}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:7}}</div></div>
+  <h4>Real output</h4>
+  {{OUT:7}}
+  <img class="chart" alt="Chart 3: scatter plot of women's schooling against stunting with a regression line" loading="lazy" {{IMG:chart3}}>
+  <div class="box read"><h4>How to read this chart</h4><p>Each dot is one district. Dots lower down are better (less stunting). The red line is the <b>regression line</b>: the best straight line through the cloud. Its <b>slope</b> (-0.307) is the average change in stunting for one more percentage point of schooling; its <b>intercept</b> (46.70) is where the line would cross zero schooling. The correlation <b>r</b> runs from −1 (perfect downward line) through 0 (no straight-line link) to +1 (perfect upward line).</p></div>
+  <div class="box tells"><h4>What this tells us</h4><p>r = -0.55: a moderate negative association. A district with 10 percentage points more women with 10+ years of schooling has, on average, 3.1 points less stunting. But look at the spread: at the same schooling level, stunting can differ by 30 points. Schooling is one part of the story, and the chart cannot say which part is cause.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Fitting a line on a column that has a missing value (here, spending has one NaN):</p><div class="errwrap"><pre class="err">{{ERR:e7}}</pre></div><p>Fix: <code>np.polyfit</code> cannot handle NaN. Drop the missing rows first (as Step 6 did with <code>.dropna()</code>). The bigger mistake is in words: writing "schooling reduces stunting". Write "goes with".</p></div>
+  <details class="check"><summary>Check yourself: a newspaper writes "Educating women cuts child stunting by 3 points per 10 points of schooling." What is wrong?</summary><p class="ans">It claims a cause from a correlation between district averages. Districts with more schooled women are also richer, more urban, with better sanitation, cleaner fuel and better health services, and they are in different states. Any of these could explain part of the pattern.</p></details>
+</section>
+
+<!-- ======================= STEP 8 ======================= -->
+<section id="s8" class="card">
+  <div class="sh"><span class="no">Step 8</span><h3>Chart 4: a correlation heatmap of all six indicators</h3></div>
+  <p class="why"><b>Why an economist cares.</b> Programmes overlap: Swachh Bharat (sanitation), Ujjwala (clean cooking gas), Samagra Shiksha (schooling). Seeing how all the indicators move together in one picture shows which ones travel as a bundle, and warns you that one scatter cannot single out one cause.</p>
+  <figure class="anim" data-pic="s8"><div class="stage"><svg viewBox="0 0 640 370" role="img" aria-label="A 6 by 6 grid of correlations fills in"></svg></div>{{CTRL}}
+    <ol class="caps"><li>The diagonal: each indicator with itself, r = 1.00.</li><li>Every other cell: the r between a pair. Blue = negative, red = positive, white = near zero. The grid is a mirror image across the diagonal.</li><li>Read the stunting row: the strongest link is with women's schooling (-0.55).</li><li>Clean fuel and child anaemia are almost unrelated (0.02). Spending and stunting: -0.39, because richer districts pay more and have less stunting, not because paying helps.</li></ol></figure>
+  <div class="stepcode">{{CODE:8}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:8}}</div></div>
+  <h4>Real output</h4>
+  {{TABLE:corr}}
+  {{OUT:8}}
+  <img class="chart" alt="Chart 4: heatmap of correlations between six district indicators" loading="lazy" {{IMG:chart4}}>
+  <div class="box read"><h4>How to read this chart</h4><p>Find a row and a column; the cell where they meet is their r. The colour bar on the right maps colour to r. Dark blue is a strong negative link, dark red a strong positive one, pale means weak.</p></div>
+  <div class="box tells"><h4>What this tells us</h4><p>Stunting goes with less schooling (−0.55), worse sanitation (−0.49), less clean fuel (−0.43) and more child anaemia (0.35). The "good" indicators also go with <i>each other</i> (schooling and clean fuel 0.58, schooling and sanitation 0.55). That is why one scatter cannot tell you which one matters.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Asking for correlations on a table that still has text columns (State, District):</p><div class="errwrap"><pre class="err">{{ERR:e8}}</pre></div><p>Fix: pick the number columns first: <code>df[num_cols].corr()</code>.</p></div>
+  <details class="check"><summary>Check yourself: which indicator is most strongly correlated with stunting? Which pair is almost unrelated?</summary><p class="ans">Women's schooling (r = −0.55). Clean fuel and child anaemia are almost unrelated (r = 0.02).</p></details>
+</section>
+
+<!-- ======================= STEP 9 ======================= -->
+<section id="s9" class="card">
+  <div class="sh"><span class="no">Step 9</span><h3>Chart 5: compare groups, stunting by state</h3></div>
+  <p class="why"><b>Why an economist cares.</b> Health is a state subject in India: budgets, staff and programmes are run by state governments. Comparing states shows where the problem is concentrated, and the dots show whether a state's average hides a few very bad districts.</p>
+  <figure class="anim" data-pic="s9"><div class="stage"><svg viewBox="0 0 640 385" role="img" aria-label="District dots split into one row per state"></svg></div>{{CTRL}}
+    <ol class="caps"><li>All 341 districts in one strip, placed by stunting.</li><li><b>groupby</b>: each district drops into its state's row. States are sorted by their median, worst on top. The number in brackets is how many districts.</li><li>agg: one summary per group. The black tick is each state's median.</li><li>The red line is the median of all districts. Bihar's whole group sits to its right; Karnataka spreads from 15.6 to 57.6.</li></ol></figure>
+  <div class="stepcode">{{CODE:9}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:9}}</div></div>
+  <h4>Real output</h4>
+  {{TABLE:states}}
+  {{OUT:9}}
+  <img class="chart" alt="Chart 5: box plot of stunting by state with every district as a dot" loading="lazy" {{IMG:chart5}}>
+  <div class="box read"><h4>How to read this chart</h4><p>One row per state, worst median on top. The grey box is the middle half of that state's districts, the line inside is its median, the blue dots are the districts themselves, and the red dashed line is the median of all 341 districts.</p></div>
+  <div class="box tells"><h4>What this tells us</h4><p>State medians run from 42.7% (Bihar) to 21.6% (Andaman &amp; Nicobar). Even Bihar's best district (34.2%) is above the all-district median. Karnataka has the widest range (15.6% to 57.6%): a state average would hide Yadgir. Goa, Ladakh, Sikkim, Andaman &amp; Nicobar and DNH &amp; Daman Diu have only two to four districts, so their boxes rest on very few points.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Grouping by a column that does not exist (the column is <code>state_short</code>, not <code>state</code>):</p><div class="errwrap"><pre class="err">{{ERR:e9}}</pre></div><p>Fix: print <code>df.columns</code> to see the exact names.</p></div>
+  <details class="check"><summary>Check yourself: Goa and Ladakh each have only two districts. What does a box plot of two values tell you?</summary><p class="ans">Almost nothing: a box of two values is just those two values. Show the dots and the number of districts (as this chart does), or leave states with fewer than about 5 districts out of box plots and list them in a note.</p></details>
+</section>
+
+<!-- ======================= STEP 10 ======================= -->
+<section id="s10" class="card">
+  <div class="sh"><span class="no">Step 10</span><h3>Does the pattern hold inside states? (a Simpson's paradox check)</h3></div>
+  <p class="why"><b>Why an economist cares.</b> A pattern across all districts can be driven by differences <i>between</i> states (Kerala vs Bihar), not by what happens <i>within</i> a state. A state health minister can only act within her state. So we check: inside each state, do districts with more schooled women still have less stunting?</p>
+  <p><b>Simpson's paradox</b> is when a pattern in the whole data weakens, disappears, or even flips sign inside every group. A made-up example: in each of two states, more schooling goes with less stunting, but the state with more schooling overall also has a poorer, higher-altitude population, so the pooled line could slope the other way. Here we test the real data.</p>
+  <figure class="anim" data-pic="s10"><div class="stage"><svg viewBox="0 0 640 360" role="img" aria-label="Pooled line, within-state lines and between-state line"></svg></div><div class="legend"></div>{{CTRL}}
+    <ol class="caps"><li>All 341 districts (across = schooling, up = stunting) and the pooled red line: r = -0.55.</li><li>Colour the eight states that have 20 or more districts; fade the rest.</li><li>Draw a line inside each big state. Most still slope down, but flatter; Jammu &amp; Kashmir slopes slightly up. With state averages removed, r = -0.42.</li><li>White circles are the 21 state averages. Their line is steeper: r = -0.65 between states.</li><li>Verdict: the sign does not flip, so no Simpson's paradox. But part of the overall link is a gap between states.</li></ol></figure>
+  <div class="stepcode">{{CODE:10}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:10}}</div></div>
+  <h4>Real output</h4>
+  {{TABLE:within}}
+  {{OUT:10}}
+  <div class="box read"><h4>How to read these numbers</h4><p><b>Within a state</b> (each row of the table): r for that state's districts only. <b>Within states, pooled</b> (-0.42): every district compared with its own state's average. <b>Between states</b> (-0.65): the 21 state averages compared with each other. <b>All districts</b> (-0.55): the plain r from Step 7.</p></div>
+  <div class="box tells"><h4>What this tells us</h4><p>Inside seven of the eight big states, more schooling still goes with less stunting (Karnataka −0.62, Maharashtra −0.53). But the link is weaker within states (−0.42) than between state averages (−0.65), and in Jammu &amp; Kashmir it is slightly positive (0.13). Part of the overall −0.55 is a difference between states, which also differ in income, diet, altitude and health systems.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Writing <code>.mean()</code> instead of <code>.transform("mean")</code>. <code>.mean()</code> gives 21 rows (one per state), which do not line up with 341 districts, so the subtraction gives nothing but NaN, with no error message:</p><div class="errwrap"><pre class="err">{{ERR:e10}}</pre></div><p>Fix: <code>transform("mean")</code> repeats each state's average on every district row of that state, so the shapes match.</p></div>
+  <details class="check"><summary>Check yourself: is there a Simpson's paradox here? What does the gap between -0.55 and -0.42 tell you?</summary><p class="ans">No reversal: the within-state r is still negative (−0.42). But it is weaker than the overall −0.55 and the between-state −0.65, so part of the overall association reflects differences between states. A later model should include the state.</p></details>
+</section>
+
+<!-- ======================= STEP 11 ======================= -->
+<section id="s11" class="card">
+  <div class="sh"><span class="no">Step 11</span><h3>Write three findings, with numbers filled in by the code</h3></div>
+  <p class="why"><b>Why an economist cares.</b> A minister reads sentences, not charts. Each finding needs a <b>claim</b>, a <b>number</b>, and a <b>so-what or a limit</b>. Letting the code write the numbers means the sentences can never drift away from the charts when the data are updated.</p>
+  <figure class="anim" data-pic="s11"><div class="stage"><div class="hstage" role="img" aria-label="Three findings built from claim, number and so-what"></div></div>{{CTRL}}
+    <ol class="caps"><li>Finding 1: a claim about the distribution, its numbers, and where to act.</li><li>Finding 2: a claim about a relationship, r and the slope, and the limit: association, not cause.</li><li>Finding 3: a claim about groups, the state range, and the link to Step 10.</li></ol></figure>
+  <div class="stepcode">{{CODE:11}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:11}}</div></div>
+  <h4>Real output</h4>
+  {{OUT:11}}
+  <div class="box tells"><h4>What this tells us</h4><p>80 districts have 40% or more of children stunted: 27 in Bihar, 11 in Gujarat, 9 in Assam and 7 in Karnataka. The three findings are written into <code>outputs/three_findings.txt</code>. Section "Three findings" below takes them apart.</p></div>
+  <div class="box mistake"><h4>Common mistake</h4><p>Forgetting the <code>f</code> before the quotes. Python does not complain; it prints the braces as text:</p><div class="errwrap"><pre class="err">{{ERR:e11}}</pre></div><p>Fix: <code>f"the median is {med:.1f}%"</code>.</p></div>
+  <details class="check"><summary>Check yourself: rewrite Finding 2 for a newspaper in about 25 words without claiming a cause.</summary><p class="ans">For example: "NFHS-5 districts where more women finished ten years of school have less child stunting, but richer, better-served districts have both."</p></details>
+</section>
+
+<!-- ======================= STEP 12 ======================= -->
+<section id="s12" class="card">
+  <div class="sh"><span class="no">Step 12</span><h3>Build the one-page dashboard</h3></div>
+  <p class="why"><b>Why an economist cares.</b> A district magistrate or a NITI Aayog officer has two minutes. A <b>dashboard</b> puts the answer to one decision on one page: where should a nutrition drive start? Big numbers first, then the comparison, then the detail.</p>
+  <figure class="anim" data-pic="s12"><div class="stage"><svg viewBox="0 0 640 360" role="img" aria-label="The dashboard is assembled panel by panel"></svg></div>{{CTRL}}
+    <ol class="caps"><li>A title that asks the decision question, and a so-what line that answers it.</li><li>Four <b>KPI tiles</b> (key performance indicators): the numbers a manager reads first. The red one is the call to action.</li><li>State bars: blue if the state's mean is above the median district, grey otherwise.</li><li>The scatter and its line, smaller.</li><li>The distribution, with a red line at 40%.</li><li>The ranked table: the ten districts with the highest stunting.</li><li>The source line, which must stay on the page.</li></ol></figure>
+  <div class="stepcode">{{CODE:12}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:12}}</div></div>
+  <h4>Real output</h4>
+  {{TABLE:t10}}
+  {{OUT:12}}
+  <p>The dashboard itself is in the <a href="#dash">dashboard tour</a> below, with click-to-reveal notes on every panel.</p>
+  <div class="box mistake"><h4>Common mistake</h4><p>Placing a panel in a grid column that does not exist. The grid has 4 columns, numbered 0 to 3:</p><div class="errwrap"><pre class="err">{{ERR:e12}}</pre></div><p>Fix: <code>gs[0, 3]</code> is the last column. <code>gs[1:, 0]</code> means "rows 1 to the end, column 0".</p></div>
+  <details class="check"><summary>Check yourself: what decision is this dashboard built for? Which element answers it fastest?</summary><p class="ans">Where a nutrition drive should start. The ranked table and the red KPI tile (80 districts at 40%+) answer it fastest; the state bars say which states hold them.</p></details>
+</section>
+
+<!-- ======================= STEP 13 ======================= -->
+<section id="s13" class="card">
+  <div class="sh"><span class="no">Step 13</span><h3>Export tidy tables for LibreOffice Calc</h3></div>
+  <p class="why"><b>Why an economist cares.</b> Many offices work in spreadsheets. Exporting a clean table from code gives colleagues a file they can open directly, and keeps <b>one source of truth</b>: if the data change, rerun the script and refresh the spreadsheet.</p>
+  <figure class="anim" data-pic="s13"><div class="stage"><svg viewBox="0 0 640 290" role="img" aria-label="The table is saved as two CSV files and checked in Calc"></svg></div>{{CTRL}}
+    <ol class="caps"><li>The wide table becomes <code>districts_wide_for_calc.csv</code>: 341 rows, one per district.</li><li>A groupby by state gives <code>states_for_calc.csv</code>: 21 rows, one per state.</li><li>In Calc, four formulas give the same KPI numbers as Python: 341, 33.8, 80 and -0.55.</li></ol></figure>
+  <div class="stepcode">{{CODE:13}}<div><h4>Line by line</h4><p class="hint">Click a note to highlight its line in the code.</p>{{LINES:13}}</div></div>
+  <h4>Real output</h4>
+  {{OUT:13}}
+  <p class="note">Your file sizes may differ by a few tenths of a KB; image files depend on the exact library versions.</p>
+  <div class="box mistake"><h4>Common mistake</h4><p>Forgetting <code>index=False</code> in <code>to_csv</code>. The row numbers are saved as an extra column with no name, and when you open the file again it has a strange first column:</p><div class="errwrap"><pre class="err">{{ERR:e13}}</pre></div><p>Fix: write <code>index=False</code> when the row numbers mean nothing.</p></div>
+  <details class="check"><summary>Check yourself: why export a clean CSV for Calc instead of letting Calc read the long file?</summary><p class="ans">The CSV is already clean and wide (one row per district, "not shown" handled, short column names), so Calc formulas are simple and give the same numbers as Python. Pivoting 35,464 rows by hand in Calc invites mistakes and cannot be rerun.</p></details>
+</section>
+
+<!-- ======================= THREE FINDINGS ======================= -->
+<section id="findings" class="card">
+  <h2>Three findings: how to write one</h2>
+  <p>A good finding has three parts, in this order:</p>
+  <div class="parts"><div class="p1"><small>1 · claim</small>What is true, in plain words.</div><div class="p2"><small>2 · number</small>The evidence: a median, a count, an r, a slope.</div><div class="p3"><small>3 · so-what or limit</small>What it means for a decision, or what it does not show.</div></div>
+  <p>Use "goes with" or "is associated with" for relationships. Never "causes", "reduces" or "leads to" from a correlation. Here are the lab's three real findings, exactly as the code wrote them, taken apart.</p>
+
+  <div class="finding"><blockquote>{{OUTLINE:11.2}}</blockquote>
+    <div class="parts"><div class="p1"><small>claim</small>Stunting is high and varies a lot between districts.</div><div class="p2"><small>number</small>Median 33.8%; middle half 28.3% to 39.6%; 80 districts at 40% or more.</div><div class="p3"><small>so-what</small>27 of the 80 are in Bihar and 11 in Gujarat: start there.</div></div></div>
+  <div class="finding"><blockquote>{{OUTLINE:11.3}}</blockquote>
+    <div class="parts"><div class="p1"><small>claim</small>More schooling for women goes with less stunting.</div><div class="p2"><small>number</small>r = -0.55; 10 points more schooling, 3.1 points less stunting on average.</div><div class="p3"><small>limit</small>An association between district averages; income, sanitation and health services move together.</div></div></div>
+  <div class="finding"><blockquote>{{OUTLINE:11.4}}</blockquote>
+    <div class="parts"><div class="p1"><small>claim</small>Which state a district is in matters.</div><div class="p2"><small>number</small>State medians from 42.7% (Bihar) to 21.6% (Andaman &amp; Nicobar); within states r = -0.42.</div><div class="p3"><small>so-what</small>Part of the overall pattern is a gap between states, so any later model should include the state.</div></div></div>
+  <div class="box mistake"><h4>Weak findings to avoid</h4><p>"Stunting is a big problem." (no number) · "Educating women reduces stunting by 3.1 points." (causal) · "r = -0.55." (no claim, no so-what) · "Kerala is the best." (Kerala's median, 22.4%, is not the lowest; Andaman &amp; Nicobar's is.)</p></div>
+</section>
+
+<!-- ======================= DASHBOARD TOUR ======================= -->
+<section id="dash" class="card">
+  <h2>The one-page dashboard: a guided tour</h2>
+  <div class="rule"><p><b>One dashboard, one decision.</b> Before you draw anything, write the decision the reader must take. Here: <i>where should a nutrition drive start?</i> Every panel must help answer it; anything that does not, leave out. Use colour for meaning (one highlight colour, grey for the rest), put the big numbers on top, and keep the source on the page.</p></div>
+  <div id="tour">
+    <p>Click a numbered dot on the dashboard (or a line in the list) to reveal what that part does. <button type="button" class="showall">Show all notes</button></p>
+    <div class="dashframe"><img alt="The one-page dashboard: title, KPI tiles, state bars, scatter, distribution and ranked table" loading="lazy" {{IMG:dash}}></div>
+    <ol class="callouts">
+      <li data-k="1"><span class="num">1</span><strong>Title</strong> <span class="hidehint">(click to reveal)</span><span class="txt">It asks the decision question. A reader knows in one line what the page is for.</span></li>
+      <li data-k="2"><span class="num">2</span><strong>So-what line</strong> <span class="hidehint">(click to reveal)</span><span class="txt">It answers the question with numbers: 80 districts at 40% or more; 27 in Bihar, 11 in Gujarat. It also says "association, not cause".</span></li>
+      <li data-k="3"><span class="num">3</span><strong>KPI tiles</strong> <span class="hidehint">(click to reveal)</span><span class="txt">Four big numbers a manager reads first: 341 districts (21 states/UTs, Phase 1 only), median 33.8%, 80 districts at 40%+, and r = -0.55.</span></li>
+      <li data-k="4"><span class="num">4</span><strong>The red tile</strong> <span class="hidehint">(click to reveal)</span><span class="txt">The only red number: the call to action. 80 districts need attention first.</span></li>
+      <li data-k="5"><span class="num">5</span><strong>State bars</strong> <span class="hidehint">(click to reveal)</span><span class="txt">Mean stunting by state. Blue only for states above the median district, grey for the rest, red dashed line at the median. Twenty-one colours would make the reader hunt for meaning in each one.</span></li>
+      <li data-k="6"><span class="num">6</span><strong>Scatter</strong> <span class="hidehint">(click to reveal)</span><span class="txt">Chart 3, smaller: schooling and stunting with r in the title and the word "association".</span></li>
+      <li data-k="7"><span class="num">7</span><strong>Distribution</strong> <span class="hidehint">(click to reveal)</span><span class="txt">Chart 1's histogram in grey, with a red line at 40% and the count of districts beyond it.</span></li>
+      <li data-k="8"><span class="num">8</span><strong>Ranked table</strong> <span class="hidehint">(click to reveal)</span><span class="txt">The ten districts with the highest stunting, led by West Khasi Hills (59.0%) and Yadgir (57.6%). This names the places to visit.</span></li>
+      <li data-k="9"><span class="num">9</span><strong>Source line</strong> <span class="hidehint">(click to reveal)</span><span class="txt">Data source, licence, "Phase 1 districts only" and "survey estimates with sampling error". A dashboard is often seen without its report, so the warnings travel with it.</span></li>
+    </ol>
+  </div>
+  <details class="check"><summary>Check yourself: why are most bars grey and only some blue?</summary><p class="ans">Colour is for meaning: blue marks states above the median district, grey is context. A rainbow of 21 colours would make the reader look for a meaning in each colour and hide the one comparison that matters.</p></details>
+</section>
+
+<!-- ======================= QUIZ ======================= -->
+<section id="quiz" class="card">
+  <h2>Self-quiz: 10 questions</h2>
+  <p>Answer in your head or on paper first, then open the answer.</p>
+  <details class="q"><summary>1. The long file has 35,464 rows. Where does that number come from?</summary><p class="ans">341 districts × 104 indicators: one row for every district-indicator pair.</p></details>
+  <details class="q"><summary>2. What does <code>pivot_table(index=["State", "District"], columns="num", values="value")</code> do, in Excel words?</summary><p class="ans">It is a PivotTable: State and District in Rows, the indicator number in Columns, and the value in Values. One row per district, one column per indicator.</p></details>
+  <details class="q"><summary>3. For out-of-pocket spending the mean is Rs 4,214 and the median Rs 3,671. Which would you quote as "what a typical family pays", and why?</summary><p class="ans">The median. The distribution has a long right tail (skew 1.84) from a few expensive districts, which pulls the mean up. The median is the middle district.</p></details>
+  <details class="q"><summary>4. What changes if you write <code>bins=5</code> instead of <code>bins=20</code> in the histogram?</summary><p class="ans">Only the drawing: five wide bars instead of twenty narrow ones. The shape becomes coarser and you may miss detail such as the few districts above 55%. The data do not change.</p></details>
+  <details class="q"><summary>5. Interpret the slope -0.307 in one sentence, with units.</summary><p class="ans">Across districts, one percentage point more women with 10+ years of schooling goes with about 0.3 percentage points less stunting on average (3.1 points per 10 points).</p></details>
+  <details class="q"><summary>6. Out-of-pocket spending and stunting have r = -0.39. Should hospitals charge more to reduce stunting?</summary><p class="ans">No. Richer districts both pay more per delivery and have less stunting. The correlation comes from a common cause (income and development), not from paying.</p></details>
+  <details class="q"><summary>7. What does <code>df.groupby("state_short")["stunted_pct"].median()</code> give you?</summary><p class="ans">One number per state: the median stunting of that state's districts (21 numbers). Excel: a PivotTable with State in Rows, or a MEDIAN(IF(...)) per state.</p></details>
+  <details class="q"><summary>8. Within states r = -0.42, between state averages r = -0.65. Is this Simpson's paradox? What should a later model include?</summary><p class="ans">No, the sign does not flip. But the link is weaker within states, so part of the overall pattern is a difference between states. A model should include the state.</p></details>
+  <details class="q"><summary>9. Why does the box for Ladakh in Chart 5 tell you very little?</summary><p class="ans">Ladakh has only 2 districts. A box of two values is just those two values; the dots and the "(2)" count warn the reader.</p></details>
+  <details class="q"><summary>10. State the "one dashboard, one decision" rule and the decision this dashboard serves.</summary><p class="ans">Each dashboard should answer one decision on one page, and every panel must help answer it. Here: where should a nutrition drive start? The red tile (80 districts) and the ranked table answer it.</p></details>
+</section>
+
+<!-- ======================= GLOSSARY ======================= -->
+<section id="glossary" class="card">
+  <h2>Glossary</h2>
+  <p>Every technical word on this page, explained once, A to Z.</p>
+  <dl class="gloss">
+    <dt>agg (aggregate)</dt><dd>After a groupby, compute one or more summaries per group, e.g. size, median, mean.</dd>
+    <dt>alpha</dt><dd>How see-through a mark is: 1 = solid, 0 = invisible. Overlapping see-through dots look darker.</dd>
+    <dt>anaemia (child)</dt><dd>Too little haemoglobin in the blood; for children aged 6–59 months NFHS uses below 11.0 g/dl.</dd>
+    <dt>association</dt><dd>Two things tend to move together. It does not say that one causes the other.</dd>
+    <dt>axes (ax)</dt><dd>One chart box inside a figure, with its own x-axis (across) and y-axis (up).</dd>
+    <dt>bin</dt><dd>One interval of values in a histogram; <code>bins=20</code> makes 20 equal intervals.</dd>
+    <dt>box plot</dt><dd>A chart of a distribution: a box from Q1 to Q3, a line at the median, whiskers to the last normal values, dots for outliers.</dd>
+    <dt>causation</dt><dd>One thing changing another. A correlation alone cannot show it.</dd>
+    <dt>column</dt><dd>One variable in a table, with a name, e.g. <code>stunted_pct</code>.</dd>
+    <dt>correlation (r)</dt><dd>A number from −1 to +1 that measures how closely points follow a straight line, and in which direction. 0 means no straight-line link.</dd>
+    <dt>correlation matrix</dt><dd>A table of r for every pair of variables.</dd>
+    <dt>CSV</dt><dd>"Comma-separated values": a plain text table that Excel, LibreOffice Calc and pandas can all open.</dd>
+    <dt>dashboard</dt><dd>One page that answers one decision: big numbers on top, the main comparison, then detail.</dd>
+    <dt>DataFrame</dt><dd>pandas' table: rows, named columns and an index.</dd>
+    <dt>density curve</dt><dd>A smoothed histogram drawn as one curve; only its shape matters.</dd>
+    <dt>describe()</dt><dd>pandas' one-word summary: count, mean, std, min, quartiles and max for each number column.</dd>
+    <dt>dictionary</dt><dd>A Python list of <code>key: value</code> pairs in curly brackets, e.g. <code>{73: "stunted_pct"}</code>.</dd>
+    <dt>distribution</dt><dd>How the values of one variable are spread: where most are, how far they reach.</dd>
+    <dt>dpi</dt><dd>Dots per inch: the sharpness of a saved image.</dd>
+    <dt>EDA</dt><dd>Exploratory data analysis: looking at data with summaries and charts before any model.</dd>
+    <dt>f-string</dt><dd>Text that starts with <code>f"</code> and fills in values written in <code>{ }</code>.</dd>
+    <dt>figure (fig)</dt><dd>The whole picture, the sheet that holds one or more axes.</dd>
+    <dt>figsize</dt><dd>Width and height of a figure in inches, e.g. <code>(12, 3.6)</code>.</dd>
+    <dt>filter</dt><dd>Keep only the rows where a condition is True, like Excel's AutoFilter.</dd>
+    <dt>finding</dt><dd>A sentence with a claim, a number and a so-what or limit.</dd>
+    <dt>groupby</dt><dd>Split rows into groups (e.g. states), compute something per group, combine the answers.</dd>
+    <dt>heatmap</dt><dd>A grid of cells coloured by their value.</dd>
+    <dt>histogram</dt><dd>Bars that count how many values fall in each bin.</dd>
+    <dt>import</dt><dd>Load a library (toolbox) so you can use it; <code>as</code> gives it a nickname.</dd>
+    <dt>index</dt><dd>The row labels of a DataFrame (0, 1, 2 ... or names).</dd>
+    <dt>intercept</dt><dd>Where a straight line crosses x = 0; here 46.70.</dd>
+    <dt>IQR</dt><dd>Interquartile range: Q3 − Q1, the width of the middle half of the values.</dd>
+    <dt>KPI</dt><dd>Key performance indicator: one of the few big numbers a manager reads first.</dd>
+    <dt>library</dt><dd>A ready-made toolbox of Python code: pandas, numpy, matplotlib, seaborn.</dd>
+    <dt>list</dt><dd>An ordered collection in square brackets, e.g. <code>[1, 2, 3]</code>.</dd>
+    <dt>log scale</dt><dd>An axis where equal distances mean equal ratios (×2, ×10), not equal differences.</dd>
+    <dt>long data</dt><dd>One row per unit and variable, e.g. per district and indicator.</dd>
+    <dt>loop (for)</dt><dd>Repeat the indented lines once for each item.</dd>
+    <dt>mask</dt><dd>Blank out values (set to NaN) where a condition is True.</dd>
+    <dt>mean</dt><dd>The average: add all values and divide by how many.</dd>
+    <dt>median</dt><dd>The middle value when sorted: half are below, half above.</dd>
+    <dt>NaN</dt><dd>"Not a Number": pandas' mark for a missing value.</dd>
+    <dt>NFHS-5</dt><dd>National Family Health Survey, fifth round, 2019–21, by IIPS and the Ministry of Health and Family Welfare.</dd>
+    <dt>out-of-pocket expenditure</dt><dd>What a family pays from its own money, not covered by government or insurance; here, per delivery in a public facility.</dd>
+    <dt>outlier</dt><dd>A value far from the rest; in a box plot, beyond 1.5 × IQR from the box.</dd>
+    <dt>percentage point</dt><dd>The difference between two percentages: from 30% to 33% is 3 percentage points.</dd>
+    <dt>Phase 1</dt><dd>The first NFHS-5 release: 341 districts in 21 states and UTs.</dd>
+    <dt>pivot / pivot_table</dt><dd>Turn long data into wide data: one row per unit, one column per variable.</dd>
+    <dt>quartile (Q1, Q3)</dt><dd>The values below which 25% (Q1) and 75% (Q3) of the data lie.</dd>
+    <dt>regression line</dt><dd>The best straight line through a scatter: y = intercept + slope × x. "Best" means least squares: the squared up-down gaps between dots and line are as small as possible.</dd>
+    <dt>row</dt><dd>One record in a table; here one district.</dd>
+    <dt>savefig</dt><dd>Save a figure as an image file.</dd>
+    <dt>scatter plot</dt><dd>One dot per unit, placed by two variables.</dd>
+    <dt>Series</dt><dd>One column of a DataFrame on its own.</dd>
+    <dt>Simpson's paradox</dt><dd>A pattern in the whole data that weakens, vanishes or flips sign inside groups.</dd>
+    <dt>skewness</dt><dd>A measure of lopsidedness: near 0 symmetric, above about 1 a long right tail, negative a long left tail.</dd>
+    <dt>slope</dt><dd>How much y changes on average when x goes up by one unit; here -0.307.</dd>
+    <dt>standard deviation (std)</dt><dd>The typical distance of values from their mean.</dd>
+    <dt>strip plot</dt><dd>Every value drawn as a dot along a line, often on top of a box plot.</dd>
+    <dt>stunting</dt><dd>Low height for a child's age: a sign of long-term under-nutrition.</dd>
+    <dt>transform("mean")</dt><dd>After a groupby, give every row its own group's mean, so the result has the same length as the table.</dd>
+    <dt>transpose (.T)</dt><dd>Flip a table so rows become columns.</dd>
+    <dt>unweighted cases</dt><dd>The raw number of survey households or births behind an estimate; few cases mean an unreliable number.</dd>
+    <dt>wide data</dt><dd>One row per unit (district), one column per variable (indicator).</dd>
+    <dt>within / between</dt><dd>Within: comparing districts inside the same state. Between: comparing state averages with each other.</dd>
+  </dl>
+</section>
+
+</main>
+<footer class="wrap">
+  <p>Data: NFHS-5 district fact sheets (IIPS/MoHFW, 2019–21), compiled by Pratap Vardhan, CC BY 4.0. Phase 1 districts only. Every output, table and chart on this page comes from running <code>lab_l1_eda_dashboard.py</code> (pandas 3.1.1, seaborn 0.13.2, matplotlib 3.11.2).</p>
+  <p><a href="#top">Back to top</a></p>
+</footer>
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>
