@@ -344,3 +344,10 @@ HEAD = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<title>L
 out = HEAD + "<style>\n" + css + "</style>\n</head>\n<body>\n" + page + "\n<script>\n" + app + "</script>\n</body></html>\n"
 open(PAGE, "w", encoding="utf-8").write(out)
 print("notes:", OUT_MD, "| sections:", len(secs), "| page:", PAGE, f"{len(out)/1024:.0f} KB")
+
+# ---- explanation layers, in order: Monday pictures, key-point pictures, Tuesday code, Wednesday code, Drive links
+import subprocess
+for patch in ["patch_easy_week04.py", "patch_points_week04.py", "patch_tue_week04.py", "patch_wed_week04.py", "patch_drive_week04.py"]:
+    r = subprocess.run([sys.executable, os.path.join(C, patch), PAGE], capture_output=True, text=True, encoding="utf-8")
+    print(patch, "->", (r.stdout.strip().splitlines() or [""])[-1])
+    assert r.returncode == 0, r.stderr
