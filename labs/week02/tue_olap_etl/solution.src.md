@@ -1,327 +1,294 @@
-# Lab L1 report: OLAP three ways (pivot tables, ETL and SQL)
+# Lab L1 report: Build a data warehouse in MySQL (ETL and OLAP)
 
 Week 2 · Tuesday · Solution manual with real outputs · Saathi Bazaar (fictional data) · CO1
 
 ## How this report was made
 
-Every step of the lab manual was run on the course Python (pandas, matplotlib, SQLite). The code below is copied from the scripts in `code/`, and every output block, table and chart is pasted from that run. LibreOffice Calc gives the same numbers as the pandas lines (Calc shows them with its own layout and the label *Total Result*). All Saathi Bazaar figures are fictional; sales are in Rs lakh.
+Every step of the lab manual was run on **DB Fiddle** (www.db-fiddle.com, Database: MySQL v8, server version @@mysql_version@@), exactly as a student runs it on Route B: the setup file and the earlier steps in the Schema SQL box, the step in the Query SQL box. The SQL below is copied from `code/week02_lab.sql`, and every output table is pasted from those runs. MySQL Workbench gives the same rows; it shows DECIMAL numbers with both decimals (`2853.50` where DB Fiddle shows `2853.5`). All Saathi Bazaar figures are fictional; sales are in Rs lakh.
 
-## Part 1. The data
+## Part 1. Set up
 
-```text
-python data/make_data.py
-```
+The setup file `data/week02_raw_mysql.sql` creates the database **week02**, the three raw tables (every column VARCHAR, so nothing is converted on the way in) and head office's reference extract `ref_sales`.
 
-```text
-@@make_data_out@@
-```
+### S1. Check the four tables arrived
 
-{{EXPLAIN:make}}
+{{MYSQL:s1}}
 
-Set-up block of `step1_pivots.py`:
+{{MY:s1}}
 
-{{SETUP:step1_pivots.py}}
+{{MEANS:s1}}
 
-{{CODE:p0}}
+## Part 2. ETL in SQL: extract and the first transforms
 
-{{OUT:p0}}
+### E1. Extract: look at the three sources
 
-{{EXPLAIN:p0}}
+{{MYSQL:e1}}
 
-## Part 2. Pivot tables: roll-up and drill-down
+{{MY:e1}}
 
-### P1. Sales by state and district
+{{MEANS:e1}}
 
-Calc: Insert > Pivot Table… > Current selection; Row Fields = state, district; Data Fields = Sum - sales_lakh.
+### E2. One staging table with the same column names
 
-{{CODE:p1}}
+{{MYSQL:e2}}
 
-{{OUT:p1}}
+{{MY:e2}}
 
-{{EXPLAIN:p1}}
-
-### P2. Roll-up: district → state
-
-{{CODE:p2}}
-
-{{OUT:p2}}
-
-{{EXPLAIN:p2}}
-
-### P3. Roll-up: state → region
-
-{{CODE:p3}}
-
-{{OUT:p3}}
-
-{{EXPLAIN:p3}}
-
-### P4. Drill-down: West → state → district, by quarter
-
-{{CODE:p4}}
-
-{{OUT:p4}}
-
-{{EXPLAIN:p4}}
-
-## Part 3. Pivot tables: slice, dice and pivot
-
-### P5. Slice: October 2025
-
-{{CODE:p5}}
-
-{{OUT:p5}}
-
-{{EXPLAIN:p5}}
-
-### P6. Dice: {Maharashtra, Tamil Nadu} × {Apparel, Electronics}
-
-{{CODE:p6}}
-
-{{OUT:p6}}
-
-{{EXPLAIN:p6}}
-
-### P7. Pivot: region × category, rotated
-
-{{CODE:p7}}
-
-{{OUT:p7}}
-
-{{EXPLAIN:p7}}
-
-### P8. Chart: monthly sales by region
-
-{{CODE:p8}}
-
-{{OUT:p8}}
-
-![Monthly sales by region, Saathi Bazaar (fictional), 2025](outputs/fig_region_month.png)
-
-{{EXPLAIN:p8}}
-
-## Part 4. ETL in Python
-
-Set-up block of `step2_etl.py`:
-
-{{SETUP:step2_etl.py}}
-
-### E1. Extract
-
-{{CODE:e1}}
-
-{{OUT:e1}}
-
-{{EXPLAIN:e1}}
-
-### E2. Same column names
-
-{{CODE:e2}}
-
-{{OUT:e2}}
-
-{{EXPLAIN:e2}}
+{{MEANS:e2}}
 
 ### E3. Drop summary rows
 
-{{CODE:e3}}
+{{MYSQL:e3}}
 
-{{OUT:e3}}
+{{MY:e3}}
 
-{{EXPLAIN:e3}}
+{{MEANS:e3}}
 
-### E4. Dates
+### E4. Dates: one month key, YYYYMM
 
-{{CODE:e4}}
+{{MYSQL:e4}}
 
-{{OUT:e4}}
+{{MY:e4}}
 
-{{EXPLAIN:e4}}
+{{MEANS:e4}}
 
-### E5. Units
+### E5. Units: everything in Rs lakh
 
-{{CODE:e5}}
+{{MYSQL:e5}}
 
-{{OUT:e5}}
+{{MY:e5}}
 
-{{EXPLAIN:e5}}
+{{MEANS:e5}}
 
-### E6. Spellings
+## Part 3. ETL in SQL: spellings, duplicates, checks and the load
 
-{{CODE:e6}}
+### E6. Spellings: trim spaces, then a lookup table
 
-{{OUT:e6}}
+{{MYSQL:e6}}
 
-{{EXPLAIN:e6}}
+{{MY:e6}}
 
-### E7. Duplicates
+{{MEANS:e6}}
 
-{{CODE:e7}}
+### E7. Duplicates: keep the first copy
 
-{{OUT:e7}}
+{{MYSQL:e7}}
 
-{{EXPLAIN:e7}}
+{{MY:e7}}
+
+{{MEANS:e7}}
 
 ### E8. Checks before loading
 
-{{CODE:e8}}
+{{MYSQL:e8}}
 
-{{OUT:e8}}
+{{MY:e8}}
 
-{{EXPLAIN:e8}}
+{{MEANS:e8}}
 
 ### E9. Load the star schema
 
-{{CODE:e9}}
+{{MYSQL:e9}}
 
-{{OUT:e9}}
+{{MY:e9}}
 
-{{EXPLAIN:e9}}
+{{MEANS:e9}}
 
-Two of the dimension tables, as saved in `outputs/`:
+The keys MySQL created for the four warehouse tables (from `information_schema`, MySQL's own catalogue of tables and rules). MySQL names the CHECK `fact_sales_chk_1` and the foreign keys `fact_sales_ibfk_1` to `_3`; these names appear in its error messages:
 
-{{CSV:tue_olap_etl/outputs/dim_product.csv}}
+{{MYSQL:x_keys}}
 
-{{CSV:tue_olap_etl/outputs/dim_geography.csv}}
+{{MY:x_keys}}
 
-### E10. Reconcile with the reference file
+The geography dimension with its surrogate keys (ordered by state, then district, as E9 loaded it):
 
-{{CODE:e10}}
+{{MY:x_geo}}
 
-{{OUT:e10}}
+### E10. Reconcile with the reference extract
 
-{{EXPLAIN:e10}}
+{{MYSQL:e10}}
+
+{{MY:e10}}
+
+{{MEANS:e10}}
 
 ### E11. The data-quality log
 
-{{CODE:e11}}
+{{MYSQL:e11}}
 
-{{OUT:e11}}
+{{MY:e11}}
 
-{{EXPLAIN:e11}}
+{{MEANS:e11}}
 
-## Part 5. OLAP in SQL
-
-Set-up block of `step3_olap_sql.py`:
-
-{{SETUP:step3_olap_sql.py}}
+## Part 4. OLAP in SQL
 
 ### Q1. Roll-up to region
 
-{{CODE:q1}}
+{{MYSQL:q1}}
 
-{{OUT:q1}}
+{{MY:q1}}
 
-{{EXPLAIN:q1}}
+{{MEANS:q1}}
 
-### Q2. State rows, region subtotals and grand total
+### Q2. State rows, region subtotals and a grand total (WITH ROLLUP)
 
-{{CODE:q2}}
+{{MYSQL:q2}}
 
-{{OUT:q2}}
+{{MY:q2}}
 
-{{EXPLAIN:q2}}
+{{MEANS:q2}}
 
-### Q3. Drill-down: districts of the West
+### Q3. Drill-down: the districts of the West
 
-{{CODE:q3}}
+{{MYSQL:q3}}
 
-{{OUT:q3}}
+{{MY:q3}}
 
-{{EXPLAIN:q3}}
+{{MEANS:q3}}
 
 ### Q4. Slice: October 2025
 
-{{CODE:q4}}
+{{MYSQL:q4}}
 
-{{OUT:q4}}
+{{MY:q4}}
 
-{{EXPLAIN:q4}}
+{{MEANS:q4}}
 
-### Q5. Dice
+### Q5. Dice: two states × two categories × four quarters
 
-{{CODE:q5}}
+{{MYSQL:q5}}
 
-{{OUT:q5}}
+{{MY:q5}}
 
-{{EXPLAIN:q5}}
+{{MEANS:q5}}
 
-### Q6. Pivot as a cross-tab
+### Q6. Pivot: a region × category cross-tab
 
-{{CODE:q6}}
+{{MYSQL:q6}}
 
-{{OUT:q6}}
+{{MY:q6}}
 
-{{EXPLAIN:q6}}
+{{MEANS:q6}}
 
-### Q7. SQL against pandas
+### Q7. Shares: each region's category mix, %
 
-{{CODE:q7}}
+{{MYSQL:q7}}
 
-{{OUT:q7}}
+{{MY:q7}}
 
-{{EXPLAIN:q7}}
-
-### Q8. Chart: category mix by region
-
-{{CODE:q8}}
-
-{{OUT:q8}}
-
-![Category mix by region, Saathi Bazaar (fictional), 2025](outputs/fig_category_mix.png)
-
-{{EXPLAIN:q8}}
+{{MEANS:q7}}
 
 ## Answers to the checkpoint questions
 
-**Checkpoint 1.** The 13 extra raw rows are 12 duplicate rows in the South file (an upload that was retried) and 1 Grand Total line at the end of the East file. Part 4 removes both.
+**Checkpoint 1.** The 13 extra raw rows are 12 duplicate rows in the South file (an upload that was retried) and 1 Grand Total line at the end of the East file. E3 removes the Grand Total (1,165 → 1,164) and E7 the duplicates (1,164 → 1,152).
 
-**Checkpoint 2.** All three Total Results are @@total@@. A roll-up only changes how the total is divided (by district, by state, by region); it never adds or loses sales. If the totals differ, a filter is still switched on or a field is a Count instead of a Sum.
+**Checkpoint 2.** The three sources write dates differently, and a pattern that does not fit gives NULL instead of a date. `01/10/2025` is 1 October in India (day first) but 10 January in the American convention (month first): read the wrong way, October's sales would silently move to January. The exact pattern either reads the date correctly or gives NULL, which E8's *no missing values* check catches:
 
-**Checkpoint 3.** Maharashtra is the largest state, and inside it Mumbai Suburban is the largest district:
+{{MYSQL:err_date}}
 
-{{SQL:SELECT g.state, g.district, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key WHERE g.state = (SELECT g2.state FROM fact_sales f2 JOIN dim_geography g2 ON g2.geo_key = f2.geo_key GROUP BY g2.state ORDER BY SUM(f2.sales_lakh) DESC LIMIT 1) GROUP BY g.district ORDER BY sales_lakh DESC LIMIT 1;}}
+{{MY:err_date}}
 
-It does not mean Maharashtra is best-run. It has more districts and larger ones. To compare performance you would need sales per store, per square foot or per head of population, and costs, not just total sales.
+**Checkpoint 3.** CAST reads a number from the start of the text and stops at the first character that cannot be part of a number, the first comma. So `'3,61,000'` becomes 3, not 3,61,000 (MySQL only adds a warning):
 
-**Checkpoint 4.** Q4 (October to December) is the highest quarter for every West district. October 2025 had Diwali, when households buy clothes, electronics and gifts, and November is the wedding season. (In this fictional data the festive effect is built in; with real data you would check it, for example against the same quarter in other years.)
+{{MYSQL:x_cast}}
 
-**Checkpoint 5.** October's total is @@oct_total@@ lakh; an average month is @@total@@ ÷ 12 = @@avg_month@@ lakh, so October is about @@oct_vs_avg@@% above average.
+{{MY:x_cast}}
 
-**Checkpoint 6.** Maharashtra's share of the diced block:
+**Checkpoint 4.** Two copies of one record may be spelt differently, for example one with `TN` and one with `Tamil Nadu`. Before the spellings are fixed they do not look identical, so the duplicate check (same district, month and category) would miss them.
 
-{{SQL:SELECT g.state, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh, ROUND(100.0 * SUM(f.sales_lakh) / (SELECT SUM(f2.sales_lakh) FROM fact_sales f2 JOIN dim_geography g2 ON g2.geo_key = f2.geo_key JOIN dim_product p2 ON p2.product_key = f2.product_key WHERE g2.state IN ('Maharashtra', 'Tamil Nadu') AND p2.category IN ('Apparel', 'Electronics')), 1) AS share_pct FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key JOIN dim_product p ON p.product_key = f.product_key WHERE g.state IN ('Maharashtra', 'Tamil Nadu') AND p.category IN ('Apparel', 'Electronics') GROUP BY g.state;}}
+**Checkpoint 5.** MySQL's usual text comparison (the collation utf8mb4_0900_ai_ci) ignores capitals, so the rule for `grocery` also matches `Grocery`. Without `COLLATE utf8mb4_bin` every one of the 1,164 rows matches some category rule, and the log would claim 1,164 fixes instead of 252:
+
+{{MYSQL:err_case}}
+
+{{MY:err_case}}
+
+(The UPDATE itself would do no harm, since it writes the correct spelling, but the log would be wrong.)
+
+**Checkpoint 6.** The Grand Total row repeats the sum of all East rows. Loaded as data it would double the East region's sales (from @@reg_East@@ to twice that), and every share and ranking that includes the East would be wrong.
+
+**Checkpoint 7.** The grain is one district, one month and one product category. `PRIMARY KEY (date_key, product_key, geo_key)` makes MySQL refuse a second row for the same cell. The dimensions must be loaded first because of the three FOREIGN KEY lines: a fact may only point to a dimension row that exists. Both rules in action:
+
+{{MYSQL:err_dup}}
+
+{{MY:err_dup}}
+
+{{MYSQL:err_fk}}
+
+{{MY:err_fk}}
+
+**Checkpoint 8.** All three are @@total@@. A roll-up or a pivot only changes how the total is divided or laid out; it never adds or loses sales. If they differ, a WHERE is still filtering rows, or a JOIN has lost its ON condition.
+
+**Checkpoint 9.** October's total is @@oct_total@@ lakh; an average month is @@total@@ ÷ 12 = @@avg_month@@ lakh, so October is about @@oct_vs_avg@@% above average:
+
+{{MYSQL:c5}}
+
+{{MY:c5}}
+
+**Checkpoint 10.** One possible answer; Maharashtra is first:
+
+{{SQL:SELECT g.state, SUM(f.sales_lakh) AS sales_lakh
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+JOIN dim_date d ON d.date_key = f.date_key
+WHERE d.quarter = 'Q4'
+GROUP BY g.state
+ORDER BY sales_lakh DESC;}}
+
+**Checkpoint 11.** Maharashtra's share of the diced block:
+
+{{SQL:SELECT g.state, SUM(f.sales_lakh) AS sales_lakh,
+       ROUND(100 * SUM(f.sales_lakh) / (SELECT SUM(f2.sales_lakh)
+                                        FROM fact_sales f2
+                                        JOIN dim_geography g2 ON g2.geo_key = f2.geo_key
+                                        JOIN dim_product p2 ON p2.product_key = f2.product_key
+                                        WHERE g2.state IN ('Maharashtra', 'Tamil Nadu')
+                                          AND p2.category IN ('Apparel', 'Electronics')), 1) AS share_pct
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+JOIN dim_product p ON p.product_key = f.product_key
+WHERE g.state IN ('Maharashtra', 'Tamil Nadu')
+  AND p.category IN ('Apparel', 'Electronics')
+GROUP BY g.state
+ORDER BY g.state;}}
 
 A bigger total does not make Maharashtra "better": it has four store districts against Tamil Nadu's three, and a larger population. Divide by the number of stores (or districts served), by population, or by floor area before comparing.
 
-**Checkpoint 7.** No number changed. Only the layout changed: categories moved from the columns to the rows and regions from the rows to the columns. The Total Result is still @@total@@.
+**Checkpoint 12.** The South has the highest Electronics share (@@south_elec@@%). In the fictional data this is built in. Real reasons could be higher urban incomes (Bengaluru and Chennai), a younger workforce in IT and services, or more electronics stores per district. To test the income explanation you could add district income (or a proxy such as NFHS-5 asset ownership) as a column of dim_geography and check whether the electronics share rises with it across many districts; with only five South districts you could describe the pattern but not establish a cause.
 
-**Checkpoint 8.** The three sources write dates differently. `01/10/2025` is 1 October in India (day first) but 10 January in the American convention (month first). Without a format, pandas may guess, and a wrong guess silently moves sales to the wrong month. An exact format either parses correctly or stops with an error.
+## Common errors, with MySQL's real messages
 
-**Checkpoint 9.** After cleaning: North-West 672 rows (14 districts × 12 months × 4 categories), South 240 (5 × 48), East 240 (5 × 48), total 1,152. The South file lost its 12 duplicates (252 → 240) and the East file its Grand Total line (241 → 240).
+Each error was produced on purpose on DB Fiddle (MySQL @@mysql_version@@). Workbench shows the same message after `Error Code: nnnn.`
 
-**Checkpoint 10.** Two copies of one record may be spelt differently, for example one with `TN` and one with `Tamil Nadu`, or `home & kitchen` and `home and kitchen`. Before the spellings are fixed they do not look identical, so a duplicate check would miss them.
+{{ERRORS}}
 
-**Checkpoint 11.** The Grand Total row repeats the sum of all East rows. Loaded as data it would double the East region's sales (from @@reg_East@@ to twice that), and every share and ranking that includes the East would be wrong.
+## Optional homework: the same views as Calc pivot tables
 
-**Checkpoint 12.** The grain is one district, one month and one product category. `PRIMARY KEY (date_key, product_key, geo_key)` in `CREATE TABLE fact_sales` makes SQLite refuse a second row with the same three keys.
+The numbers below were computed from `data/district_sales_2025.csv` (the same data as `ref_sales`); LibreOffice Calc shows them with its own layout and the label *Total Result*. Compare each with its SQL query.
 
-**Checkpoint 13.** One possible answer:
+P2, roll-up to state (compare with Q2's state rows):
 
-{{SQL:SELECT g.state, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key JOIN dim_date d ON d.date_key = f.date_key WHERE d.quarter = 'Q4' GROUP BY g.state ORDER BY sales_lakh DESC;}}
+{{CSV:tue_olap_etl/outputs/p2_rollup_state.csv}}
 
-**Checkpoint 14.** SQLite has no `GROUP BY ROLLUP`, so each level of subtotal is a separate GROUP BY query, and UNION ALL stacks their results (UNION ALL keeps every row; UNION would also remove identical rows). In PostgreSQL you can write `GROUP BY ROLLUP (g.region, g.state)` and get the state rows, the region subtotals and the grand total in one query.
+P3, roll-up to region (compare with Q1):
 
-**Checkpoint 15.** The South has the highest Electronics share (@@south_elec@@%). In the fictional data this is built in. Real reasons could be higher urban incomes (Bengaluru and Chennai), a younger workforce in IT and services, or more electronics stores per district. To test the income explanation you could add district income (or a proxy such as NFHS-5 asset ownership) as a column of dim_geography and check whether the electronics share rises with it across many districts; with only five South districts you could describe the pattern but not establish a cause.
+{{CSV:tue_olap_etl/outputs/p3_rollup_region.csv}}
 
-## Common errors seen in this lab
+P4, drill-down into the West by quarter (compare with Q3):
 
-| Error | Why it happens | Fix |
-| --- | --- | --- |
-| Calc pivot shows Count instead of Sum | sales_lakh was read as text, or Calc picked Count | Check the Text Import preview; double-click the data field and choose Sum |
-| Total Result differs between pivots | A filter (month, region, state) is still active | Open each field's arrow and choose *All* |
-| `ValueError: time data ... does not match format` | Wrong date format for a source | Use the format that matches that file: `%d/%m/%Y`, `%Y-%m` or `%b-%y` |
-| `could not convert string to float: '27,20,000'` | The commas of Indian digit grouping were not removed | `.str.replace(",", "")` before `.astype(float)` |
-| AssertionError at the checks | A transform was skipped, so a spelling or a duplicate is still there | Re-run the blocks in order from E1 |
-| `UNIQUE constraint failed: fact_sales...` | Loading twice into an existing database | The script deletes `retail_star.db` before loading; run the whole E9 block |
-| SQL totals far too large | A JOIN without its ON condition | Every JOIN needs `ON dimension.key = fact.key` |
+{{CSV:tue_olap_etl/outputs/p4_drilldown_west.csv}}
+
+P5, slice: October 2025, state × category (compare with Q4):
+
+{{CSV:tue_olap_etl/outputs/p5_slice_oct2025.csv}}
+
+P6, dice (compare with Q5):
+
+{{CSV:tue_olap_etl/outputs/p6_dice.csv}}
+
+P7, pivot: region × category (compare with Q6):
+
+{{CSV:tue_olap_etl/outputs/p7a_region_by_category.csv}}
+
+![Monthly sales by region, Saathi Bazaar (fictional), 2025](outputs/fig_region_month.png)
+
+October is the peak month in all four regions; the West line sits highest because it has the most and the largest districts.

@@ -41,7 +41,7 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Activity sheet</div><h1>In-class activity: the data mining process</h1><div class="meta">Week 2 · Wednesday · 60-minute theory session with an in-class activity · Module 2 begins · CO2</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>2 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter</td></tr>
-<tr><td>Version</td><td>28 November 2026</td></tr></table>
+<tr><td>Version</td><td>14 December 2026</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul><li><a href="#aim">Aim</a></li><li><a href="#learning-outcomes">Learning outcomes</a></li><li><a href="#tools-optional-for-the-homework-steps">Tools (optional, for the homework steps)</a></li><li><a href="#background-recap">Background recap</a></li><li><a href="#task-1-searching-noise-station-3-6-minutes">Task 1. Searching noise (Station 3, 6 minutes)</a></li><li><a href="#task-2-card-sort-station-5-10-minutes">Task 2. Card sort (Station 5, 10 minutes)</a></li><li><a href="#task-3-kdd-and-crisp-dm-station-4-4-minutes">Task 3. KDD and CRISP-DM (Station 4, 4 minutes)</a></li><li><a href="#task-4-the-credit-scoring-case-station-6-9-minutes">Task 4. The credit-scoring case (Station 6, 9 minutes)</a></li><li><a href="#task-5-exit-reflection-station-7">Task 5. Exit reflection (Station 7)</a></li><li><a href="#optional-homework-run-the-numbers-yourself">Optional homework: run the numbers yourself</a></li></ul></div></section>
 <main><h2 id="aim">Aim</h2>
 <p>Understand what data mining is, why economists once used the phrase as an insult, and how a data mining project runs from the first question to deployment, using the <strong>CRISP-DM</strong> process on a real credit-scoring case.</p>
@@ -386,7 +386,7 @@ import matplotlib
 matplotlib.use(&quot;Agg&quot;)   # save charts to files; no window opens
 import matplotlib.pyplot as plt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals() else os.getcwd()  # works as a script and in Jupyter
 OUT = os.path.join(HERE, &quot;..&quot;, &quot;outputs&quot;)
 os.makedirs(OUT, exist_ok=True)
 COLS = [&quot;checking&quot;, &quot;duration_m&quot;, &quot;history&quot;, &quot;purpose&quot;, &quot;amount_dm&quot;, &quot;savings&quot;, &quot;employment&quot;, &quot;instalment_pct&quot;,
@@ -439,7 +439,7 @@ import matplotlib
 matplotlib.use(&quot;Agg&quot;)   # save charts to files; no window opens
 import matplotlib.pyplot as plt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals() else os.getcwd()  # works as a script and in Jupyter
 OUT = os.path.join(HERE, &quot;..&quot;, &quot;outputs&quot;)
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(1983)

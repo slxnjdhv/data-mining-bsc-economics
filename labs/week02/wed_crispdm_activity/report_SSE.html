@@ -41,7 +41,7 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Model answers</div><h1>Model answers: the data mining process</h1><div class="meta">Week 2 · Wednesday · In-class activity, model answers with real outputs · German Credit (UCI) and a seeded simulation · CO2</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>2 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter</td></tr>
-<tr><td>Version</td><td>28 November 2026</td></tr></table>
+<tr><td>Version</td><td>14 December 2026</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul><li><a href="#how-these-answers-were-made">How these answers were made</a></li><li><a href="#task-1-searching-noise">Task 1. Searching noise</a></li><li><a href="#task-2-card-sort">Task 2. Card sort</a></li><li><a href="#task-3-kdd-and-crisp-dm">Task 3. KDD and CRISP-DM</a></li><li><a href="#task-4-the-credit-scoring-case">Task 4. The credit-scoring case</a></li><li><a href="#task-5-exit-reflection">Task 5. Exit reflection</a></li><li><a href="#common-misconceptions">Common misconceptions</a></li></ul></div></section>
 <main><h2 id="how-these-answers-were-made">How these answers were made</h2>
 <p>The numbers in Tasks 1 and 4 come from the three scripts in <code>code/</code>, run on the course Python. The code is copied from the scripts and every output, table and chart is pasted from that run. The German Credit data is the Statlog (German Credit Data) set by Hans Hofmann (1994), UCI Machine Learning Repository, CC BY 4.0. The simulation is seeded (seed 1983), so it gives the same numbers every time; the live simulator on the website uses fresh random numbers, so its results vary a little around these.</p>
@@ -54,7 +54,7 @@ import matplotlib
 matplotlib.use(&quot;Agg&quot;)   # save charts to files; no window opens
 import matplotlib.pyplot as plt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals() else os.getcwd()  # works as a script and in Jupyter
 OUT = os.path.join(HERE, &quot;..&quot;, &quot;outputs&quot;)
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(1983)
@@ -379,7 +379,7 @@ import matplotlib
 matplotlib.use(&quot;Agg&quot;)   # save charts to files; no window opens
 import matplotlib.pyplot as plt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)) if &quot;__file__&quot; in globals() else os.getcwd()  # works as a script and in Jupyter
 OUT = os.path.join(HERE, &quot;..&quot;, &quot;outputs&quot;)
 os.makedirs(OUT, exist_ok=True)
 COLS = [&quot;checking&quot;, &quot;duration_m&quot;, &quot;history&quot;, &quot;purpose&quot;, &quot;amount_dm&quot;, &quot;savings&quot;, &quot;employment&quot;, &quot;instalment_pct&quot;,

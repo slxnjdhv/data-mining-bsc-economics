@@ -41,9 +41,9 @@ a{color:var(--sse)}
 <div class="band"><div class="kind">Notes</div><h1>Week 2 notes: data warehouses, OLAP and the data mining process</h1><div class="meta">Data Mining · B.Sc. Economics · Module 1 ends (CO1: SQL, warehouses, OLAP) · Module 2 begins (CO2: clean, explore, visualise)</div></div>
 <table><tr><td>Programme</td><td>B.Sc. Economics</td></tr><tr><td>Course</td><td>Data Mining (T3761), 3 credits</td></tr>
 <tr><td>Week</td><td>2 of 15</td></tr><tr><td>Faculty</td><td>Dr. Sulaxan Jadhav</td></tr><tr><td>Tools</td><td>Open source only: Python, pandas, scikit-learn, SQLite, LibreOffice, Jupyter</td></tr>
-<tr><td>Version</td><td>28 November 2026</td></tr></table>
+<tr><td>Version</td><td>14 December 2026</td></tr></table>
 <div class="toc"><h3>Contents</h3><ul><li><a href="#1-two-jobs-for-a-database-oltp-and-olap">1. Two jobs for a database: OLTP and OLAP</a></li><li><a href="#2-what-makes-a-data-warehouse">2. What makes a data warehouse</a></li><li><a href="#3-etl-extract-transform-load">3. ETL: extract, transform, load</a></li><li><a href="#4-dimensional-modelling-star-and-snowflake-schemas">4. Dimensional modelling: star and snowflake schemas</a></li><li><a href="#5-olap-operations-and-the-data-cube">5. OLAP operations and the data cube</a></li><li><a href="#6-warehouses-in-the-indian-economy">6. Warehouses in the Indian economy</a></li><li><a href="#7-what-data-mining-is">7. What data mining is</a></li><li><a href="#8-a-short-history-of-data-mining-in-economics">8. A short history of data mining in economics</a></li><li><a href="#9-two-meanings-of-data-mining">9. Two meanings of "data mining"</a></li><li><a href="#10-process-models-kdd-and-crisp-dm">10. Process models: KDD and CRISP-DM</a></li><li><a href="#11-case-credit-scoring-through-crisp-dm">11. Case: credit scoring through CRISP-DM</a></li><li><a href="#12-common-errors-and-how-to-avoid-them">12. Common errors and how to avoid them</a></li><li><a href="#13-glossary">13. Glossary</a></li><li><a href="#14-practice-questions">14. Practice questions</a></li><li><a href="#15-readings-and-resources">15. Readings and resources</a></li></ul></div></section>
-<main><p>These notes cover the three sessions of Week 2: Monday's lecture on data warehouses, ETL, star schemas and OLAP; Tuesday's lab, which builds the same OLAP views in LibreOffice Calc, Python and SQL; and Wednesday's lecture on what data mining is, its history in economics, and the CRISP-DM process. The retail examples use <strong>Saathi Bazaar</strong>, a <strong>fictional</strong> chain with 1,152 rows of monthly sales made by a seeded script. The credit examples use the real <strong>German Credit</strong> data (UCI Machine Learning Repository, CC BY 4.0). Every query, table and chart in these notes was produced by running the code on that data.</p>
+<main><p>These notes cover the three sessions of Week 2: Monday's lecture on data warehouses, ETL, star schemas and OLAP; Tuesday's lab, which builds the warehouse in <strong>MySQL 8</strong> (an ETL written in SQL, a star schema and OLAP queries, in MySQL Workbench or on DB Fiddle); and Wednesday's lecture on what data mining is, its history in economics, and the CRISP-DM process. The retail examples use <strong>Saathi Bazaar</strong>, a <strong>fictional</strong> chain with 1,152 rows of monthly sales made by a seeded script. The credit examples use the real <strong>German Credit</strong> data (UCI Machine Learning Repository, CC BY 4.0). Every query, table and chart in these notes was produced by running the code on that data.</p>
 <h2 id="1-two-jobs-for-a-database-oltp-and-olap">1. Two jobs for a database: OLTP and OLAP</h2>
 <h3 id="11-recording-and-analysing">1.1 Recording and analysing</h3>
 <p>Week 1's loan database recorded events as they happened: a loan is issued, a status changes. Systems like this do <strong>online transaction processing (OLTP)</strong>. A supermarket till, a bank's core banking system, IRCTC's booking system and every UPI payment app are OLTP systems.</p>
@@ -220,13 +220,14 @@ a{color:var(--sse)}
 </tr>
 </tbody>
 </table>
-<p>The data-quality log from the real run lists every fix, by source:</p>
+<p>The data-quality log from the real run (MySQL 8.4 on DB Fiddle, lab Step E11) lists every fix, by source, in the order the fixes were made:</p>
+<p>Output (14 rows):</p>
 <table>
 <thead>
 <tr>
 <th>source</th>
 <th>fix</th>
-<th>rows</th>
+<th>n_rows</th>
 </tr>
 </thead>
 <tbody>
@@ -271,14 +272,14 @@ a{color:var(--sse)}
 <td>240</td>
 </tr>
 <tr>
-<td>pos_east</td>
-<td>state spelling standardised</td>
-<td>150</td>
-</tr>
-<tr>
 <td>pos_northwest</td>
 <td>state spelling standardised</td>
 <td>336</td>
+</tr>
+<tr>
+<td>pos_south</td>
+<td>category spelling standardised</td>
+<td>252</td>
 </tr>
 <tr>
 <td>pos_south</td>
@@ -291,9 +292,9 @@ a{color:var(--sse)}
 <td>25</td>
 </tr>
 <tr>
-<td>pos_south</td>
-<td>category spelling standardised</td>
-<td>252</td>
+<td>pos_east</td>
+<td>state spelling standardised</td>
+<td>150</td>
 </tr>
 <tr>
 <td>pos_south</td>
@@ -305,7 +306,7 @@ a{color:var(--sse)}
 <h3 id="33-order-matters">3.3 Order matters</h3>
 <p>Some transforms must come before others. Duplicates are removed <strong>after</strong> spellings are fixed: before the fix, a row with <code>TN</code> and its copy with <code>Tamil Nadu</code> would not look identical. Units are converted <strong>before</strong> any totals are checked. Checks run <strong>before</strong> loading, so a bad file never reaches the warehouse.</p>
 <h3 id="34-reconciliation">3.4 Reconciliation</h3>
-<p>An ETL is accepted only when its output agrees with an independent source. Tuesday's script compares all 1,152 warehouse cells with the reference extract used in Calc: every cell matches and the totals agree (13,083.00 lakh). In a real firm the check might be against the accounts department's monthly sales figure.</p>
+<p>An ETL is accepted only when its output agrees with an independent source. Tuesday's reconciliation query (Step E10) compares all 1,152 warehouse cells with head office's reference extract: every cell matches and the totals agree (13,083.00 lakh). In a real firm the check might be against the accounts department's monthly sales figure.</p>
 <h3 id="35-etl-and-elt">3.5 ETL and ELT</h3>
 <p>Modern cloud warehouses often <strong>load first and transform inside the warehouse</strong> (ELT), because they have the computing power to do it. The data-quality ideas are exactly the same; only the place where the transform runs changes.</p>
 <h2 id="4-dimensional-modelling-star-and-snowflake-schemas">4. Dimensional modelling: star and snowflake schemas</h2>
@@ -359,16 +360,35 @@ a{color:var(--sse)}
 </tbody>
 </table>
 <h3 id="45-saathi-bazaars-star-schema">4.5 Saathi Bazaar's star schema</h3>
-<pre><code class="language-sql">CREATE TABLE dim_date(date_key INTEGER PRIMARY KEY, year INTEGER, quarter TEXT, month_num INTEGER, month_name TEXT);
-CREATE TABLE dim_product(product_key INTEGER PRIMARY KEY, category TEXT UNIQUE NOT NULL);
-CREATE TABLE dim_geography(geo_key INTEGER PRIMARY KEY, district TEXT UNIQUE NOT NULL, state TEXT NOT NULL, region TEXT NOT NULL);
-CREATE TABLE fact_sales(
-  date_key    INTEGER NOT NULL REFERENCES dim_date(date_key),
-  product_key INTEGER NOT NULL REFERENCES dim_product(product_key),
-  geo_key     INTEGER NOT NULL REFERENCES dim_geography(geo_key),
-  sales_lakh  REAL NOT NULL CHECK (sales_lakh &gt; 0),
-  PRIMARY KEY (date_key, product_key, geo_key));
+<pre><code class="language-sql">CREATE TABLE dim_date (
+  date_key    INT PRIMARY KEY,           -- 202510 = October 2025
+  year        INT NOT NULL,
+  quarter     CHAR(2) NOT NULL,
+  month_num   INT NOT NULL,
+  month_name  CHAR(3) NOT NULL
+);
+CREATE TABLE dim_product (
+  product_key INT AUTO_INCREMENT PRIMARY KEY,   -- surrogate key
+  category    VARCHAR(30) NOT NULL UNIQUE
+);
+CREATE TABLE dim_geography (
+  geo_key   INT AUTO_INCREMENT PRIMARY KEY,     -- surrogate key
+  district  VARCHAR(40) NOT NULL UNIQUE,
+  state     VARCHAR(30) NOT NULL,
+  region    VARCHAR(10) NOT NULL
+);
+CREATE TABLE fact_sales (
+  date_key     INT NOT NULL,
+  product_key  INT NOT NULL,
+  geo_key      INT NOT NULL,
+  sales_lakh   DECIMAL(10,2) NOT NULL CHECK (sales_lakh &gt; 0),   -- the measure
+  PRIMARY KEY (date_key, product_key, geo_key),                 -- the grain
+  FOREIGN KEY (date_key)    REFERENCES dim_date(date_key),
+  FOREIGN KEY (product_key) REFERENCES dim_product(product_key),
+  FOREIGN KEY (geo_key)     REFERENCES dim_geography(geo_key)
+);
 </code></pre>
+<p>The foreign keys are written on their own lines at the end: MySQL ignores <code>REFERENCES</code> written inside a column line.</p>
 <p>The primary key of the fact table is the grain: the database refuses a second row for the same month, category and district. The size of each table:</p>
 <pre><code class="language-sql">SELECT 'dim_date' AS table_name, COUNT(*) AS n_rows FROM dim_date
 UNION ALL SELECT 'dim_product', COUNT(*) FROM dim_product
@@ -430,7 +450,7 @@ ORDER BY g.region;
 </tr>
 <tr>
 <td>North</td>
-<td>2853.50</td>
+<td>2853.5</td>
 </tr>
 <tr>
 <td>South</td>
@@ -501,11 +521,11 @@ ORDER BY sales_lakh DESC;
 <h3 id="54-slice">5.4 Slice</h3>
 <p>A <strong>slice</strong> fixes one dimension at one value. Here, time = October 2025:</p>
 <pre><code class="language-sql">SELECT p.category, ROUND(SUM(f.sales_lakh), 2) AS oct_sales_lakh,
-       ROUND(SUM(f.sales_lakh) / (SELECT SUM(f2.sales_lakh) / 12 FROM fact_sales f2 WHERE f2.product_key = f.product_key) * 100 - 100, 1) AS pct_above_avg_month
+       ROUND(100 * SUM(f.sales_lakh) / (SELECT SUM(f2.sales_lakh) / 12 FROM fact_sales f2 WHERE f2.product_key = p.product_key) - 100, 1) AS pct_above_avg_month
 FROM fact_sales f
 JOIN dim_product p ON p.product_key = f.product_key
 WHERE f.date_key = 202510
-GROUP BY p.category
+GROUP BY p.product_key, p.category
 ORDER BY pct_above_avg_month DESC;
 </code></pre>
 <p>Output (4 rows):</p>
@@ -521,22 +541,22 @@ ORDER BY pct_above_avg_month DESC;
 <tr>
 <td>Electronics</td>
 <td>425.75</td>
-<td>55.60</td>
+<td>55.6</td>
 </tr>
 <tr>
 <td>Apparel</td>
 <td>294.11</td>
-<td>44.30</td>
+<td>44.3</td>
 </tr>
 <tr>
 <td>Home &amp; Kitchen</td>
 <td>195.58</td>
-<td>40.00</td>
+<td>40.0</td>
 </tr>
 <tr>
 <td>Grocery</td>
 <td>527.49</td>
-<td>11.50</td>
+<td>11.5</td>
 </tr>
 </tbody>
 </table>
@@ -575,18 +595,18 @@ GROUP BY g.state, p.category;
 <td>553.47</td>
 </tr>
 <tr>
+<td>Tamil Nadu</td>
+<td>Apparel</td>
+<td>66.57</td>
+<td>102.48</td>
+<td>323.2</td>
+</tr>
+<tr>
 <td>Maharashtra</td>
 <td>Electronics</td>
 <td>157.69</td>
 <td>224.63</td>
 <td>747.03</td>
-</tr>
-<tr>
-<td>Tamil Nadu</td>
-<td>Apparel</td>
-<td>66.57</td>
-<td>102.48</td>
-<td>323.20</td>
 </tr>
 <tr>
 <td>Tamil Nadu</td>
@@ -626,7 +646,7 @@ GROUP BY p.category;
 <td>363.57</td>
 <td>597.55</td>
 <td>576.85</td>
-<td>907.70</td>
+<td>907.7</td>
 </tr>
 <tr>
 <td>Electronics</td>
@@ -651,54 +671,192 @@ GROUP BY p.category;
 </tr>
 </tbody>
 </table>
-<h3 id="57-subtotals-without-rollup">5.7 Subtotals without ROLLUP</h3>
-<p>Large warehouse databases (PostgreSQL, Oracle, SQL Server) support <code>GROUP BY ROLLUP (region, state)</code>, which adds subtotal rows. SQLite does not, so each level is written as its own query and the results are stacked with <code>UNION ALL</code>. Tuesday's query Q2 does this for state rows, region subtotals and a grand total (see the lab report).</p>
-<h3 id="58-one-operation-three-tools">5.8 One operation, three tools</h3>
+<h3 id="57-subtotals-with-rollup">5.7 Subtotals with ROLLUP</h3>
+<p><code>WITH ROLLUP</code> after a GROUP BY adds a subtotal row for each group of the first column and a grand total at the end. <code>GROUPING(column)</code> is 1 on the rows where that column has been added up, so <code>IF(GROUPING(g.state), '(all states)', g.state)</code> labels them:</p>
+<pre><code class="language-sql">SELECT IF(GROUPING(g.region), '(all regions)', g.region) AS region,
+       IF(GROUPING(g.state),  '(all states)',  g.state)  AS state,
+       SUM(f.sales_lakh) AS sales_lakh
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+GROUP BY g.region, g.state WITH ROLLUP;
+</code></pre>
+<p>Output (13 rows):</p>
+<table>
+<thead>
+<tr>
+<th>region</th>
+<th>state</th>
+<th>sales_lakh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>East</td>
+<td>Odisha</td>
+<td>670.53</td>
+</tr>
+<tr>
+<td>East</td>
+<td>West Bengal</td>
+<td>1312.05</td>
+</tr>
+<tr>
+<td>East</td>
+<td>(all states)</td>
+<td>1982.58</td>
+</tr>
+<tr>
+<td>North</td>
+<td>Punjab</td>
+<td>1125.42</td>
+</tr>
+<tr>
+<td>North</td>
+<td>Uttar Pradesh</td>
+<td>1728.08</td>
+</tr>
+<tr>
+<td>North</td>
+<td>(all states)</td>
+<td>2853.5</td>
+</tr>
+<tr>
+<td>South</td>
+<td>Karnataka</td>
+<td>1480.87</td>
+</tr>
+<tr>
+<td>South</td>
+<td>Tamil Nadu</td>
+<td>1849.77</td>
+</tr>
+<tr>
+<td>South</td>
+<td>(all states)</td>
+<td>3330.64</td>
+</tr>
+<tr>
+<td>West</td>
+<td>Gujarat</td>
+<td>1930.41</td>
+</tr>
+<tr>
+<td>West</td>
+<td>Maharashtra</td>
+<td>2985.87</td>
+</tr>
+<tr>
+<td>West</td>
+<td>(all states)</td>
+<td>4916.28</td>
+</tr>
+<tr>
+<td>(all regions)</td>
+<td>(all states)</td>
+<td>13083.0</td>
+</tr>
+</tbody>
+</table>
+<p>MySQL writes <code>GROUP BY a, b WITH ROLLUP</code>; PostgreSQL, Oracle and SQL Server write <code>GROUP BY ROLLUP (a, b)</code>. Some small databases (SQLite) have neither, and you would stack one GROUP BY per level with <code>UNION ALL</code>.</p>
+<h3 id="58-one-operation-two-tools">5.8 One operation, two tools</h3>
 <table>
 <thead>
 <tr>
 <th>Operation</th>
 <th>LibreOffice Calc pivot table</th>
-<th>pandas</th>
-<th>SQL</th>
+<th>SQL (MySQL)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Roll-up</td>
 <td>Remove the finer field from Row Fields</td>
-<td><code>pivot_table(index="region")</code></td>
 <td><code>GROUP BY g.region</code></td>
+</tr>
+<tr>
+<td>Subtotals</td>
+<td>Total rows ticked in Options</td>
+<td><code>GROUP BY g.region, g.state WITH ROLLUP</code></td>
 </tr>
 <tr>
 <td>Drill-down</td>
 <td>Add a finer field to Row Fields</td>
-<td><code>index=["state", "district"]</code></td>
-<td><code>GROUP BY g.state, g.district</code></td>
+<td><code>GROUP BY g.state, g.district</code> with <code>WHERE g.region = 'West'</code></td>
 </tr>
 <tr>
 <td>Slice</td>
 <td>Put the field in Filters and pick one value</td>
-<td><code>df[df.month == "2025-10"]</code></td>
 <td><code>WHERE d.date_key = 202510</code></td>
 </tr>
 <tr>
 <td>Dice</td>
 <td>Tick some items in two field buttons</td>
-<td><code>df[df.state.isin(...) &amp; df.category.isin(...)]</code></td>
 <td><code>WHERE ... IN (...) AND ... IN (...)</code></td>
 </tr>
 <tr>
 <td>Pivot</td>
 <td>Swap Row and Column Fields</td>
-<td>swap <code>index</code> and <code>columns</code></td>
 <td><code>SUM(CASE WHEN ...)</code> cross-tab</td>
 </tr>
 </tbody>
 </table>
 <p><img alt="Monthly sales by region, Saathi Bazaar (fictional), 2025" src="../labs/week02/tue_olap_etl/outputs/fig_region_month.png" /></p>
-<p><img alt="Category mix by region, Saathi Bazaar (fictional), 2025" src="../labs/week02/tue_olap_etl/outputs/fig_category_mix.png" /></p>
-<p>The first chart is a drill-down on time (months) with geography rolled up to regions. The second shows shares: the East has the highest grocery share (47.7%) and the South the highest electronics share (28.7%). Shares make regions of different sizes comparable.</p>
+<p>The chart is a drill-down on time (months) with geography rolled up to regions. Shares by category come from the lab's query Q7:</p>
+<p><strong>Look at the result</strong> (Workbench: an editor tab · DB Fiddle: the Query SQL box)</p>
+<pre><code class="language-sql">SELECT g.region,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Apparel'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS apparel_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Electronics'    THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS electronics_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Grocery'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS grocery_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Home &amp; Kitchen' THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS home_kitchen_pct
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY g.region
+ORDER BY g.region;
+</code></pre>
+<p>Output (4 rows):</p>
+<table>
+<thead>
+<tr>
+<th>region</th>
+<th>apparel_pct</th>
+<th>electronics_pct</th>
+<th>grocery_pct</th>
+<th>home_kitchen_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>East</td>
+<td>18.3</td>
+<td>20.8</td>
+<td>47.7</td>
+<td>13.2</td>
+</tr>
+<tr>
+<td>North</td>
+<td>20.9</td>
+<td>24.1</td>
+<td>42.2</td>
+<td>12.7</td>
+</tr>
+<tr>
+<td>South</td>
+<td>17.3</td>
+<td>28.7</td>
+<td>41.6</td>
+<td>12.4</td>
+</tr>
+<tr>
+<td>West</td>
+<td>18.5</td>
+<td>25.0</td>
+<td>43.6</td>
+<td>13.0</td>
+</tr>
+</tbody>
+</table>
+<p>The table shows shares: the East has the highest grocery share (47.7%) and the South the highest electronics share (28.7%). Shares make regions of different sizes comparable.</p>
 <h2 id="6-warehouses-in-the-indian-economy">6. Warehouses in the Indian economy</h2>
 <table>
 <thead>
@@ -1154,6 +1312,14 @@ GROUP BY p.category;
 <td>Extract, load, then transform inside the warehouse</td>
 </tr>
 <tr>
+<td>Staging table</td>
+<td>A working table where data is cleaned before it is loaded</td>
+</tr>
+<tr>
+<td>Lookup table</td>
+<td>A small table of wrong → correct spellings (or codes → names), written once and reused</td>
+</tr>
+<tr>
 <td>Reconciliation</td>
 <td>Checking the warehouse against an independent source</td>
 </tr>
@@ -1196,6 +1362,10 @@ GROUP BY p.category;
 <tr>
 <td>Roll-up / drill-down</td>
 <td>Move up / down a hierarchy</td>
+</tr>
+<tr>
+<td>WITH ROLLUP</td>
+<td>MySQL's way to add subtotal and grand-total rows to a GROUP BY</td>
 </tr>
 <tr>
 <td>Slice / dice</td>

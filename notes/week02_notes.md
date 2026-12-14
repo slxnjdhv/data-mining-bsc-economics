@@ -2,7 +2,7 @@
 
 Data Mining · B.Sc. Economics · Module 1 ends (CO1: SQL, warehouses, OLAP) · Module 2 begins (CO2: clean, explore, visualise)
 
-These notes cover the three sessions of Week 2: Monday's lecture on data warehouses, ETL, star schemas and OLAP; Tuesday's lab, which builds the same OLAP views in LibreOffice Calc, Python and SQL; and Wednesday's lecture on what data mining is, its history in economics, and the CRISP-DM process. The retail examples use **Saathi Bazaar**, a **fictional** chain with 1,152 rows of monthly sales made by a seeded script. The credit examples use the real **German Credit** data (UCI Machine Learning Repository, CC BY 4.0). Every query, table and chart in these notes was produced by running the code on that data.
+These notes cover the three sessions of Week 2: Monday's lecture on data warehouses, ETL, star schemas and OLAP; Tuesday's lab, which builds the warehouse in **MySQL 8** (an ETL written in SQL, a star schema and OLAP queries, in MySQL Workbench or on DB Fiddle); and Wednesday's lecture on what data mining is, its history in economics, and the CRISP-DM process. The retail examples use **Saathi Bazaar**, a **fictional** chain with 1,152 rows of monthly sales made by a seeded script. The credit examples use the real **German Credit** data (UCI Machine Learning Repository, CC BY 4.0). Every query, table and chart in these notes was produced by running the code on that data.
 
 ## 1. Two jobs for a database: OLTP and OLAP
 
@@ -76,9 +76,11 @@ Tuesday's lab extracts three regional exports of Saathi Bazaar and transforms th
 | Spelling variants and old names | Maharastra, U.P., TN, W. Bengal, Orissa, Bangalore Urban | Lookup tables: Maharashtra, Uttar Pradesh, Tamil Nadu, West Bengal, Odisha, Bengaluru Urban |
 | Duplicates | 12 South rows sent twice | Drop repeats of the key (district, month, category) |
 
-The data-quality log from the real run lists every fix, by source:
+The data-quality log from the real run (MySQL 8.4 on DB Fiddle, lab Step E11) lists every fix, by source, in the order the fixes were made:
 
-| source | fix | rows |
+Output (14 rows):
+
+| source | fix | n_rows |
 | --- | --- | --- |
 | pos_east | Grand Total row removed | 1 |
 | pos_northwest | date converted to YYYYMM key | 672 |
@@ -88,11 +90,11 @@ The data-quality log from the real run lists every fix, by source:
 | pos_east | Indian digit grouping removed; rupees divided by 1,00,000 | 240 |
 | pos_northwest | spaces trimmed from state | 72 |
 | pos_east | spaces trimmed from district | 240 |
-| pos_east | state spelling standardised | 150 |
 | pos_northwest | state spelling standardised | 336 |
+| pos_south | category spelling standardised | 252 |
 | pos_south | state spelling standardised | 169 |
 | pos_south | district spelling standardised | 25 |
-| pos_south | category spelling standardised | 252 |
+| pos_east | state spelling standardised | 150 |
 | pos_south | duplicate row removed | 12 |
 
 
@@ -102,7 +104,7 @@ Some transforms must come before others. Duplicates are removed **after** spelli
 
 ### 3.4 Reconciliation
 
-An ETL is accepted only when its output agrees with an independent source. Tuesday's script compares all 1,152 warehouse cells with the reference extract used in Calc: every cell matches and the totals agree (13,083.00 lakh). In a real firm the check might be against the accounts department's monthly sales figure.
+An ETL is accepted only when its output agrees with an independent source. Tuesday's reconciliation query (Step E10) compares all 1,152 warehouse cells with head office's reference extract: every cell matches and the totals agree (13,083.00 lakh). In a real firm the check might be against the accounts department's monthly sales figure.
 
 ### 3.5 ETL and ELT
 
@@ -142,16 +144,36 @@ The warehouse gives each dimension row its own integer key, a **surrogate key** 
 ### 4.5 Saathi Bazaar's star schema
 
 ```sql
-CREATE TABLE dim_date(date_key INTEGER PRIMARY KEY, year INTEGER, quarter TEXT, month_num INTEGER, month_name TEXT);
-CREATE TABLE dim_product(product_key INTEGER PRIMARY KEY, category TEXT UNIQUE NOT NULL);
-CREATE TABLE dim_geography(geo_key INTEGER PRIMARY KEY, district TEXT UNIQUE NOT NULL, state TEXT NOT NULL, region TEXT NOT NULL);
-CREATE TABLE fact_sales(
-  date_key    INTEGER NOT NULL REFERENCES dim_date(date_key),
-  product_key INTEGER NOT NULL REFERENCES dim_product(product_key),
-  geo_key     INTEGER NOT NULL REFERENCES dim_geography(geo_key),
-  sales_lakh  REAL NOT NULL CHECK (sales_lakh > 0),
-  PRIMARY KEY (date_key, product_key, geo_key));
+CREATE TABLE dim_date (
+  date_key    INT PRIMARY KEY,           -- 202510 = October 2025
+  year        INT NOT NULL,
+  quarter     CHAR(2) NOT NULL,
+  month_num   INT NOT NULL,
+  month_name  CHAR(3) NOT NULL
+);
+CREATE TABLE dim_product (
+  product_key INT AUTO_INCREMENT PRIMARY KEY,   -- surrogate key
+  category    VARCHAR(30) NOT NULL UNIQUE
+);
+CREATE TABLE dim_geography (
+  geo_key   INT AUTO_INCREMENT PRIMARY KEY,     -- surrogate key
+  district  VARCHAR(40) NOT NULL UNIQUE,
+  state     VARCHAR(30) NOT NULL,
+  region    VARCHAR(10) NOT NULL
+);
+CREATE TABLE fact_sales (
+  date_key     INT NOT NULL,
+  product_key  INT NOT NULL,
+  geo_key      INT NOT NULL,
+  sales_lakh   DECIMAL(10,2) NOT NULL CHECK (sales_lakh > 0),   -- the measure
+  PRIMARY KEY (date_key, product_key, geo_key),                 -- the grain
+  FOREIGN KEY (date_key)    REFERENCES dim_date(date_key),
+  FOREIGN KEY (product_key) REFERENCES dim_product(product_key),
+  FOREIGN KEY (geo_key)     REFERENCES dim_geography(geo_key)
+);
 ```
+
+The foreign keys are written on their own lines at the end: MySQL ignores `REFERENCES` written inside a column line.
 
 The primary key of the fact table is the grain: the database refuses a second row for the same month, category and district. The size of each table:
 
@@ -199,7 +221,7 @@ Output (4 rows):
 | region | sales_lakh |
 | --- | --- |
 | East | 1982.58 |
-| North | 2853.50 |
+| North | 2853.5 |
 | South | 3330.64 |
 | West | 4916.28 |
 
@@ -236,11 +258,11 @@ A **slice** fixes one dimension at one value. Here, time = October 2025:
 
 ```sql
 SELECT p.category, ROUND(SUM(f.sales_lakh), 2) AS oct_sales_lakh,
-       ROUND(SUM(f.sales_lakh) / (SELECT SUM(f2.sales_lakh) / 12 FROM fact_sales f2 WHERE f2.product_key = f.product_key) * 100 - 100, 1) AS pct_above_avg_month
+       ROUND(100 * SUM(f.sales_lakh) / (SELECT SUM(f2.sales_lakh) / 12 FROM fact_sales f2 WHERE f2.product_key = p.product_key) - 100, 1) AS pct_above_avg_month
 FROM fact_sales f
 JOIN dim_product p ON p.product_key = f.product_key
 WHERE f.date_key = 202510
-GROUP BY p.category
+GROUP BY p.product_key, p.category
 ORDER BY pct_above_avg_month DESC;
 ```
 
@@ -248,10 +270,10 @@ Output (4 rows):
 
 | category | oct_sales_lakh | pct_above_avg_month |
 | --- | --- | --- |
-| Electronics | 425.75 | 55.60 |
-| Apparel | 294.11 | 44.30 |
-| Home & Kitchen | 195.58 | 40.00 |
-| Grocery | 527.49 | 11.50 |
+| Electronics | 425.75 | 55.6 |
+| Apparel | 294.11 | 44.3 |
+| Home & Kitchen | 195.58 | 40.0 |
+| Grocery | 527.49 | 11.5 |
 
 
 October's total is 1,442.93 lakh, about 32% above an average month (1,090.25). Electronics and apparel rise most in the Diwali month, as built into the fictional data.
@@ -279,8 +301,8 @@ Output (4 rows):
 | state | category | q1 | q4 | year_total |
 | --- | --- | --- | --- | --- |
 | Maharashtra | Apparel | 113.57 | 176.58 | 553.47 |
+| Tamil Nadu | Apparel | 66.57 | 102.48 | 323.2 |
 | Maharashtra | Electronics | 157.69 | 224.63 | 747.03 |
-| Tamil Nadu | Apparel | 66.57 | 102.48 | 323.20 |
 | Tamil Nadu | Electronics | 111.63 | 159.14 | 530.16 |
 
 
@@ -304,31 +326,87 @@ Output (4 rows):
 
 | category | east | north | south | west |
 | --- | --- | --- | --- | --- |
-| Apparel | 363.57 | 597.55 | 576.85 | 907.70 |
+| Apparel | 363.57 | 597.55 | 576.85 | 907.7 |
 | Electronics | 412.07 | 687.67 | 955.75 | 1227.18 |
 | Grocery | 945.15 | 1205.29 | 1385.71 | 2142.67 |
 | Home & Kitchen | 261.79 | 362.99 | 412.33 | 638.73 |
 
 
-### 5.7 Subtotals without ROLLUP
+### 5.7 Subtotals with ROLLUP
 
-Large warehouse databases (PostgreSQL, Oracle, SQL Server) support `GROUP BY ROLLUP (region, state)`, which adds subtotal rows. SQLite does not, so each level is written as its own query and the results are stacked with `UNION ALL`. Tuesday's query Q2 does this for state rows, region subtotals and a grand total (see the lab report).
+`WITH ROLLUP` after a GROUP BY adds a subtotal row for each group of the first column and a grand total at the end. `GROUPING(column)` is 1 on the rows where that column has been added up, so `IF(GROUPING(g.state), '(all states)', g.state)` labels them:
 
-### 5.8 One operation, three tools
+```sql
+SELECT IF(GROUPING(g.region), '(all regions)', g.region) AS region,
+       IF(GROUPING(g.state),  '(all states)',  g.state)  AS state,
+       SUM(f.sales_lakh) AS sales_lakh
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+GROUP BY g.region, g.state WITH ROLLUP;
+```
 
-| Operation | LibreOffice Calc pivot table | pandas | SQL |
-| --- | --- | --- | --- |
-| Roll-up | Remove the finer field from Row Fields | `pivot_table(index="region")` | `GROUP BY g.region` |
-| Drill-down | Add a finer field to Row Fields | `index=["state", "district"]` | `GROUP BY g.state, g.district` |
-| Slice | Put the field in Filters and pick one value | `df[df.month == "2025-10"]` | `WHERE d.date_key = 202510` |
-| Dice | Tick some items in two field buttons | `df[df.state.isin(...) & df.category.isin(...)]` | `WHERE ... IN (...) AND ... IN (...)` |
-| Pivot | Swap Row and Column Fields | swap `index` and `columns` | `SUM(CASE WHEN ...)` cross-tab |
+Output (13 rows):
+
+| region | state | sales_lakh |
+| --- | --- | --- |
+| East | Odisha | 670.53 |
+| East | West Bengal | 1312.05 |
+| East | (all states) | 1982.58 |
+| North | Punjab | 1125.42 |
+| North | Uttar Pradesh | 1728.08 |
+| North | (all states) | 2853.5 |
+| South | Karnataka | 1480.87 |
+| South | Tamil Nadu | 1849.77 |
+| South | (all states) | 3330.64 |
+| West | Gujarat | 1930.41 |
+| West | Maharashtra | 2985.87 |
+| West | (all states) | 4916.28 |
+| (all regions) | (all states) | 13083.0 |
+
+
+MySQL writes `GROUP BY a, b WITH ROLLUP`; PostgreSQL, Oracle and SQL Server write `GROUP BY ROLLUP (a, b)`. Some small databases (SQLite) have neither, and you would stack one GROUP BY per level with `UNION ALL`.
+
+### 5.8 One operation, two tools
+
+| Operation | LibreOffice Calc pivot table | SQL (MySQL) |
+| --- | --- | --- |
+| Roll-up | Remove the finer field from Row Fields | `GROUP BY g.region` |
+| Subtotals | Total rows ticked in Options | `GROUP BY g.region, g.state WITH ROLLUP` |
+| Drill-down | Add a finer field to Row Fields | `GROUP BY g.state, g.district` with `WHERE g.region = 'West'` |
+| Slice | Put the field in Filters and pick one value | `WHERE d.date_key = 202510` |
+| Dice | Tick some items in two field buttons | `WHERE ... IN (...) AND ... IN (...)` |
+| Pivot | Swap Row and Column Fields | `SUM(CASE WHEN ...)` cross-tab |
 
 ![Monthly sales by region, Saathi Bazaar (fictional), 2025](../labs/week02/tue_olap_etl/outputs/fig_region_month.png)
 
-![Category mix by region, Saathi Bazaar (fictional), 2025](../labs/week02/tue_olap_etl/outputs/fig_category_mix.png)
+The chart is a drill-down on time (months) with geography rolled up to regions. Shares by category come from the lab's query Q7:
 
-The first chart is a drill-down on time (months) with geography rolled up to regions. The second shows shares: the East has the highest grocery share (47.7%) and the South the highest electronics share (28.7%). Shares make regions of different sizes comparable.
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT g.region,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Apparel'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS apparel_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Electronics'    THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS electronics_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Grocery'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS grocery_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Home & Kitchen' THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS home_kitchen_pct
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY g.region
+ORDER BY g.region;
+```
+
+Output (4 rows):
+
+| region | apparel_pct | electronics_pct | grocery_pct | home_kitchen_pct |
+| --- | --- | --- | --- | --- |
+| East | 18.3 | 20.8 | 47.7 | 13.2 |
+| North | 20.9 | 24.1 | 42.2 | 12.7 |
+| South | 17.3 | 28.7 | 41.6 | 12.4 |
+| West | 18.5 | 25.0 | 43.6 | 13.0 |
+
+
+The table shows shares: the East has the highest grocery share (47.7%) and the South the highest electronics share (28.7%). Shares make regions of different sizes comparable.
 
 ## 6. Warehouses in the Indian economy
 
@@ -509,6 +587,8 @@ This is a pattern, not a cause: an overdrawn account (A11) is a sign of other th
 | Data mart | A smaller warehouse for one subject or department |
 | ETL | Extract, transform, load: how data gets into the warehouse |
 | ELT | Extract, load, then transform inside the warehouse |
+| Staging table | A working table where data is cleaned before it is loaded |
+| Lookup table | A small table of wrong → correct spellings (or codes → names), written once and reused |
 | Reconciliation | Checking the warehouse against an independent source |
 | Fact table | The central table of measures and dimension keys |
 | Measure | A number in the fact table that you add up |
@@ -520,6 +600,7 @@ This is a pattern, not a cause: an overdrawn account (A11) is a sign of other th
 | Snowflake schema | A star schema whose dimensions are normalised into chains of tables |
 | Data cube | The fact table seen as a block of totals with one axis per dimension |
 | Roll-up / drill-down | Move up / down a hierarchy |
+| WITH ROLLUP | MySQL's way to add subtotal and grand-total rows to a GROUP BY |
 | Slice / dice | Fix one value of one dimension / keep a sub-block on two or more dimensions |
 | Pivot | Swap rows and columns |
 | Data mining | Finding useful patterns in large data; one step of KDD |

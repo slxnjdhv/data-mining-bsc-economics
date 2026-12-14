@@ -28,35 +28,11 @@ function hlSql(s){
 function agg(keep, key){ const m = new Map(); FACT.forEach(f=>{ if (!keep(f)) return; const k = key(f); m.set(k, (m.get(k)||0) + f[3]); }); return m; }
 const TOTAL = FACT.reduce((a,f)=>a+f[3], 0);
 
-/* ---------------- SQLite (sql.js) with the star schema ---------------- */
-let db = null; const waiters = [];
-function withDb(fn){ if (db) fn(db); else waiters.push(fn); }
-function starSQL(){
-  let s = `CREATE TABLE dim_date(date_key INTEGER PRIMARY KEY, year INTEGER, quarter TEXT, month_num INTEGER, month_name TEXT);
-CREATE TABLE dim_product(product_key INTEGER PRIMARY KEY, category TEXT UNIQUE NOT NULL);
-CREATE TABLE dim_geography(geo_key INTEGER PRIMARY KEY, district TEXT UNIQUE NOT NULL, state TEXT NOT NULL, region TEXT NOT NULL);
-CREATE TABLE fact_sales(date_key INTEGER NOT NULL, product_key INTEGER NOT NULL, geo_key INTEGER NOT NULL, sales_lakh REAL NOT NULL, PRIMARY KEY(date_key, product_key, geo_key));\n`;
-  const q = v => `'${String(v).replace(/'/g,"''")}'`;
-  DATA.months.forEach((m,i)=>{ s += `INSERT INTO dim_date VALUES(${m.replace("-","")},2025,'Q${Math.floor(i/3)+1}',${i+1},'${MONTHN[i]}');\n`; });
-  CATS.forEach((c,i)=>{ s += `INSERT INTO dim_product VALUES(${i+1},${q(c)});\n`; });
-  GEO.forEach((g,i)=>{ s += `INSERT INTO dim_geography VALUES(${i+1},${q(g[0])},${q(g[1])},${q(g[2])});\n`; });
-  s += "INSERT INTO fact_sales VALUES" + FACT.map(f=>`(${DATA.months[f[1]].replace("-","")},${f[2]+1},${f[0]+1},${f[3]})`).join(",") + ";";
-  return s;
-}
-(function loadEngine(){
-  const s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/sql-asm.js";
-  s.onload = () => { window.initSqlJs({}).then(SQL => { db = new SQL.Database(); db.exec(starSQL());
-      $("#sqlStatus").textContent = "SQLite is ready: the star schema has " + FACT.length + " fact rows."; waiters.splice(0).forEach(f=>f(db)); })
-    .catch(() => { $("#sqlStatus").textContent = "SQLite could not start. Open the expected outputs instead."; }); };
-  s.onerror = () => { $("#sqlStatus").textContent = "SQLite could not load (offline?). Use step3_olap_sql.py on the lab PC, or open the expected outputs."; };
-  document.head.appendChild(s);
-})();
-
 /* ---------------- days, nav and class timer ---------------- */
-const DAYS = ["mon","tue","wed","notes"]; let curDay = "mon"; const nav = $("#nav"); let plan = [];
+const DAYS = ["mon","tue","steps","wed","notes"]; let curDay = "mon"; const nav = $("#nav"); let plan = [];
 const SHORT = {s1:"OLTP/OLAP",s2:"Warehouse",s3:"ETL",s4:"Star schema",s5:"OLAP cube",s6:"India",s7:"Exit ticket",
-  t1:"Set up",t2:"Roll-up",t3:"Slice & dice",t4:"ETL",t5:"SQL",t6:"Hand in",
+  t1:"Set up",t2:"ETL: clean",t3:"ETL: load",t4:"OLAP",t5:"Hand in",
+  x0:"Two routes",x1:"Set up",x2:"ETL: clean",x3:"ETL: load",x4:"OLAP",x9:"Errors",
   w1:"Data mining",w2:"History",w3:"Insult?",w4:"KDD/CRISP-DM",w5:"Sorting",w6:"Credit case",w7:"Exit ticket"};
 const timers = Object.assign({mon:0,tue:0,wed:0}, store.get("w2-timers", {})); let tStart = null, tInt = null;
 function buildNav(){ nav.innerHTML = ""; plan = []; let acc = 0;
@@ -454,22 +430,19 @@ quiz($("#exitQ"), EXIT, ans=>{ const n=ans.filter(a=>a!==null).length, s=ans.fil
   $("#exitScore").className = n===EXIT.length ? (s>=5?"msg good":"msg bad") : "msg info";
   $("#exitScore").textContent = n===EXIT.length ? `${s} of 6 correct.` + (s>=5?" You are ready for Tuesday's lab.":" Revisit Stations 3 to 5 and try the cube again.") : `${n} of 6 answered.`; });
 
-/* ---------------- Tuesday: SQL steps ---------------- */
-const QT = {q1:"Q1 · Roll-up to region (the star join)", q2:"Q2 · State rows, region subtotals and a grand total (UNION ALL)", q3:"Q3 · Drill-down: districts of the West", q4:"Q4 · Slice: October 2025", q5:"Q5 · Dice: two states × two categories × quarters", q6:"Q6 · Pivot: a region × category cross-tab"};
-Object.keys(QT).forEach((k,i)=>{ const c = document.createElement("div"); c.className = "step-card"; const sql = DATA.sql[k]; const ex = DATA.expect[k];
-  c.innerHTML = `<div class="sh"><span class="n">Step ${i+1}</span><h3>${esc(QT[k])}</h3></div>
-    <textarea spellcheck="false" aria-label="SQL for ${k}" style="min-height:${Math.min(330, 40 + 18*sql.split("\n").length)}px">${esc(sql)}</textarea>
-    <div class="row"><button class="btn primary" data-run>Run</button><button class="btn" data-orig>Restore the query</button><span class="note" data-n></span></div>
-    <div class="tbl-wrap" data-out hidden></div>
-    <details class="expect"><summary>Expected output and explanation</summary><div class="tbl-wrap">${tableHTML(ex.cols, ex.rows)}</div><p>${DATA.explain[k]}</p></details>`;
-  const ta = c.querySelector("textarea"), out = c.querySelector("[data-out]"), note = c.querySelector("[data-n]");
-  c.querySelector("[data-run]").addEventListener("click",()=>{ if (!db){ note.textContent = "SQLite is still loading."; return; }
-    try { const r = db.exec(ta.value); const last = r[r.length-1]; out.hidden = false;
-      out.innerHTML = last ? tableHTML(last.columns, last.values) : '<div class="msg info">No rows.</div>'; note.textContent = last ? `${last.values.length} rows.` : "";
-      c.classList.add("ok"); }
-    catch(e){ out.hidden = false; out.innerHTML = `<div class="msg bad">SQLite says: ${esc(e.message)}. Check table and column names, quotes and commas.</div>`; c.classList.remove("ok"); } });
-  c.querySelector("[data-orig]").addEventListener("click",()=>{ ta.value = sql; });
-  $("#sqlSteps").appendChild(c); });
+/* ---------------- Tuesday: copy buttons for the MySQL steps and the setup files ---------------- */
+function copyText(t, btn){
+  const done = ok => { const o = btn.textContent; btn.textContent = ok ? "Copied" : "Select and copy by hand"; setTimeout(()=>btn.textContent = o, 1600); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(()=>done(true), ()=>fallback());
+  else fallback();
+  function fallback(){ const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(e){} ta.remove(); done(ok); }
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button.copy"); if (!b) return;
+  if (b.dataset.file) copyText(b.dataset.file === "star" ? DATA.mysql.setup + "\n" + DATA.mysql.etl + "\n" : DATA.mysql.setup, b);
+  else copyText(b.closest(".sqlbox").querySelector("code").textContent, b);
+});
 $$("#tueDone input, #wedDone input").forEach(cb=>{ cb.checked = !!store.get("w2-"+cb.id, false); cb.addEventListener("change",()=>store.set("w2-"+cb.id, cb.checked)); });
 
 /* ---------------- Wednesday 1: which task ---------------- */
@@ -689,7 +662,7 @@ if (!reduce && "IntersectionObserver" in window){
 const _setPoints = setPoints;
 setPoints = function(block, n){ const before = +block.dataset.shown || 0; _setPoints(block, n);
   if (n > before && n < 99){ const li = block.querySelectorAll(".points li")[n-1]; if (li){ li.classList.remove("fresh-pt"); void li.offsetWidth; li.classList.add("fresh-pt"); } } };
-setInterval(()=>{ if (curDay === "notes") return; const t = $("#clock").textContent.split(":"); const m = +t[0] + (+t[1])/60;
+setInterval(()=>{ if (curDay === "notes" || curDay === "steps") return; const t = $("#clock").textContent.split(":"); const m = +t[0] + (+t[1])/60;
   const rows = $$(`.day[data-day="${curDay}"] .lessonplan tbody tr`); let cur = null; rows.forEach(r=>{ if (m >= +r.dataset.from) cur = r; }); rows.forEach(r=>r.classList.toggle("now", r===cur && m>0)); }, 1000);
 
 /* navFollow: when the class timer is not running, the bar highlights the station on screen */

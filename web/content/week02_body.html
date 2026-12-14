@@ -3,6 +3,7 @@
     <div class="days" role="tablist" aria-label="Day">
       <a href="#mon" data-day="mon" role="tab">Mon · Theory</a>
       <a href="#tue" data-day="tue" role="tab">Tue · Lab</a>
+      <a href="#steps" data-day="steps" role="tab">Lab step by step</a>
       <a href="#wed" data-day="wed" role="tab">Wed · Theory</a>
       <a href="#notes" data-day="notes" role="tab">Notes</a>
     </div>
@@ -33,7 +34,8 @@
   </div>
   <div class="daycards" style="grid-column:1/-1;margin-top:4px">
     <a class="daycard" href="#mon" data-day="mon"><b>Monday · Theory</b><span>OLTP vs OLAP, warehouse properties, ETL, star and snowflake schemas, the OLAP cube</span></a>
-    <a class="daycard" href="#tue" data-day="tue"><b>Tuesday · Lab L1</b><span>Pivot tables in LibreOffice Calc, an ETL script in Python, OLAP in SQL</span></a>
+    <a class="daycard" href="#tue" data-day="tue"><b>Tuesday · Lab L1</b><span>Build the warehouse in MySQL: ETL in SQL, a star schema, OLAP queries (Workbench or DB Fiddle)</span></a>
+    <a class="daycard" href="#steps" data-day="steps"><b>Lab step by step</b><span>Every lab step in detail: why, how to run it, line by line, the real output, the common error</span></a>
     <a class="daycard" href="#wed" data-day="wed"><b>Wednesday · Theory</b><span>What data mining is, its history in economics, KDD and CRISP-DM, a credit-scoring case</span></a>
     <a class="daycard" href="#notes" data-day="notes"><b>Notes</b><span>Detailed notes for the week, real outputs, glossary, practice questions</span></a>
   </div>
@@ -205,113 +207,62 @@
 
 <!-- ======================= TUESDAY ======================= -->
 <div class="day" data-day="tue" id="tue" hidden>
-<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 (guided) · 60 minutes · CO1</div><h2>OLAP three ways: Calc pivot tables, Python ETL, SQL</h2><p>You build Monday's OLAP views as pivot tables in LibreOffice Calc, rebuild the warehouse from three messy files with a Python ETL script, and ask the same questions in SQL. Every pivot has a pandas line that reproduces it, so you can check your Calc answer. All data is fictional.</p>
-<div class="docs"><span class="lab-title">Lab documents</span> <a href="labs/tue_olap_etl/manual_SSE.pdf">Student lab manual (PDF)</a> · <a href="labs/tue_olap_etl/report_SSE.pdf">Lab report with real outputs (PDF)</a></div>
+<div class="wrap dayhead"><div class="eyebrow">Tuesday · Lab L1 (guided) · 60 minutes · CO1</div><h2>Build a data warehouse in MySQL: ETL and OLAP</h2><p>Three regional systems send their sales in three layouts. You clean them with an <b>ETL written in SQL</b>, load Monday's <b>star schema</b>, check it against head office's figures, and answer OLAP questions with queries. Everything runs in <b>MySQL 8</b>: in MySQL Workbench on a lab PC, or on DB Fiddle in any browser. Every output below is real, from DB Fiddle (MySQL @@mysql_version@@). All data is fictional.</p>
+<div class="docs"><span class="lab-title">Lab documents</span> <a href="labs/tue_olap_etl/manual_SSE.pdf">Student lab manual (PDF)</a> · <a href="labs/tue_olap_etl/report_SSE.pdf">Lab report with real outputs (PDF)</a> · <a href="#steps">Lab step by step (this page)</a></div>
 <details class="lessonplan" open><summary class="lab-title">60-minute lesson plan</summary><div class="tbl-wrap"><table class="dt"><thead><tr><th>Minutes</th><th>Part</th><th>Faculty does</th><th>Students do</th></tr></thead><tbody>
-<tr data-from="0"><td>00–05</td><td>1 Set up</td><td>Check LibreOffice and Python on every PC</td><td>Open the lab folder; run make_data.py</td></tr>
-<tr data-from="5"><td>05–17</td><td>2 Calc: roll-up and drill-down</td><td>Demonstrate the first pivot on the projector</td><td>Pivots P1 to P4; check totals with pandas</td></tr>
-<tr data-from="17"><td>17–27</td><td>3 Calc: slice, dice, pivot</td><td>Walk round; fix Count-instead-of-Sum</td><td>Pivots P5 to P7</td></tr>
-<tr data-from="27"><td>27–42</td><td>4 ETL in Python</td><td>Explain each transform as they run it</td><td>Run step2_etl.py block by block; read the log</td></tr>
-<tr data-from="42"><td>42–55</td><td>5 OLAP in SQL</td><td>Show UNION ALL subtotals</td><td>Run Q1 to Q6 here or in step3_olap_sql.py</td></tr>
-<tr data-from="55"><td>55–60</td><td>6 Save and hand in</td><td>Collect the checklist</td><td>Save the .ods file and outputs; push to GitHub</td></tr>
+<tr data-from="0"><td>00–06</td><td>1 Set up</td><td>Show both routes on the projector; send any PC without Workbench to DB Fiddle</td><td>Run the setup file; Step S1 (row counts)</td></tr>
+<tr data-from="6"><td>06–18</td><td>2 ETL: extract and first transforms</td><td>Explain staging and the log; show one date pattern</td><td>Steps E1 to E5</td></tr>
+<tr data-from="18"><td>18–31</td><td>3 ETL: spellings, duplicates, checks, load</td><td>Explain COLLATE and the self-join; at minute 31 hand out the catch-up file</td><td>Steps E6 to E11</td></tr>
+<tr data-from="31"><td>31–55</td><td>4 OLAP in SQL</td><td>Show WITH ROLLUP; ask for the totals</td><td>Queries Q1 to Q7</td></tr>
+<tr data-from="55"><td>55–60</td><td>5 Save and hand in</td><td>Collect the checklist</td><td>Save the script, two screenshots, checkpoints, GitHub</td></tr>
 </tbody></table></div></details></div>
 
-<section class="station wrap" id="t1" data-min="5">
-  <div class="st-head"><span class="st-num">Part 1 · 5 min</span><h2>Set up: tools, folder and data</h2><span class="level lv-basic">L1 guided</span></div>
+<section class="station wrap" id="t1" data-min="6">
+  <div class="st-head"><span class="st-num">Part 1 · 6 min</span><h2>Set up: pick a route, load the raw data</h2><span class="level lv-basic">L1 guided</span></div>
   <div class="explain">
-    <p>Everything is <b>open source</b>. You need LibreOffice Calc (from libreoffice.org) and Python 3 with pandas and matplotlib (Anaconda, or <code>pip install pandas matplotlib</code>). SQLite comes with Python.</p>
-    <div class="tbl-wrap"><table class="dt"><thead><tr><th>File in labs/week02/tue_olap_etl</th><th>What it is</th></tr></thead><tbody>
-      <tr><td><code>data/make_data.py</code></td><td>Makes all the data (seeded, so everyone gets the same numbers)</td></tr>
-      <tr><td><code>data/district_sales_2025.csv</code></td><td>The clean extract: @@fact_rows@@ rows, one per district × month × category, sales in Rs lakh. For Calc.</td></tr>
-      <tr><td><code>data/raw/pos_*.csv</code></td><td>Three messy regional exports. For the ETL.</td></tr>
-      <tr><td><code>code/step1_pivots.py</code></td><td>The pandas version of every Calc pivot</td></tr>
-      <tr><td><code>code/step2_etl.py</code></td><td>Extract, transform, load into <code>outputs/retail_star.db</code></td></tr>
-      <tr><td><code>code/step3_olap_sql.py</code></td><td>OLAP queries in SQL, checked against pandas</td></tr>
-    </tbody></table></div>
-  </div>
-  <div class="lab">
-    <div class="step-card"><div class="sh"><span class="n">Step 1</span><h3>Make the data</h3></div>
-      <p class="note">Open a terminal (Anaconda Prompt on Windows) in the folder <code>tue_olap_etl</code> and run:</p>
-      <pre class="code"><code>python data/make_data.py</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><pre class="out">@@make_data_out@@</pre><p>@@EXPLAIN:make@@</p></details>
+    <div class="routes">
+      <div class="route"><b>Route A · MySQL Workbench</b> (lab PC)<ol><li>Start <b>MySQL Workbench</b>, click the <b>Local instance MySQL80</b> tile, enter the lab password.</li><li><b>File &gt; Open SQL Script…</b> and choose <code>week02_raw_mysql.sql</code>.</li><li>Click the <b>lightning bolt</b> (Execute all). Green ticks fill the Output panel.</li><li>In <b>Schemas</b> on the left, click refresh and double-click <b>week02</b> (it turns bold).</li><li>Open a new query tab (Ctrl+T) for the steps.</li></ol></div>
+      <div class="route"><b>Route B · DB Fiddle</b> (any browser)<ol><li>Open <a href="https://www.db-fiddle.com/" target="_blank" rel="noopener">www.db-fiddle.com</a>. Top left, set <b>Database</b> to <b>MySQL v8</b>.</li><li>Click <b>Copy the setup SQL</b> below.</li><li>Click in the <b>Schema SQL</b> box (left), delete what is there, press <b>Ctrl+V</b>.</li><li>Every step: box 1 goes at the <b>bottom of Schema SQL</b>, box 2 replaces <b>Query SQL</b>, then <b>Run</b>. Never delete the Schema SQL box: it is your saved work.</li></ol></div>
     </div>
+    <div class="row files"><button class="btn primary copy" data-file="raw" type="button">Copy the setup SQL (146 KB)</button> <a class="btn" href="labs/tue_olap_etl/week02_raw_mysql.sql" download>Download week02_raw_mysql.sql</a> <button class="btn copy" data-file="star" type="button">Copy the catch-up SQL</button> <a class="btn" href="labs/tue_olap_etl/week02_star_mysql.sql" download>Download week02_star_mysql.sql</a> <a class="btn" href="labs/tue_olap_etl/week02_lab.sql" download>All steps: week02_lab.sql</a></div>
+    <p class="note">The setup file makes the database <b>week02</b> with the three regional exports exactly as sent (every column is text, VARCHAR) and head office's clean extract <code>ref_sales</code>. Workbench shows DECIMAL numbers with both decimals (2853.50); DB Fiddle drops a final zero (2853.5). Same number.</p>
   </div>
+  <div class="lab"><!--@MYCARDS:s1@--></div>
 </section>
 
 <section class="station wrap" id="t2" data-min="12">
-  <div class="st-head"><span class="st-num">Part 2 · 12 min</span><h2>Calc pivot tables: roll-up and drill-down</h2><span class="level lv-basic">L1 guided</span></div>
-  <div class="explain"><p>Open the data: <b>File &gt; Open…</b>, choose <code>district_sales_2025.csv</code>. In the <b>Text Import</b> dialog set Character set = Unicode (UTF-8), Separator options = <b>Separated by Comma</b>, and check that the preview shows sales_lakh as numbers. Click OK. Save straight away as <code>week02_pivots.ods</code> (File &gt; Save As…, type ODF Spreadsheet).</p></div>
-  <div class="lab">
-    <div class="step-card"><div class="sh"><span class="n">P1</span><h3>A first pivot: sales by state and district</h3></div>
-      <ol class="calc"><li>Click any cell inside the data (for example A2).</li><li><b>Insert &gt; Pivot Table…</b> In the Select Source dialog choose <b>Current selection</b> and click OK. Calc selects the whole data block for you.</li><li>In the Pivot Table Layout dialog drag <b>state</b> and then <b>district</b> from Available Fields to <b>Row Fields</b>.</li><li>Drag <b>sales_lakh</b> to <b>Data Fields</b>. It must read <b>Sum - sales_lakh</b>; if it says Count, double-click it and choose Sum.</li><li>Open <b>Options</b> and make sure "Total columns" and "Total rows" are ticked. Under <b>Source and Destination</b>, choose Destination: New sheet. Click OK.</li></ol>
-      <p class="note">pandas, to check:</p><pre class="code"><code>@@CODE:p1@@</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p1_district.csv@--><p>@@EXPLAIN:p1@@</p></details>
-    </div>
-    <div class="step-card"><div class="sh"><span class="n">P2</span><h3>Roll-up: district → state</h3></div>
-      <ol class="calc"><li>Right-click any cell of the pivot table and choose <b>Properties…</b> (called <b>Edit Layout…</b> in newer versions). The layout dialog opens again.</li><li>Drag <b>district</b> out of Row Fields back to Available Fields. Click OK.</li></ol>
-      <pre class="code"><code>@@CODE:p2@@</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p2_rollup_state.csv@--><p>@@EXPLAIN:p2@@</p></details>
-    </div>
-    <div class="step-card"><div class="sh"><span class="n">P3</span><h3>Roll-up: state → region</h3></div>
-      <ol class="calc"><li>Open the layout again. Drag <b>state</b> out of Row Fields and drag <b>region</b> in. Click OK.</li></ol>
-      <pre class="code"><code>@@CODE:p3@@</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p3_rollup_region.csv@--><p>@@EXPLAIN:p3@@</p></details>
-    </div>
-    <div class="step-card"><div class="sh"><span class="n">P4</span><h3>Drill-down: West → state → district, by quarter</h3></div>
-      <ol class="calc"><li>Open the layout. Row Fields: <b>state</b>, then <b>district</b>. Column Fields: <b>quarter</b>. Drag <b>region</b> to <b>Filters</b>. Click OK.</li><li>Above the table, the region filter shows "- all -". Click its arrow, untick everything except <b>West</b>, click OK.</li><li>Tip: in recent versions, double-clicking a total cell opens a new sheet with the rows behind it. That is a drill-down to the raw data.</li></ol>
-      <pre class="code"><code>@@CODE:p4@@</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p4_drilldown_west.csv@--><p>@@EXPLAIN:p4@@</p></details>
-    </div>
-  </div>
+  <div class="st-head"><span class="st-num">Part 2 · 12 min</span><h2>ETL in SQL: extract and the first transforms</h2><span class="level lv-basic">L1 guided</span></div>
+  <div class="explain"><p>All cleaning happens in one <b>staging table</b>. Run the steps <b>in order</b>: each needs the one before. Every fix is written to <code>etl_log</code> before it is made.</p></div>
+  <div class="lab"><!--@MYCARDS:e1,e2,e3,e4,e5@--></div>
 </section>
 
-<section class="station wrap" id="t3" data-min="10">
-  <div class="st-head"><span class="st-num">Part 3 · 10 min</span><h2>Calc pivot tables: slice, dice and pivot</h2><span class="level lv-basic">L1 guided</span></div>
-  <div class="lab">
-    <div class="step-card"><div class="sh"><span class="n">P5</span><h3>Slice: October 2025 only</h3></div>
-      <ol class="calc"><li>Click inside the data sheet, <b>Insert &gt; Pivot Table…</b>, Current selection, OK.</li><li>Row Fields: <b>state</b>. Column Fields: <b>category</b>. Data Fields: <b>Sum - sales_lakh</b>. Filters: <b>month</b>. Destination: New sheet. OK.</li><li>Click the arrow of the month filter above the table, untick all, tick only <b>2025-10</b>, OK.</li></ol>
-      <pre class="code"><code>@@CODE:p5@@</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p5_slice_oct2025.csv@--><p>@@EXPLAIN:p5@@</p></details>
-    </div>
-    <div class="step-card"><div class="sh"><span class="n">P6</span><h3>Dice: two states × two categories</h3></div>
-      <ol class="calc"><li>New pivot: Row Fields <b>state</b> then <b>category</b>; Column Fields <b>quarter</b>; Data Fields Sum - sales_lakh. OK.</li><li>Click the arrow on the <b>state</b> field button in the table, untick all, tick <b>Maharashtra</b> and <b>Tamil Nadu</b>, OK.</li><li>Click the arrow on <b>category</b>, keep only <b>Apparel</b> and <b>Electronics</b>, OK.</li></ol>
-      <pre class="code"><code>@@CODE:p6@@</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p6_dice.csv@--><p>@@EXPLAIN:p6@@</p></details>
-    </div>
-    <div class="step-card"><div class="sh"><span class="n">P7</span><h3>Pivot: swap rows and columns</h3></div>
-      <ol class="calc"><li>New pivot: Row Fields <b>region</b>, Column Fields <b>category</b>, Data Fields Sum - sales_lakh. OK.</li><li>Open the layout again and swap: drag <b>region</b> to Column Fields and <b>category</b> to Row Fields. OK.</li></ol>
-      <pre class="code"><code>@@CODE:p7@@</code></pre>
-      <details class="expect"><summary>Expected output and explanation</summary><!--@CSV:tue_olap_etl/outputs/p7a_region_by_category.csv@--><!--@CSV:tue_olap_etl/outputs/p7b_category_by_region.csv@--><p>@@EXPLAIN:p7@@</p></details>
-    </div>
-  </div>
+<section class="station wrap" id="t3" data-min="13">
+  <div class="st-head"><span class="st-num">Part 3 · 13 min</span><h2>ETL in SQL: spellings, duplicates, checks, the load</h2><span class="level lv-mid">L1 guided</span></div>
+  <div class="explain"><p>Standardise, deduplicate, check, load, reconcile: in that order. <b>Fallen behind?</b> Load the catch-up SQL (Part 1's buttons) and go to Part 4.</p></div>
+  <div class="lab"><!--@MYCARDS:e6,e7,e8,e9,e10,e11@--></div>
 </section>
 
-<section class="station wrap" id="t4" data-min="15">
-  <div class="st-head"><span class="st-num">Part 4 · 15 min</span><h2>ETL in Python: rebuild the warehouse from three messy files</h2><span class="level lv-basic">L1 guided</span></div>
-  <div class="explain"><p>The clean file you used in Calc came from somewhere. Here you make it yourself from the three regional exports, load it into a <b>star schema</b> in SQLite, and prove that your warehouse gives the same numbers. Open <code>code/step2_etl.py</code> in Jupyter, Spyder or any editor and run it block by block, or run the whole script with <code>python code/step2_etl.py</code>.</p></div>
-  <div class="lab" id="etlSteps2"><!--@ETLSTEPS@--></div>
+<section class="station wrap" id="t4" data-min="24">
+  <div class="st-head"><span class="st-num">Part 4 · 24 min</span><h2>OLAP questions in SQL</h2><span class="level lv-mid">L1 guided</span></div>
+  <div class="explain"><p>From here every step only <b>looks</b>. On DB Fiddle keep the Schema SQL box as it is and put each query in Query SQL. Every query is a <b>star join</b> (fact table JOIN dimension ON the key) with a GROUP BY or a WHERE.</p></div>
+  <div class="lab"><!--@MYCARDS:q1,q2,q3,q4,q5,q6,q7@--></div>
 </section>
 
-<section class="station wrap" id="t5" data-min="13">
-  <div class="st-head"><span class="st-num">Part 5 · 13 min</span><h2>The same OLAP questions in SQL</h2><span class="level lv-basic">L1 guided</span></div>
-  <div class="explain"><p>The star schema from Part 4 is loaded in this page (real SQLite, running in your browser). Run each query, then open the expected output to compare. On a lab PC, <code>python code/step3_olap_sql.py</code> runs the same queries on <code>outputs/retail_star.db</code>.</p>
-    <div class="econ"><b>Why UNION ALL?</b> Big warehouse databases (PostgreSQL, Oracle, SQL Server) have <code>GROUP BY ROLLUP</code>, which adds subtotal rows for you. SQLite does not, so Q2 stacks three GROUP BY queries, one per level, with UNION ALL.</div></div>
-  <div class="lab"><div class="row"><span class="status" id="sqlStatus">Loading SQLite…</span></div><div id="sqlSteps" style="display:grid;gap:14px"></div></div>
-</section>
-
-<section class="station wrap" id="t6" data-min="5">
-  <div class="st-head"><span class="st-num">Part 6 · 5 min</span><h2>Save and hand in</h2><span class="level lv-basic">L1 guided</span></div>
+<section class="station wrap" id="t5" data-min="5">
+  <div class="st-head"><span class="st-num">Part 5 · 5 min</span><h2>Save and hand in</h2><span class="level lv-basic">L1 guided</span></div>
   <div class="lab"><div class="lab-title">Before you leave</div>
     <ul class="checklist" id="tueDone">
-      <li><input type="checkbox" id="td1"> <label for="td1">Saved <code>week02_pivots.ods</code> with pivots P1 to P7, one per sheet</label></li>
-      <li><input type="checkbox" id="td2"> <label for="td2">Ran all three scripts; <code>outputs/</code> has the CSVs, both charts and <code>retail_star.db</code></label></li>
-      <li><input type="checkbox" id="td3"> <label for="td3">Answered the checkpoint questions in the manual</label></li>
-      <li><input type="checkbox" id="td4"> <label for="td4">Pushed the .ods file, the outputs and your answers to GitHub, folder <code>week02/</code></label></li>
+      <li><input type="checkbox" id="td1"> <label for="td1">Saved my SQL as <code>week02_lab_yourname.sql</code> (Workbench: File &gt; Save Script As; DB Fiddle: copy the Schema SQL box and my queries into a text file)</label></li>
+      <li><input type="checkbox" id="td2"> <label for="td2">Screenshots of E10 (1152 matched, difference 0) and of Q2 (the ROLLUP table)</label></li>
+      <li><input type="checkbox" id="td3"> <label for="td3">Answered Checkpoints 1 to 12 of the manual in <code>week02_answers.md</code></label></li>
+      <li><input type="checkbox" id="td4"> <label for="td4">Pushed everything to GitHub, folder <code>week02/</code></label></li>
     </ul>
-    <div class="msg info">Wednesday: what data mining is, where it came from, and the CRISP-DM process. No computer needed; bring a pen.</div>
+    <div class="msg info">Optional homework: the same OLAP views as LibreOffice Calc pivot tables (last page of the manual). Wednesday: what data mining is and the CRISP-DM process. No computer needed.</div>
   </div>
 </section>
 </div>
+
+<!--@STEPSTAB@-->
 
 <!-- ======================= WEDNESDAY ======================= -->
 <div class="day" data-day="wed" id="wed" hidden>
@@ -423,5 +374,5 @@
 </main>
 
 <footer class="wrap">
-  <p>Week 2 of Data Mining for B.Sc. Economics: Monday theory (warehouses, ETL, OLAP), Tuesday Lab L1 (pivot tables, ETL, SQL), Wednesday theory (the data mining process). Saathi Bazaar and all its figures are fictional and for teaching only. The German Credit data is from the UCI Machine Learning Repository (CC BY 4.0). The SQL engine is SQLite compiled to JavaScript (sql.js).</p>
+  <p>Week 2 of Data Mining for B.Sc. Economics: Monday theory (warehouses, ETL, OLAP), Tuesday Lab L1 (a warehouse in MySQL: ETL and OLAP in SQL), Wednesday theory (the data mining process). Saathi Bazaar and all its figures are fictional and for teaching only. The German Credit data is from the UCI Machine Learning Repository (CC BY 4.0). The lab runs on MySQL 8; every output shown was produced on DB Fiddle (www.db-fiddle.com, MySQL @@mysql_version@@).</p>
 </footer>

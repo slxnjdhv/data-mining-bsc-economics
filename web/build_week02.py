@@ -1,6 +1,7 @@
 """Build Week 2 end to end. Safe to re-run.
-1. Runs every lab script (data generator, pivots, ETL, OLAP SQL, credit profile, specification search,
-   card check) with the course Python and stops if any exits with an error.
+1. Runs every lab script (data generator, the optional Calc-homework pivots, credit profile, specification search,
+   card check) with the course Python and stops if any exits with an error. Tuesday's lab is in MySQL 8: its SQL,
+   explanations and real DB Fiddle outputs come from labs/week02/tue_olap_etl/mysql (see content/week02_mysql.py).
 2. Fills the templates (lab manuals, lab reports, notes) with the real code blocks, printed outputs,
    CSV tables and numbers from those runs, and brands them as PDFs (tools/brand_pdf.py).
 3. Assembles web/week02_warehouses_olap.html from the Week 1 CSS and the Week 2 content files, with the
@@ -8,11 +9,12 @@
 4. Checks: the page's JavaScript parses (esprima), every $("#id") exists, PDFs open (page counts).
 Run with the system Python (it has markdown, esprima and pymupdf):  python web/build_week02.py
 """
-import os, re, sys, csv, json, html, sqlite3, subprocess, base64
+import os, re, sys, csv, json, html, subprocess, base64
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "content"))
 import markdown
 from week02_teaching import TEACH
 from week02_explain import EXPLAIN
+import week02_mysql as MY
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web"); CONTENT = os.path.join(WEB, "content")
@@ -23,7 +25,7 @@ PAGE = os.path.join(WEB, "week02_warehouses_olap.html")
 SKIP_PDF = "--no-pdf" in sys.argv
 
 # ---------------------------------------------------------------- 1. run the lab scripts
-SCRIPTS = [(TUE, "data/make_data.py"), (TUE, "code/step1_pivots.py"), (TUE, "code/step2_etl.py"), (TUE, "code/step3_olap_sql.py"),
+SCRIPTS = [(TUE, "data/make_data.py"), (TUE, "code/step1_pivots.py"),
            (WED, "code/step1_german_profile.py"), (WED, "code/step2_spec_search.py"), (WED, "code/step3_check_sort.py")]
 SEC, CODE, SETUP, RUNLOG = {}, {}, {}, []
 env = dict(os.environ, PYTHONIOENCODING="utf-8")
@@ -54,14 +56,9 @@ print("scripts:", RUNLOG)
 def rcsv(path):
     with open(path, encoding="utf-8") as f:
         return list(csv.reader(f))
-con = sqlite3.connect(os.path.join(TUE, "outputs", "retail_star.db"))
-one = lambda q: con.execute(q).fetchone()[0]
-total = one("SELECT SUM(sales_lakh) FROM fact_sales")
-reg = dict(con.execute("SELECT g.region, SUM(f.sales_lakh) FROM fact_sales f JOIN dim_geography g USING(geo_key) GROUP BY 1").fetchall())
-oct_total = one("SELECT SUM(sales_lakh) FROM fact_sales WHERE date_key = 202510")
-share = {r: dict(con.execute("""SELECT p.category, 100.0*SUM(f.sales_lakh)/(SELECT SUM(f2.sales_lakh) FROM fact_sales f2 JOIN dim_geography g2 USING(geo_key) WHERE g2.region=?)
-              FROM fact_sales f JOIN dim_product p USING(product_key) JOIN dim_geography g USING(geo_key) WHERE g.region=? GROUP BY 1""", (r, r)).fetchall()) for r in reg}
-log = rcsv(os.path.join(TUE, "outputs", "etl_quality_log.csv"))[1:]
+V = MY.values()                                   # every Tuesday number comes from the MySQL runs on DB Fiddle
+total, reg, oct_total, share = V["total"], V["reg"], V["oct_total"], V["share"]
+log = V["log"]
 spec = {int(r[0]): r[1] for r in rcsv(os.path.join(WED, "outputs", "s2_spec_search.csv"))[1:]}
 g2 = {r[0][:3]: r[3] for r in rcsv(os.path.join(WED, "outputs", "g2_bad_rate_by_checking.csv"))[1:]}
 g1 = {r[0]: r[1:] for r in rcsv(os.path.join(WED, "outputs", "g1_outcome.csv"))[1:]}
@@ -71,12 +68,13 @@ n2 = lambda v: f"{v:,.2f}"
 # a real East row for the ETL example: Kolkata, October, Grocery
 east = rcsv(os.path.join(TUE, "data", "raw", "pos_east.csv"))
 ex = next(r for r in east if r[0] == "Oct-25" and r[2].strip() == "Kolkata" and r[3] == "Grocery")
-ex_clean = con.execute("""SELECT f.sales_lakh, g.state FROM fact_sales f JOIN dim_geography g USING(geo_key) JOIN dim_product p USING(product_key)
-                          WHERE g.district='Kolkata' AND p.category='Grocery' AND f.date_key=202510""").fetchone()
+REF = rcsv(os.path.join(TUE, "data", "district_sales_2025.csv"))   # region,state,district,month,month_name,quarter,category,sales_lakh (= ref_sales = fact_sales, E10)
+_k = next(r for r in REF[1:] if r[2] == "Kolkata" and r[6] == "Grocery" and r[3] == "2025-10")
+ex_clean = (float(_k[7]), _k[1])
 VALS = {
-    "fact_rows": f"{one('SELECT COUNT(*) FROM fact_sales'):,}", "total": n2(total), "total_crore": f"{total/100:,.0f}",
+    "fact_rows": f"{V['fact_rows']:,}", "mysql_version": MY.VERSION, "total": n2(total), "total_crore": f"{total/100:,.0f}",
     **{f"reg_{k}": n2(v) for k, v in reg.items()}, "west_share": f"{100*reg['West']/total:.1f}",
-    "oct_total": n2(oct_total), "avg_month": n2(total / 12), "oct_vs_avg": f"{100*(oct_total/(total/12)-1):.0f}",
+    "oct_total": n2(oct_total), "avg_month": n2(V["avg_month"]), "oct_vs_avg": f"{100*(oct_total/(total/12)-1):.0f}",
     "state_fixes": str(sum(int(r[2]) for r in log if r[1] == "state spelling standardised")),
     "dups": str(sum(int(r[2]) for r in log if r[1] == "duplicate row removed")),
     "etl_raw": f"{ex[0]} | {ex[1]} | '{ex[2]}' | {ex[3]} | \"{ex[4]}\"",
@@ -114,15 +112,6 @@ def csv_md(path):
     rows = rcsv(path)
     h = [c if c else " " for c in rows[0]]
     return "| " + " | ".join(h) + " |\n| " + " | ".join("---" for _ in h) + " |\n" + "".join("| " + " | ".join(r) + " |\n" for r in rows[1:])
-def sql_md(sql):
-    sql = sql.strip()
-    if "\n" not in sql:   # one-line SQL: break before the main clauses so it reads like the lab code
-        for kw in [" FROM ", " JOIN ", " WHERE ", " GROUP BY ", " ORDER BY ", " UNION ALL "]:
-            sql = sql.replace(kw, "\n" + kw.strip() + " ")
-    cur = con.execute(sql); cols = [d[0] for d in cur.description]; rows = cur.fetchall()
-    f = lambda v: f"{v:.2f}" if isinstance(v, float) else str(v)
-    t = "| " + " | ".join(cols) + " |\n| " + " | ".join("---" for _ in cols) + " |\n" + "".join("| " + " | ".join(f(v) for v in r) + " |\n" for r in rows)
-    return f"```sql\n{sql}\n```\n\nOutput ({len(rows)} row{'s' if len(rows) != 1 else ''}):\n\n{t}"
 def fill(src):
     s = src
     s = re.sub(r"\{\{CODE:(\w+)\}\}", lambda m: "```python\n" + CODE[m.group(1)] + "\n```", s)
@@ -130,7 +119,7 @@ def fill(src):
     s = re.sub(r"\{\{OUT:(\w+)\}\}", lambda m: "```text\n" + SEC[m.group(1)] + "\n```", s)
     s = re.sub(r"\{\{CSV:([\w/.]+)\}\}", lambda m: csv_md(os.path.join(LABS, m.group(1))), s)
     s = re.sub(r"\{\{EXPLAIN:(\w+)\}\}", lambda m: EXPLAIN[m.group(1)], s)
-    s = re.sub(r"\{\{SQL:(.*?)\}\}", lambda m: sql_md(m.group(1)), s, flags=re.S)
+    s = MY.fill_md(s)
     s = re.sub(r"\{\{TITLE:(\w+)\}\}", lambda m: SEC[m.group(1) + "_title"], s)
     s = vals(s)
     left = re.findall(r"\{\{[A-Z]+:.*?\}\}|@@\w+@@", s)
@@ -181,13 +170,9 @@ body = re.sub(r"@@CODE:(\w+)@@", lambda m: html.escape(CODE[m.group(1)], quote=F
 body = re.sub(r"<!--@CSV:([\w/.]+)@-->", lambda m: csv_html(os.path.join(LABS, m.group(1))), body)
 body = re.sub(r"@@EXPLAIN:(\w+)@@", lambda m: md_lite(EXPLAIN[m.group(1)]), body)
 body = body.replace("@@make_data_out@@", html.escape(SEC["make"], quote=False))
-# Tuesday Part 4: one card per ETL block, with code, real output and the report's explanation
-cards = ""
-for i, k in enumerate([f"e{j}" for j in range(1, 12)], 1):
-    cards += (f'<div class="step-card"><div class="sh"><span class="n">Block {k}</span><h3>{html.escape(SEC[k + "_title"])}</h3></div>'
-              f'<pre class="code"><code>{html.escape(CODE[k], quote=False)}</code></pre>'
-              f'<details class="expect"><summary>Expected output and explanation</summary><pre class="out">{html.escape(SEC[k], quote=False)}</pre><p>{md_lite(EXPLAIN[k])}</p></details></div>\n')
-body = body.replace("<!--@ETLSTEPS@-->", cards)
+# Tuesday: one card per MySQL step (SQL with Copy buttons, real DB Fiddle output); the 'Lab step by step' tab
+body = re.sub(r"<!--@MYCARDS:([\w,]+)@-->", lambda m: MY.cards_html(m.group(1).split(","), md_lite), body)
+body = body.replace("<!--@STEPSTAB@-->", MY.steps_tab_html(md_lite))
 body = vals(body)
 
 def teach_html(sid, t):
@@ -230,10 +215,11 @@ frag = (f'<div class="wrap dayhead"><div class="eyebrow">Week 2 Â· detailed no
 body = body.replace("<!--notes-start--><!--notes-end-->", f'<!--notes-start--><div class="day" data-day="notes" id="notes" hidden>\n{frag}\n</div><!--notes-end-->')
 
 # data for the simulations
-geo = rcsv(os.path.join(TUE, "outputs", "dim_geography.csv"))[1:]          # geo_key, district, state, region
-cats = [r[1] for r in rcsv(os.path.join(TUE, "outputs", "dim_product.csv"))[1:]]
-months = [f"{r[0][:4]}-{r[0][4:]}" for r in rcsv(os.path.join(TUE, "outputs", "dim_date.csv"))[1:]]
-fact = [[g - 1, d % 100 - 1, p - 1, s] for d, p, g, s in con.execute("SELECT date_key, product_key, geo_key, sales_lakh FROM fact_sales ORDER BY geo_key, date_key, product_key")]
+geo = V["geo"]                                                             # district, state, region, in geo_key order (MySQL E9)
+cats = sorted({r[6] for r in REF[1:]})                                     # product_key order (E9 loads them A to Z)
+months = sorted({r[3] for r in REF[1:]})
+gi = {g[0]: i for i, g in enumerate(geo)}
+fact = sorted([[gi[r[2]], months.index(r[3]), cats.index(r[6]), float(r[7])] for r in REF[1:]], key=lambda f: (f[0], f[1], f[2]))
 def raw(name):
     text = open(os.path.join(TUE, "data", "raw", name), encoding="utf-8").read().rstrip("\n").split("\n")
     return text[0], text[1:], [next(csv.reader([l])) for l in text[1:]]
@@ -253,16 +239,10 @@ for name, h, L, R, picks, extra in [("pos_northwest", nw_h, nw_l, nw_r, pick_nw,
     sources[name] = {"header": h, "lines": [L[i] for i in picks + extra]}
     for i in picks + extra:
         r = R[i]; sample.append(dict(source=name, date=r[0], state=r[1], district=r[2], category=r[3], sales=r[4]))
-qsql = {k: re.search(r'run\("""\n?(.*?)""",', CODE[k], re.S).group(1).strip() for k in ["q1", "q2", "q3", "q4", "q5", "q6"]}
-qfile = {"q1": "q1_region.csv", "q2": "q2_rollup.csv", "q3": "q3_drill_west.csv", "q4": "q4_slice_oct.csv", "q5": "q5_dice.csv", "q6": "q6_pivot_sql.csv"}
-expect = {}
-for k, fn in qfile.items():
-    rows = rcsv(os.path.join(TUE, "outputs", fn))
-    expect[k] = {"cols": rows[0], "rows": [[num(v) for v in r] for r in rows[1:]]}
 cardrows = rcsv(os.path.join(WED, "data", "crispdm_cards.csv"))[1:]
-DATA = {"geo": [[r[1], r[2], r[3]] for r in geo], "cats": cats, "months": months, "fact": fact,
+DATA = {"geo": [list(g) for g in geo], "cats": cats, "months": months, "fact": fact,
         "etl": {"sources": sources, "sample": sample}, "etllog": [[r[0], r[1], int(r[2])] for r in log],
-        "sql": qsql, "expect": expect, "explain": {k: md_lite(EXPLAIN[k]) for k in qsql},
+        "mysql": {"setup": MY.SETUP_SQL, "etl": MY.ETL_SQL},
         "cards": [[int(r[0]), r[1], r[2], r[3]] for r in cardrows], "vals": {k: v for k, v in VALS.items() if k != "make_data_out" and k not in MD_SNIPPETS}}
 js = open(os.path.join(CONTENT, "week02_app.js"), encoding="utf-8").read()
 js = js.replace("/*@DATA@*/null", json.dumps(DATA, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
@@ -295,5 +275,4 @@ for _, dst, _ in DOCS:
     pdf = dst[:-3] + "_SSE.pdf"
     if os.path.exists(pdf):
         print("check: PDF", os.path.relpath(pdf, ROOT), "pages:", fitz.open(pdf).page_count)
-con.close()
 

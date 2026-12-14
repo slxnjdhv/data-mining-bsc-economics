@@ -6,7 +6,7 @@ Saathi Bazaar is a fictional retail chain with stores in 24 districts of 8 state
   data/raw/pos_south.csv         raw export from the South regional system (messy)
   data/raw/pos_east.csv          raw export from the East regional system (messy)
 Sales are in Rs lakh in the clean file. The raw files use other units, spellings and date formats,
-which the Tuesday ETL script (code/step2_etl.py) must fix.
+which the Tuesday ETL (in MySQL: code/week02_lab.sql, Steps E1 to E11) must fix.
 
 Run:  python data/make_data.py
 """

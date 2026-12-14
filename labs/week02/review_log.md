@@ -41,3 +41,18 @@ Tukey 1962 (*Annals of Mathematical Statistics*) and 1977 (*Exploratory Data Ana
 
 - LibreOffice menu names differ slightly between versions (Properties… versus Edit Layout…; Filters versus Page Fields); the manual names both. The Calc steps were written from LibreOffice's documented pivot-table workflow and were not clicked through on a lab PC in this build: please try P1 once on the lab image before class.
 - The specification-search simulator on the website uses fresh random numbers, so its percentages vary slightly around the seeded Python results.
+
+## 2026-12-14: Tuesday lab moved from SQLite/Python to MySQL 8, tested on DB Fiddle
+
+| Area | Change | How it was checked |
+| --- | --- | --- |
+| Lab design | Tuesday is now all SQL in MySQL 8: Route A MySQL Workbench, Route B DB Fiddle (Database: MySQL v8). Parts: 1 set up (6 min), 2 ETL extract and first transforms (12), 3 ETL spellings, duplicates, checks, load, reconcile (13), 4 OLAP Q1–Q7 (24), 5 hand in (5). Calc pivot tables became optional homework; the Python/SQLite ETL (step2_etl.py, step3_olap_sql.py, retail_star.db and their CSVs) was removed | — |
+| SQL files | `data/week02_raw_mysql.sql` (setup, 146 KB, 2,317 rows), `data/week02_star_mysql.sql` (catch-up), `code/week02_lab.sql` (all steps), made by `mysql/make_mysql.py` | — |
+| Every step and every error | 42 runs on DB Fiddle's own engine (MySQL 8.4.8), each with the Schema SQL / Query SQL split a student uses; answers in `mysql/results.txt` | `mysql/run_on_dbfiddle.py`; no schema errors |
+| Numbers | Q1, Q3, Q4, Q5, Q6 and dim_geography identical to the old Python/SQLite outputs; E10 reconciliation 1,152 cells matched, largest difference 0, totals 13,083 both; E11 log the same fixes and counts as the old Python log | Compared cell by cell before the old files were removed |
+| MySQL details found in testing | Default collation ignores capitals (spelling log needs `COLLATE utf8mb4_bin`); `CAST('3,61,000' AS DECIMAL)` gives 3 (REPLACE commas first); Workbench safe-update mode (setup file sets `SQL_SAFE_UPDATES = 0`); `only_full_group_by`; deleting a dimension before facts gives Error 1451 | Each produced on purpose; real messages shown in the manual, report and website |
+| DB Fiddle page | A 195 KB Schema SQL box pasted into DB Fiddle's own editor ran on "MySQL v8" (8.4.8) and returned all rows | Tried in Chrome on 2026-12-14 |
+| Documents | Manual, report and notes rebuilt from the DB Fiddle answers (`{{STEP:}}`, `{{MY:}}`, `{{SQL:}}` placeholders); every notes query now runs on MySQL; WITH ROLLUP replaces the UNION ALL workaround | Build checks, PDFs opened |
+| Website | Tuesday tab rebuilt (routes, Copy buttons, download links, real outputs); new tab "Lab step by step" (why, how to run, line by line, real output, meaning, real error, new words for all 19 steps, plus 8 common errors) | Checked in Chrome: copy button, tab links, Monday simulations |
+
+Known limit: the Workbench route (tile name *Local instance MySQL80*, menus, safe-update behaviour) follows Workbench 8's documented UI but was not clicked through on a lab PC. Run `week02_raw_mysql.sql` once on the lab image before class.

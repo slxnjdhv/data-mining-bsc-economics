@@ -38,6 +38,9 @@ for wk, topic, page in WEEKS:
             shutil.copy(pdf, dst)
             for png in glob.glob(os.path.join(os.path.dirname(pdf), "outputs", "*.png")):
                 shutil.copy(png, os.path.join(dst, "outputs"))
+            # the lab's MySQL files (setup, catch-up, all steps), so the page's Download buttons work
+            for sql in glob.glob(os.path.join(os.path.dirname(pdf), "data", "*_mysql.sql")) + glob.glob(os.path.join(os.path.dirname(pdf), "code", "*.sql")):
+                shutil.copy(sql, dst)
         kind = "manual" if "manual" in os.path.basename(pdf) else "report"
         links.append(f'<a href="week{wk}/labs/{lab}/{os.path.basename(pdf)}">{lab.replace("_"," ")} · {kind}</a>')
     rows.append(f'<tr><td>Week {int(wk)}</td><td>{topic}</td><td>{"<br>".join(links)}</td></tr>')

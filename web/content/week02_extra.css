@@ -146,3 +146,31 @@ tr.loadin td{animation:fresh 1.4s ease}
   .dots{grid-template-columns:repeat(32,1fr)}
 }
 @media (max-width:480px){.srcs,.sbgrid,.sortboard{grid-template-columns:1fr}}
+/* Tuesday in MySQL: two routes, SQL boxes with Copy buttons, and the 'Lab step by step' tab */
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:10px 0}
+.route{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+.route ol{margin:6px 0 0;padding-left:20px}.route p{margin:6px 0 0}
+.row.files{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.sqlbox{margin:10px 0}
+.sqlhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:.88rem;margin-bottom:4px}
+.sqlhd .where{color:var(--ink-2);font-size:.82rem}
+.sqlhd .copy{margin-left:auto}
+.step-card.my .why,.step-card.my .see{margin:6px 0}
+.xstep{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;background:#fff}
+.xstep h3{margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.xstep h3 .n{font-family:var(--f-mono);font-size:.85rem;background:var(--sunk);border-radius:6px;padding:2px 8px}
+.xwhy{background:#fffbea;border-left:4px solid #e8b400;padding:8px 12px;border-radius:6px}
+.xhow{font-size:.92rem;margin:8px 0}
+table.dt.lines{table-layout:fixed;width:100%;min-width:0}
+table.dt.lines th:first-child,table.dt.lines td:first-child{width:44%}
+table.lines td:first-child code{white-space:pre-wrap;word-break:break-word;font-size:.8rem}
+.xsee,.xmeans{margin:10px 0}
+.xout{margin:8px 0}
+.xwords{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin:10px 0 0}
+.xwords .lab-title{grid-column:1/-1}
+.xwords dt{font-family:var(--f-mono);font-size:.85rem;font-weight:600}
+.xwords dd{margin:0 0 4px;font-size:.92rem}
+.xerr h3 .chip{font-size:.78rem}
+body.teaching .sqlhd .where{font-size:.9rem}
+table.dt.lines td,table.dt.lines th{white-space:normal;overflow-wrap:anywhere}

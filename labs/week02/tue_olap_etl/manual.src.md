@@ -1,289 +1,238 @@
-# Lab L1: OLAP three ways (pivot tables, ETL and SQL)
+# Lab L1: Build a data warehouse in MySQL (ETL and OLAP)
 
 Week 2 · Tuesday · 60 minutes · Guided lab (L1) · CO1: retrieve and aggregate economic data with SQL, warehouses and OLAP
 
 ## Aim
 
-Answer a retail chain's head-office questions (which regions, states, months and categories sell most) in three tools: a **pivot table** in LibreOffice Calc, a small **ETL** pipeline in Python that builds a **star schema** in SQLite, and **SQL** queries on that warehouse. You will check that all three give the same numbers.
+A retail chain's three regional systems send their sales in three different layouts. You clean them with an **ETL** written entirely in **SQL**, load the clean data into Monday's **star schema**, check it against head office's figures, and then answer head office's questions with **OLAP** queries: roll-up, subtotals, drill-down, slice, dice and pivot.
 
-The chain, **Saathi Bazaar**, and all its figures are **fictional**. They are made by a seeded script, so every student gets exactly the same data.
+Everything runs in **MySQL 8**, either in **MySQL Workbench** on a lab PC or on **DB Fiddle** in any browser. Every step in this manual was run on DB Fiddle (MySQL 8.4); the lab report shows the real outputs.
+
+The chain, **Saathi Bazaar**, and all its figures are **fictional**, made by a seeded script, so every student gets exactly the same data.
 
 ## Learning outcomes
 
 By the end of this lab you can:
 
-1. Build a pivot table in LibreOffice Calc and use it to **roll up**, **drill down**, **slice**, **dice** and **pivot**.
-2. Reproduce any pivot table with one line of pandas (`pd.pivot_table`).
-3. Write an ETL script that extracts three messy files, transforms them (spellings, units, dates, duplicates) and loads a star schema.
-4. Explain the **grain**, the **fact table**, the **dimension tables** and **surrogate keys** of a star schema.
-5. Write OLAP queries in SQL with GROUP BY, WHERE and UNION ALL, and check them against pandas.
+1. Explain each stage of **ETL** (extract, transform, load) and write the transform as SQL: UPDATE, CASE, STR_TO_DATE, CAST, a lookup table and a self-join.
+2. Log every data-quality fix and **check** the data before loading it.
+3. Build a **star schema** with a fact table, dimension tables, **surrogate keys**, a primary key that states the **grain**, and foreign keys.
+4. **Reconcile** a warehouse with an independent source.
+5. Write OLAP queries: roll-up (GROUP BY), subtotals (WITH ROLLUP), drill-down, slice and dice (WHERE), pivot (SUM(CASE WHEN …)) and shares.
 
-## Tools (all open source) and how to install them
+## Two ways to run MySQL
 
-| Tool | What for | How to get it |
+| | Route A: MySQL Workbench | Route B: DB Fiddle |
 | --- | --- | --- |
-| LibreOffice Calc | Pivot tables (Parts 2 and 3) | Download from libreoffice.org, install with the default options. Free and open source. Do not use Excel for this lab. |
-| Python 3 with pandas and matplotlib | ETL and checks (Parts 1, 4, 5) | Easiest: install **Anaconda** (anaconda.com), which includes both. Or, with plain Python: `pip install pandas matplotlib` |
-| SQLite | The warehouse database | Comes with Python (`import sqlite3`). Nothing to install. |
-| Jupyter or Spyder (optional) | Running code block by block | Both come with Anaconda. |
-| DB Browser for SQLite (optional) | Looking inside `retail_star.db` | sqlitebrowser.org, free and open source |
+| Where | Lab PC (MySQL Server 8 and Workbench installed, both free) | Any browser: www.db-fiddle.com, nothing to install |
+| Open it | Start **MySQL Workbench**, click the **Local instance MySQL80** tile, enter the lab password | Open the site; top left, set **Database** to **MySQL v8** |
+| Your work is kept | In the MySQL server, until you drop the tables | Only in the two boxes: every **Run** rebuilds the database from the **Schema SQL** box |
+| Numbers look like | `2853.50` (DECIMAL keeps both decimals) | `2853.5` (DB Fiddle drops a final zero; the number is the same) |
 
-To check Python works, open a terminal (on Windows: **Anaconda Prompt**) and type `python --version`. You should see Python 3.9 or newer.
+Use Route A if your PC has Workbench; otherwise Route B. Both give the same answers.
 
-## Background recap
+**Terms.** *MySQL* is a database server: a program that stores tables and answers SQL. *Workbench* is MySQL's free desktop program for typing SQL. *DB Fiddle* is a website that runs a real MySQL for you. *SQL* (Structured Query Language) is the language for asking a database questions and changing its tables. A *statement* is one SQL command, ending with a semicolon (`;`).
 
-- **OLTP** systems record each transaction (a bill at a till). **OLAP** systems summarise history (sales by state and month). A **data warehouse** is the database built for OLAP: subject-oriented, integrated, time-variant and non-volatile.
-- **ETL** = **Extract** (copy the source data as it is), **Transform** (clean it and make it consistent), **Load** (write it into the warehouse).
-- A **star schema** has one **fact table** of **measures** (numbers you add up) and several **dimension tables** (when, what, where). Each fact row carries the **surrogate keys** of its dimensions. The **grain** says what one fact row means.
-- OLAP operations: **roll-up** (district → state → region), **drill-down** (the reverse), **slice** (fix one value, such as October), **dice** (keep a sub-block, such as two states × two categories), **pivot** (swap rows and columns).
+## How every step is laid out
+
+Each step has up to two boxes of SQL:
+
+- **Box 1, Change the database**: statements that create tables or change rows (CREATE, INSERT, UPDATE, DELETE, ALTER).
+- **Box 2, Look at the result**: a SELECT that shows what the step did.
+
+**Route A (Workbench).** Paste box 1 and box 2 into the SQL editor tab and click the **lightning bolt** (*Execute all*, Ctrl+Shift+Enter). Each SELECT opens its own **Result** tab below. A green tick in the **Output** panel means every statement ran; a red cross shows the error.
+
+**Route B (DB Fiddle).** Paste box 1 at the **bottom of the Schema SQL box** (left), below everything already there. Replace the **Query SQL box** (right) with box 2. Click **Run**. DB Fiddle forgets everything between runs and rebuilds the database from the Schema SQL box each time, so **never delete what is already in the Schema SQL box**: it is your saved work.
+
+Under each step you also get a line-by-line explanation, what to look for, and the most common error.
 
 ## The data
 
-| File | Rows | What it is |
+| Table (made by the setup file) | Rows | What it is |
 | --- | --- | --- |
-| `data/district_sales_2025.csv` | @@fact_rows@@ | Clean reference extract. Columns: region, state, district, month (2025-01 to 2025-12), month_name, quarter, category, sales_lakh |
-| `data/raw/pos_northwest.csv` | 672 | North and West regional system: dates as dd/mm/yyyy, sales in Rs thousand, state names spelt several ways |
-| `data/raw/pos_south.csv` | 252 | South system: months as yyyy-mm, sales in Rs lakh, lower-case categories, an old district name, some rows sent twice |
-| `data/raw/pos_east.csv` | 241 | East system: months as Mon-yy, sales in rupees written with Indian digit grouping (27,20,000), old state name, a Grand Total line |
+| `raw_northwest` | 672 | North and West system: dates as dd/mm/yyyy, sales in Rs thousand, state names spelt several ways |
+| `raw_south` | 252 | South system: months as yyyy-mm, sales in Rs lakh, lower-case categories, an old district name, some rows sent twice |
+| `raw_east` | 241 | East system: months as Mon-yy, sales in rupees written with Indian digit grouping (27,20,000), old state name, a Grand Total line |
+| `ref_sales` | @@fact_rows@@ | Head office's clean reference extract, used only to check your ETL (Step E10) |
 
 8 states, 24 districts, 12 months of 2025, 4 product categories (Apparel, Electronics, Grocery, Home & Kitchen). 1 lakh = 1,00,000 rupees; 100 lakh = 1 crore.
 
-## Part 1. Set up (5 minutes)
+Two SQL files come with the lab, in `labs/week02/tue_olap_etl/data/` (also on the week's website, Tuesday tab, with **Copy** buttons):
 
-1. Copy the folder `labs/week02/tue_olap_etl` to your PC (or open it on the shared drive). Keep its sub-folders as they are: `code`, `data`, `outputs`.
-2. Open a terminal **in that folder**. On Windows: open Anaconda Prompt and type `cd ` followed by the folder path, for example `cd D:\labs\week02\tue_olap_etl`.
-3. Make the data:
+- `week02_raw_mysql.sql`: the setup file for Part 1 (about 146 KB).
+- `week02_star_mysql.sql`: the **catch-up file**: setup plus every ETL step. If you fall behind, run it and continue with Part 4.
 
-```text
-python data/make_data.py
-```
+`code/week02_lab.sql` holds every step of Parts 1 to 4, in order.
 
-**What to look for:** the line `clean rows: 1152` and the three raw files' row counts. If you see `No module named pandas`, pandas is not installed: see the Tools table.
+## Background recap
 
-**Checkpoint 1.** The clean file has 1,152 rows, but the three raw files together have 672 + 252 + 241 = 1,165. Where could the 13 extra rows come from? (Guess now; Part 4 shows you.)
+- **OLTP** systems record each transaction (a bill at a till). **OLAP** summarises history (sales by state and month). A **data warehouse** is the database built for OLAP.
+- **ETL** = **Extract** (copy the source data as it is), **Transform** (clean it and make it consistent), **Load** (write it into the warehouse).
+- A **star schema** has one **fact table** of **measures** (numbers you add up) and **dimension tables** (when, what, where). Each fact row carries the **surrogate keys** of its dimensions. The **grain** says what one fact row means.
+- OLAP operations: **roll-up** (district → state → region), **drill-down** (the reverse), **slice** (fix one value, such as October), **dice** (keep a sub-block, such as two states × two categories), **pivot** (swap rows and columns).
 
-## Part 2. Pivot tables in Calc: roll-up and drill-down (12 minutes)
+## Part 1. Set up (6 minutes)
 
-**Open the data.** In LibreOffice Calc: **File > Open…**, choose `data/district_sales_2025.csv`. The **Text Import** dialog opens. Set:
+**Route A (Workbench)**
 
-- Character set: **Unicode (UTF-8)**
-- Separator options: **Separated by**, tick **Comma** only
-- Look at the preview: the sales_lakh column should show numbers such as 36.76, right-aligned.
+1. Start MySQL Workbench and click the **Local instance MySQL80** tile. Enter the password your teacher gives you.
+2. **File > Open SQL Script…** and choose `week02_raw_mysql.sql`. It opens in a new editor tab.
+3. Click the **lightning bolt**. The Output panel fills with green ticks (about 20 lines). It takes a few seconds.
+4. In the **Navigator** on the left (tab *Schemas*), click the refresh arrows: a database **week02** appears. Double-click it, so it is shown in bold: that makes it the database your queries use.
+5. Open a new query tab (**File > New Query Tab**, Ctrl+T) for the steps below.
 
-Click **OK**. Then **File > Save As…**, choose File type **ODF Spreadsheet (.ods)**, name it `week02_pivots.ods`, and click **Use ODF Format** if asked.
+**Route B (DB Fiddle)**
 
-Every pivot below has a pandas line that gives the same table. You can run the whole script (`python code/step1_pivots.py`) at the end, or type the blocks into Jupyter one at a time. Start with the set-up block:
+1. Open www.db-fiddle.com. Top left, click **Database** and choose **MySQL v8**.
+2. Open `week02_raw_mysql.sql` in Notepad (right-click > Open with > Notepad), press **Ctrl+A** then **Ctrl+C**. Or, on the website, click **Copy the setup SQL**.
+3. Click inside the **Schema SQL** box, delete what is there, and press **Ctrl+V**. The box now starts with `-- week02_raw_mysql.sql`.
 
-{{SETUP:step1_pivots.py}}
+Both routes: now run Step S1.
 
-{{CODE:p0}}
+{{STEP:s1}}
 
-### P1. A first pivot: sales by state and district
+**Checkpoint 1.** The three raw tables hold 672 + 252 + 241 = 1,165 rows, but the clean reference has 1,152. Where could the 13 extra rows come from? (Guess now; Part 2 shows you.)
 
-1. Click any cell inside the data, for example A2.
-2. **Insert > Pivot Table…** In the **Select Source** dialog choose **Current selection** and click **OK**. Calc selects the whole block of data.
-3. In the **Pivot Table Layout** dialog, drag **state** from *Available Fields* to **Row Fields**, then drag **district** under it.
-4. Drag **sales_lakh** to **Data Fields**. It must say **Sum - sales_lakh**. If it says *Count - sales_lakh*, double-click it, choose **Sum**, and click OK.
-5. Click **Options** (or the expander at the bottom) and check that **Total columns** and **Total rows** are ticked. Under **Source and Destination**, set Destination to **New sheet**. Click **OK**.
+## Part 2. ETL in SQL: extract and the first transforms (12 minutes)
 
-{{CODE:p1}}
+The staging table you build in Step E2 is where all the cleaning happens. Run the steps **in order**: each one needs the one before.
 
-**What to look for:** 24 district rows grouped under 8 states, a subtotal under each state, and a **Total Result** at the bottom.
+### E1. Extract: look at the three sources
 
-### P2. Roll-up: district → state
+{{STEP:e1}}
 
-1. Right-click any cell of the pivot table and choose **Properties…** (in newer versions it is called **Edit Layout…**).
-2. Drag **district** out of Row Fields back to Available Fields. Click **OK**.
+### E2. One staging table with the same column names
 
-{{CODE:p2}}
-
-How to read `pd.pivot_table`: `values` is Calc's Data Field, `index` is Row Fields, `columns` is Column Fields, `aggfunc="sum"` is *Sum*, and `margins=True` adds the totals row, which `margins_name` labels *Total Result* as in Calc.
-
-### P3. Roll-up: state → region
-
-1. Open the layout again. Drag **state** out of Row Fields and drag **region** in. Click **OK**.
-
-{{CODE:p3}}
-
-### P4. Drill-down: West → state → district, by quarter
-
-1. Open the layout. Row Fields: **state**, then **district**. Column Fields: **quarter**. Drag **region** to **Filters** (called *Page Fields* in old versions). Click **OK**.
-2. Above the table a filter box shows **region: - all -**. Click its arrow, untick everything except **West**, and click **OK**.
-3. Tip: in recent versions you can double-click a number in the pivot to open a new sheet with the rows behind it. That is a drill-down to the raw data.
-
-{{CODE:p4}}
-
-**Checkpoint 2.** Write down the Total Result of P1, P2 and P3. Why must they be equal?
-
-**Checkpoint 3.** Which state has the largest sales, and which district inside it is largest? Does this mean that state is the best-run? What would you need to know?
-
-**Checkpoint 4.** In P4, which quarter is highest for every West district? Give one economic reason.
-
-## Part 3. Pivot tables in Calc: slice, dice and pivot (10 minutes)
-
-### P5. Slice: October 2025 only
-
-1. Go back to the data sheet, click inside the data, **Insert > Pivot Table…**, **Current selection**, **OK**.
-2. Row Fields: **state**. Column Fields: **category**. Data Fields: **Sum - sales_lakh**. Filters: **month**. Destination: **New sheet**. **OK**.
-3. Click the arrow of the **month** filter above the table. Untick all (click *All* once), tick only **2025-10**, click **OK**.
-
-{{CODE:p5}}
-
-### P6. Dice: two states × two categories
-
-1. New pivot: Row Fields **state**, then **category**. Column Fields **quarter**. Data Fields **Sum - sales_lakh**. **OK**.
-2. In the table, click the small arrow on the **state** field button. Untick all, tick **Maharashtra** and **Tamil Nadu**, **OK**.
-3. Click the arrow on the **category** field button. Keep only **Apparel** and **Electronics**, **OK**.
-
-{{CODE:p6}}
-
-### P7. Pivot: swap rows and columns
-
-1. New pivot: Row Fields **region**, Column Fields **category**, Data Fields **Sum - sales_lakh**. **OK**.
-2. Copy this pivot (or make it again), open its layout, and swap: drag **region** to Column Fields and **category** to Row Fields. **OK**.
-
-{{CODE:p7}}
-
-The last block of the script draws a chart of monthly sales by region:
-
-{{CODE:p8}}
-
-**Checkpoint 5.** In P5, October's total is how many percent above an average month? (An average month is the year's total divided by 12.)
-
-**Checkpoint 6.** In P6, what share of the diced block's total is Maharashtra's? Is Maharashtra "better" than Tamil Nadu? What would you divide by to compare them fairly?
-
-**Checkpoint 7.** After the pivot in P7, did any number change? What did change?
-
-Save `week02_pivots.ods` (Ctrl+S, Keep current format).
-
-## Part 4. ETL in Python: rebuild the warehouse (15 minutes)
-
-The clean file you used in Calc was made from the three raw files. Now you make it yourself. Open `code/step2_etl.py`. Either run it all with `python code/step2_etl.py`, or type the blocks into Jupyter in order. Read the comment above each block before you run it. If you are short of time, run the whole script, read its printout block by block against the code below, and answer Checkpoints 8 to 12; finish typing the blocks at home.
-
-Two Python words you will meet: `dtype=str` tells pandas to read every column as text; `assert` stops the script with an error if the condition after it is false.
-
-Set-up block:
-
-{{SETUP:step2_etl.py}}
-
-### E1. Extract
-
-{{CODE:e1}}
-
-**What to look for:** three different sets of column names. Count the rows of each file.
-
-### E2. Same column names
-
-{{CODE:e2}}
+{{STEP:e2}}
 
 ### E3. Drop summary rows
 
-{{CODE:e3}}
+{{STEP:e3}}
 
-### E4. Dates
+### E4. Dates: one month key, YYYYMM
 
-{{CODE:e4}}
+{{STEP:e4}}
 
-### E5. Units
+### E5. Units: everything in Rs lakh
 
-{{CODE:e5}}
+{{STEP:e5}}
 
-### E6. Spellings
+**Checkpoint 2.** In E4, why does each source get its own exact date pattern? What would `01/10/2025` become if MySQL read it the American way (month first)?
 
-{{CODE:e6}}
+**Checkpoint 3.** In E5, why must the commas be removed *before* CAST? Try `SELECT CAST('3,61,000' AS DECIMAL(14,2));` and see.
 
-**What to look for:** exactly 8 state names and 4 category names in the printout.
+## Part 3. ETL in SQL: spellings, duplicates, checks and the load (13 minutes)
 
-### E7. Duplicates
+### E6. Spellings: trim spaces, then a lookup table
 
-{{CODE:e7}}
+{{STEP:e6}}
+
+### E7. Duplicates: keep the first copy
+
+{{STEP:e7}}
 
 ### E8. Checks before loading
 
-{{CODE:e8}}
-
-**What to look for:** five lines starting with PASS. If any says FAIL, the script stops: find which transform is missing.
+{{STEP:e8}}
 
 ### E9. Load the star schema
 
-{{CODE:e9}}
+{{STEP:e9}}
 
-### E10. Reconcile with the reference file
+### E10. Reconcile with the reference extract
 
-{{CODE:e10}}
+{{STEP:e10}}
 
 ### E11. The data-quality log
 
-{{CODE:e11}}
+{{STEP:e11}}
 
-**Checkpoint 8.** Why does block E4 give `pd.to_datetime` an exact `format` for each source? What could go wrong with `01/10/2025` without it?
+> **Fallen behind?** Start again from the **catch-up file** `week02_star_mysql.sql` (setup plus every ETL step). Workbench: open it and click the lightning bolt. DB Fiddle: replace the whole Schema SQL box with it. Then go to Part 4.
 
-**Checkpoint 9.** How many rows does each source contribute after cleaning? Explain the difference from the raw row counts (this answers Checkpoint 1).
+**Checkpoint 4.** Why must duplicates be removed *after* the spellings are fixed, not before?
 
-**Checkpoint 10.** Why must duplicates be removed *after* the spellings are fixed, not before?
+**Checkpoint 5.** Why does E6 compare with `COLLATE utf8mb4_bin`? What happens without it? (See the error box under E6.)
 
-**Checkpoint 11.** What would happen to the East region's total if the Grand Total row were loaded as data?
+**Checkpoint 6.** What would happen to the East region's total if the Grand Total row were loaded as data?
 
-**Checkpoint 12.** What is the grain of `fact_sales`? Which line of the `CREATE TABLE` makes the database refuse a second row for the same district, month and category?
+**Checkpoint 7.** What is the grain of `fact_sales`? Which line of its `CREATE TABLE` makes MySQL refuse a second row for the same district, month and category? Why must the dimension tables be loaded before the fact table?
 
-## Part 5. The same OLAP questions in SQL (13 minutes)
+## Part 4. OLAP questions in SQL (24 minutes)
 
-Run `python code/step3_olap_sql.py`, or run the queries one by one on the week's website (Tuesday tab, Part 5), where the same star schema runs in the browser. You can also open `outputs/retail_star.db` in DB Browser for SQLite and paste the queries into its *Execute SQL* tab.
-
-{{SETUP:step3_olap_sql.py}}
+From here on, every step only **looks**: there is no box 1. On DB Fiddle, keep the Schema SQL box as it is and put each query in the Query SQL box.
 
 ### Q1. Roll-up to region (the star join)
 
-{{CODE:q1}}
+{{STEP:q1}}
 
-### Q2. State rows, region subtotals and a grand total
+### Q2. State rows, region subtotals and a grand total (WITH ROLLUP)
 
-{{CODE:q2}}
+{{STEP:q2}}
 
-### Q3. Drill-down: districts of the West
+### Q3. Drill-down: the districts of the West
 
-{{CODE:q3}}
+{{STEP:q3}}
 
 ### Q4. Slice: October 2025
 
-{{CODE:q4}}
+{{STEP:q4}}
 
-### Q5. Dice
+### Q5. Dice: two states × two categories × four quarters
 
-{{CODE:q5}}
+{{STEP:q5}}
 
-### Q6. Pivot as a cross-tab
+### Q6. Pivot: a region × category cross-tab
 
-{{CODE:q6}}
+{{STEP:q6}}
 
-### Q7. Check SQL against pandas
+### Q7. Shares: each region's category mix, %
 
-{{CODE:q7}}
+{{STEP:q7}}
 
-### Q8. Chart: category mix by region
+**Checkpoint 8.** Write down the grand total of Q1 (add the four regions), of Q2 (the last row) and of Q6 (add the total column). Why must they be equal?
 
-{{CODE:q8}}
+**Checkpoint 9.** October's total from Q4 is how many percent above an average month? (An average month is the year's total ÷ 12.)
 
-**Checkpoint 13.** Write one SQL query that rolls up to **state** for **Q4 only** (a slice plus a roll-up), sorted from largest to smallest. Which state is first?
+**Checkpoint 10.** Write one query that rolls up to **state** for **Q4 only** (October to December), largest first. Which state is first? (Hint: Q4's slice with `d.quarter = 'Q4'`.)
 
-**Checkpoint 14.** Why does Q2 need UNION ALL in SQLite? What would PostgreSQL let you write instead?
+**Checkpoint 11.** In Q5, Maharashtra sells more than Tamil Nadu in every cell. Does that make Maharashtra "better"? What would you divide by to compare them fairly?
 
-**Checkpoint 15.** Which region has the highest share of Electronics in its sales? Remembering that the data is fictional, what real-world reasons could produce such a pattern, and how would you test one of them?
+**Checkpoint 12.** Which region has the highest share of Electronics (Q7)? Remembering that the data is fictional, what real-world reasons could produce such a pattern, and how would you test one of them?
 
-## Part 6. Save and hand in (5 minutes)
+## Part 5. Save and hand in (5 minutes)
 
-- [ ] `week02_pivots.ods` with pivots P1 to P7, one per sheet
-- [ ] `outputs/` contains the CSV files, `fig_region_month.png`, `fig_category_mix.png` and `retail_star.db`
-- [ ] Your answers to Checkpoints 1 to 15, in a file `week02_answers.md`
-- [ ] All of the above pushed to your GitHub lab portfolio, folder `week02/`
+- [ ] **Workbench:** File > Save Script As… `week02_lab_yourname.sql` (all the steps you ran). **DB Fiddle:** copy the Schema SQL box and your Part 4 queries into one text file `week02_lab_yourname.sql`.
+- [ ] A screenshot of E10's reconciliation (rows_matched 1152, largest_difference 0) and of Q2's ROLLUP table.
+- [ ] Your answers to Checkpoints 1 to 12, in `week02_answers.md`.
+- [ ] All of the above in your GitHub lab portfolio, folder `week02/`.
 
 ## If something goes wrong
 
+Each error below was produced on purpose on MySQL 8.4, so you know exactly what it looks like.
+
+{{ERRTABLE}}
+
 | Problem | Likely cause | What to do |
 | --- | --- | --- |
-| Pivot shows **Count - sales_lakh** | Calc picked Count | Double-click the data field, choose Sum |
-| sales_lakh is left-aligned text in Calc | Wrong separator or locale in Text Import | Re-open the file, choose comma only, and set the column type to Standard |
-| `FileNotFoundError` in Python | The terminal is not in the `tue_olap_etl` folder | `cd` into the folder, or run the scripts from it |
-| `No module named pandas` | pandas not installed | `pip install pandas matplotlib`, or use Anaconda Prompt |
-| `no such table: fact_sales` | Step 3 ran before Step 2 | Run `python code/step2_etl.py` first |
-| An AssertionError at E8 | A transform step was skipped or changed | Re-run the blocks in order from E1 |
+| `Error Code: 1046. No database selected` (Workbench) | week02 is not the default database | Double-click **week02** in the Schemas panel, or run `USE week02;` |
+| `Error Code: 1146. Table 'week02.stage' doesn't exist` | A step was skipped, or (DB Fiddle) a box 1 was put in the Query SQL box | Run the steps in order; on DB Fiddle box 1 goes at the bottom of Schema SQL |
+| `Error Code: 1050. Table 'stage' already exists` | You ran a CREATE step twice | Run the setup file again, then the steps in order (or use the catch-up file) |
+| `Error Code: 1060. Duplicate column name 'date_key'` | E4 or E5 ran twice | Same: start again from the setup file |
+| DB Fiddle: *Schema Error* in red | One statement in the Schema SQL box failed; the message names it | Fix that statement; everything above it is fine |
+| Workbench shows only one result | Only the statement at the cursor ran (the *lightning bolt with cursor*) | Use the plain lightning bolt (Execute all) |
+
+## Optional homework: the same views as Calc pivot tables
+
+LibreOffice Calc (libreoffice.org, free and open source) can make the OLAP views of Part 4 with pivot tables. Open `data/district_sales_2025.csv` with **File > Open…** (Text Import: Character set **Unicode (UTF-8)**, **Separated by Comma** only), and save it as `week02_pivots.ods`. Then, each time **Insert > Pivot Table… > Current selection > OK**:
+
+| Pivot | Row Fields | Column Fields | Filters | Data Field | Compare with |
+| --- | --- | --- | --- | --- | --- |
+| P1 Detail | state, district | | | Sum - sales_lakh | |
+| P2 Roll-up | state | | | Sum - sales_lakh | Q2's state rows |
+| P3 Roll-up | region | | | Sum - sales_lakh | Q1 |
+| P4 Drill-down | state, district | quarter | region = West | Sum - sales_lakh | Q3 |
+| P5 Slice | state | category | month = 2025-10 | Sum - sales_lakh | Q4 |
+| P6 Dice | state, category | quarter | (tick Maharashtra, Tamil Nadu; Apparel, Electronics in the field buttons) | Sum - sales_lakh | Q5 |
+| P7 Pivot | region | category | | Sum - sales_lakh | Q6 |
+
+The Data Field must read **Sum - sales_lakh**; if it says *Count*, double-click it and choose Sum. To change a pivot, right-click it > **Properties…** (or **Edit Layout…**). Every Total Result must be @@total@@. The lab report shows each pivot's real numbers.

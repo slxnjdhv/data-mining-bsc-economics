@@ -9,9 +9,10 @@ from easy_svg import T, R, C, G, PATH, CYL
 
 WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(WEB, "week02_warehouses_olap.html")
-LOG = os.path.join(os.path.dirname(WEB), "labs", "week02", "tue_olap_etl", "outputs", "etl_quality_log.csv")
+sys.path.insert(0, os.path.join(os.path.dirname(WEB), "labs", "week02", "tue_olap_etl", "mysql"))
+from results import cells   # the real data-quality log, MySQL 8.4 on DB Fiddle (lab Step E11)
 s = open(P, encoding="utf-8").read()
-log = list(csv.reader(open(LOG, encoding="utf-8")))[1:]
+log = cells("e11")
 nfix = lambda src, fix: next(int(r[2]) for r in log if r[0] == src and r[1] == fix)
 
 VB = "0 0 320 160"

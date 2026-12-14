@@ -1,668 +1,1038 @@
-# Lab L1: OLAP three ways (pivot tables, ETL and SQL)
+# Lab L1: Build a data warehouse in MySQL (ETL and OLAP)
 
 Week 2 · Tuesday · 60 minutes · Guided lab (L1) · CO1: retrieve and aggregate economic data with SQL, warehouses and OLAP
 
 ## Aim
 
-Answer a retail chain's head-office questions (which regions, states, months and categories sell most) in three tools: a **pivot table** in LibreOffice Calc, a small **ETL** pipeline in Python that builds a **star schema** in SQLite, and **SQL** queries on that warehouse. You will check that all three give the same numbers.
+A retail chain's three regional systems send their sales in three different layouts. You clean them with an **ETL** written entirely in **SQL**, load the clean data into Monday's **star schema**, check it against head office's figures, and then answer head office's questions with **OLAP** queries: roll-up, subtotals, drill-down, slice, dice and pivot.
 
-The chain, **Saathi Bazaar**, and all its figures are **fictional**. They are made by a seeded script, so every student gets exactly the same data.
+Everything runs in **MySQL 8**, either in **MySQL Workbench** on a lab PC or on **DB Fiddle** in any browser. Every step in this manual was run on DB Fiddle (MySQL 8.4); the lab report shows the real outputs.
+
+The chain, **Saathi Bazaar**, and all its figures are **fictional**, made by a seeded script, so every student gets exactly the same data.
 
 ## Learning outcomes
 
 By the end of this lab you can:
 
-1. Build a pivot table in LibreOffice Calc and use it to **roll up**, **drill down**, **slice**, **dice** and **pivot**.
-2. Reproduce any pivot table with one line of pandas (`pd.pivot_table`).
-3. Write an ETL script that extracts three messy files, transforms them (spellings, units, dates, duplicates) and loads a star schema.
-4. Explain the **grain**, the **fact table**, the **dimension tables** and **surrogate keys** of a star schema.
-5. Write OLAP queries in SQL with GROUP BY, WHERE and UNION ALL, and check them against pandas.
+1. Explain each stage of **ETL** (extract, transform, load) and write the transform as SQL: UPDATE, CASE, STR_TO_DATE, CAST, a lookup table and a self-join.
+2. Log every data-quality fix and **check** the data before loading it.
+3. Build a **star schema** with a fact table, dimension tables, **surrogate keys**, a primary key that states the **grain**, and foreign keys.
+4. **Reconcile** a warehouse with an independent source.
+5. Write OLAP queries: roll-up (GROUP BY), subtotals (WITH ROLLUP), drill-down, slice and dice (WHERE), pivot (SUM(CASE WHEN …)) and shares.
 
-## Tools (all open source) and how to install them
+## Two ways to run MySQL
 
-| Tool | What for | How to get it |
+| | Route A: MySQL Workbench | Route B: DB Fiddle |
 | --- | --- | --- |
-| LibreOffice Calc | Pivot tables (Parts 2 and 3) | Download from libreoffice.org, install with the default options. Free and open source. Do not use Excel for this lab. |
-| Python 3 with pandas and matplotlib | ETL and checks (Parts 1, 4, 5) | Easiest: install **Anaconda** (anaconda.com), which includes both. Or, with plain Python: `pip install pandas matplotlib` |
-| SQLite | The warehouse database | Comes with Python (`import sqlite3`). Nothing to install. |
-| Jupyter or Spyder (optional) | Running code block by block | Both come with Anaconda. |
-| DB Browser for SQLite (optional) | Looking inside `retail_star.db` | sqlitebrowser.org, free and open source |
+| Where | Lab PC (MySQL Server 8 and Workbench installed, both free) | Any browser: www.db-fiddle.com, nothing to install |
+| Open it | Start **MySQL Workbench**, click the **Local instance MySQL80** tile, enter the lab password | Open the site; top left, set **Database** to **MySQL v8** |
+| Your work is kept | In the MySQL server, until you drop the tables | Only in the two boxes: every **Run** rebuilds the database from the **Schema SQL** box |
+| Numbers look like | `2853.50` (DECIMAL keeps both decimals) | `2853.5` (DB Fiddle drops a final zero; the number is the same) |
 
-To check Python works, open a terminal (on Windows: **Anaconda Prompt**) and type `python --version`. You should see Python 3.9 or newer.
+Use Route A if your PC has Workbench; otherwise Route B. Both give the same answers.
 
-## Background recap
+**Terms.** *MySQL* is a database server: a program that stores tables and answers SQL. *Workbench* is MySQL's free desktop program for typing SQL. *DB Fiddle* is a website that runs a real MySQL for you. *SQL* (Structured Query Language) is the language for asking a database questions and changing its tables. A *statement* is one SQL command, ending with a semicolon (`;`).
 
-- **OLTP** systems record each transaction (a bill at a till). **OLAP** systems summarise history (sales by state and month). A **data warehouse** is the database built for OLAP: subject-oriented, integrated, time-variant and non-volatile.
-- **ETL** = **Extract** (copy the source data as it is), **Transform** (clean it and make it consistent), **Load** (write it into the warehouse).
-- A **star schema** has one **fact table** of **measures** (numbers you add up) and several **dimension tables** (when, what, where). Each fact row carries the **surrogate keys** of its dimensions. The **grain** says what one fact row means.
-- OLAP operations: **roll-up** (district → state → region), **drill-down** (the reverse), **slice** (fix one value, such as October), **dice** (keep a sub-block, such as two states × two categories), **pivot** (swap rows and columns).
+## How every step is laid out
+
+Each step has up to two boxes of SQL:
+
+- **Box 1, Change the database**: statements that create tables or change rows (CREATE, INSERT, UPDATE, DELETE, ALTER).
+- **Box 2, Look at the result**: a SELECT that shows what the step did.
+
+**Route A (Workbench).** Paste box 1 and box 2 into the SQL editor tab and click the **lightning bolt** (*Execute all*, Ctrl+Shift+Enter). Each SELECT opens its own **Result** tab below. A green tick in the **Output** panel means every statement ran; a red cross shows the error.
+
+**Route B (DB Fiddle).** Paste box 1 at the **bottom of the Schema SQL box** (left), below everything already there. Replace the **Query SQL box** (right) with box 2. Click **Run**. DB Fiddle forgets everything between runs and rebuilds the database from the Schema SQL box each time, so **never delete what is already in the Schema SQL box**: it is your saved work.
+
+Under each step you also get a line-by-line explanation, what to look for, and the most common error.
 
 ## The data
 
-| File | Rows | What it is |
+| Table (made by the setup file) | Rows | What it is |
 | --- | --- | --- |
-| `data/district_sales_2025.csv` | 1,152 | Clean reference extract. Columns: region, state, district, month (2025-01 to 2025-12), month_name, quarter, category, sales_lakh |
-| `data/raw/pos_northwest.csv` | 672 | North and West regional system: dates as dd/mm/yyyy, sales in Rs thousand, state names spelt several ways |
-| `data/raw/pos_south.csv` | 252 | South system: months as yyyy-mm, sales in Rs lakh, lower-case categories, an old district name, some rows sent twice |
-| `data/raw/pos_east.csv` | 241 | East system: months as Mon-yy, sales in rupees written with Indian digit grouping (27,20,000), old state name, a Grand Total line |
+| `raw_northwest` | 672 | North and West system: dates as dd/mm/yyyy, sales in Rs thousand, state names spelt several ways |
+| `raw_south` | 252 | South system: months as yyyy-mm, sales in Rs lakh, lower-case categories, an old district name, some rows sent twice |
+| `raw_east` | 241 | East system: months as Mon-yy, sales in rupees written with Indian digit grouping (27,20,000), old state name, a Grand Total line |
+| `ref_sales` | 1,152 | Head office's clean reference extract, used only to check your ETL (Step E10) |
 
 8 states, 24 districts, 12 months of 2025, 4 product categories (Apparel, Electronics, Grocery, Home & Kitchen). 1 lakh = 1,00,000 rupees; 100 lakh = 1 crore.
 
-## Part 1. Set up (5 minutes)
+Two SQL files come with the lab, in `labs/week02/tue_olap_etl/data/` (also on the week's website, Tuesday tab, with **Copy** buttons):
 
-1. Copy the folder `labs/week02/tue_olap_etl` to your PC (or open it on the shared drive). Keep its sub-folders as they are: `code`, `data`, `outputs`.
-2. Open a terminal **in that folder**. On Windows: open Anaconda Prompt and type `cd ` followed by the folder path, for example `cd D:\labs\week02\tue_olap_etl`.
-3. Make the data:
+- `week02_raw_mysql.sql`: the setup file for Part 1 (about 146 KB).
+- `week02_star_mysql.sql`: the **catch-up file**: setup plus every ETL step. If you fall behind, run it and continue with Part 4.
 
-```text
-python data/make_data.py
+`code/week02_lab.sql` holds every step of Parts 1 to 4, in order.
+
+## Background recap
+
+- **OLTP** systems record each transaction (a bill at a till). **OLAP** summarises history (sales by state and month). A **data warehouse** is the database built for OLAP.
+- **ETL** = **Extract** (copy the source data as it is), **Transform** (clean it and make it consistent), **Load** (write it into the warehouse).
+- A **star schema** has one **fact table** of **measures** (numbers you add up) and **dimension tables** (when, what, where). Each fact row carries the **surrogate keys** of its dimensions. The **grain** says what one fact row means.
+- OLAP operations: **roll-up** (district → state → region), **drill-down** (the reverse), **slice** (fix one value, such as October), **dice** (keep a sub-block, such as two states × two categories), **pivot** (swap rows and columns).
+
+## Part 1. Set up (6 minutes)
+
+**Route A (Workbench)**
+
+1. Start MySQL Workbench and click the **Local instance MySQL80** tile. Enter the password your teacher gives you.
+2. **File > Open SQL Script…** and choose `week02_raw_mysql.sql`. It opens in a new editor tab.
+3. Click the **lightning bolt**. The Output panel fills with green ticks (about 20 lines). It takes a few seconds.
+4. In the **Navigator** on the left (tab *Schemas*), click the refresh arrows: a database **week02** appears. Double-click it, so it is shown in bold: that makes it the database your queries use.
+5. Open a new query tab (**File > New Query Tab**, Ctrl+T) for the steps below.
+
+**Route B (DB Fiddle)**
+
+1. Open www.db-fiddle.com. Top left, click **Database** and choose **MySQL v8**.
+2. Open `week02_raw_mysql.sql` in Notepad (right-click > Open with > Notepad), press **Ctrl+A** then **Ctrl+C**. Or, on the website, click **Copy the setup SQL**.
+3. Click inside the **Schema SQL** box, delete what is there, and press **Ctrl+V**. The box now starts with `-- week02_raw_mysql.sql`.
+
+Both routes: now run Step S1.
+
+**Why.** Before cleaning anything, make sure the raw data arrived. The setup file `week02_raw_mysql.sql` creates a database called **week02** and four tables: the three regional exports exactly as the tills sent them, and head office's clean reference extract. Counting the rows of each table is the first check of every ETL job.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT 'raw_northwest' AS table_name, COUNT(*) AS n_rows FROM raw_northwest
+UNION ALL SELECT 'raw_south', COUNT(*) FROM raw_south
+UNION ALL SELECT 'raw_east',  COUNT(*) FROM raw_east
+UNION ALL SELECT 'ref_sales', COUNT(*) FROM ref_sales;
 ```
 
-**What to look for:** the line `clean rows: 1152` and the three raw files' row counts. If you see `No module named pandas`, pandas is not installed: see the Tools table.
+**Line by line**
 
-**Checkpoint 1.** The clean file has 1,152 rows, but the three raw files together have 672 + 252 + 241 = 1,165. Where could the 13 extra rows come from? (Guess now; Part 4 shows you.)
+| SQL | What it does |
+| --- | --- |
+| `CREATE DATABASE IF NOT EXISTS week02; USE week02;` | In the setup file: make an empty database called week02 (only if it is not there yet) and work inside it. |
+| `SET SQL_SAFE_UPDATES = 0;` | In the setup file: switch off Workbench's *safe update* guard, which would block today's UPDATE and DELETE statements (see the error box). |
+| `DROP TABLE IF EXISTS ...;` | In the setup file: delete old copies of today's tables, so the file can be run again from a clean start. |
+| `SELECT 'raw_northwest' AS table_name, COUNT(*) AS n_rows FROM raw_northwest` | Count the rows of one table. The text in quotes is a label, so you can tell the four counts apart. |
+| `UNION ALL` | Stack the next SELECT's rows under this one. UNION ALL keeps every row (UNION would also drop identical rows). |
 
-## Part 2. Pivot tables in Calc: roll-up and drill-down (12 minutes)
 
-**Open the data.** In LibreOffice Calc: **File > Open…**, choose `data/district_sales_2025.csv`. The **Text Import** dialog opens. Set:
+**What to look for:** Four rows: raw_northwest 672, raw_south 252, raw_east 241, ref_sales 1152.
 
-- Character set: **Unicode (UTF-8)**
-- Separator options: **Separated by**, tick **Comma** only
-- Look at the preview: the sales_lakh column should show numbers such as 36.76, right-aligned.
+**New words**
 
-Click **OK**. Then **File > Save As…**, choose File type **ODF Spreadsheet (.ods)**, name it `week02_pivots.ods`, and click **Use ODF Format** if asked.
+- **database**: A named container of tables. Today's is called week02.
+- **table**: Rows and columns, like one sheet of a spreadsheet, with a fixed type for each column.
+- **raw data**: Data exactly as the source system sent it, before any cleaning.
+- **COUNT(*)**: The number of rows.
 
-Every pivot below has a pandas line that gives the same table. You can run the whole script (`python code/step1_pivots.py`) at the end, or type the blocks into Jupyter one at a time. Start with the set-up block:
+**Checkpoint 1.** The three raw tables hold 672 + 252 + 241 = 1,165 rows, but the clean reference has 1,152. Where could the 13 extra rows come from? (Guess now; Part 2 shows you.)
 
-```python
-import os
-import pandas as pd
-import matplotlib
-matplotlib.use("Agg")   # save charts to files; no window opens
-import matplotlib.pyplot as plt
+## Part 2. ETL in SQL: extract and the first transforms (12 minutes)
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "..", "data", "district_sales_2025.csv")
-OUT = os.path.join(HERE, "..", "outputs")
-os.makedirs(OUT, exist_ok=True)
-pd.set_option("display.width", 120)
+The staging table you build in Step E2 is where all the cleaning happens. Run the steps **in order**: each one needs the one before.
 
-def save(table, name):
-    """Round to 2 decimals, write the CSV, and print it."""
-    table = table.round(2)
-    table.to_csv(os.path.join(OUT, name))
-    print(table.to_string(), "\n")
-    return table
+### E1. Extract: look at the three sources
+
+**Why.** **Extract** is the E of ETL: copy the data from each source *as it is* and look at it before changing anything. The setup file already did the copying; now you look. Every column was stored as text (VARCHAR), so MySQL has not guessed at any dates or numbers.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT * FROM raw_northwest LIMIT 3;
+SELECT * FROM raw_south     LIMIT 3;
+SELECT * FROM raw_east      LIMIT 3;
 ```
 
-```python
-# [p0] Load the data and look at it
-df = pd.read_csv(DATA)
-print("=== [p0] The data ===")
-print(df.shape[0], "rows and", df.shape[1], "columns")
-print(df.head().to_string(index=False))
-print("states:", df.state.nunique(), "| districts:", df.district.nunique(),
-      "| months:", df.month.nunique(), "| categories:", df.category.nunique())
-print("total sales, Rs lakh:", round(df.sales_lakh.sum(), 2), "\n")
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `SELECT * FROM raw_northwest LIMIT 3;` | Show every column (`*`) of the North-West table, but only the first 3 rows (`LIMIT 3`). |
+| `SELECT * FROM raw_south LIMIT 3;` | The same for the South table. |
+| `SELECT * FROM raw_east LIMIT 3;` | The same for the East table. |
+
+
+**What to look for:** Three small tables with **different column names** (txn_date, month, period), **different dates** (01/01/2025, 2025-01, Jan-25), **different units** (3676 Rs thousand, 28.61 lakh, 29,92,000 rupees) and spelling problems (Maharastra, TN, WB, grocery in small letters, ' Kolkata ' with spaces).
+
+**New words**
+
+- **Extract**: Copy data out of a source system without changing it.
+- **VARCHAR(n)**: Text of up to n characters. Storing raw columns as text means nothing is converted by guesswork.
+- **LIMIT**: Return only the first n rows.
+
+### E2. One staging table with the same column names
+
+**Why.** To clean the three sources with one set of rules, put them in **one table with the same column names**: a *staging table*. A second table, **etl_log**, records every fix and how many rows it touched: the audit trail of the ETL.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+CREATE TABLE stage (
+  row_id     INT AUTO_INCREMENT PRIMARY KEY,   -- a running number, to tell rows apart
+  source     VARCHAR(20),                      -- which regional file the row came from
+  date_raw   VARCHAR(12),
+  state      VARCHAR(30),
+  district   VARCHAR(40),
+  category   VARCHAR(30),
+  sales_raw  VARCHAR(20)
+);
+CREATE TABLE etl_log (                         -- the data-quality log: what was fixed, where, how often
+  log_id  INT AUTO_INCREMENT PRIMARY KEY,
+  source  VARCHAR(20),
+  fix     VARCHAR(70),
+  n_rows  INT
+);
+INSERT INTO stage (source, date_raw, state, district, category, sales_raw)
+SELECT 'pos_northwest', txn_date, state, district, category, sales_rs_000 FROM raw_northwest
+UNION ALL
+SELECT 'pos_south', month, state_name, district, product_cat, sales_lakh FROM raw_south
+UNION ALL
+SELECT 'pos_east', period, st, dist, cat, amount_rs FROM raw_east;
 ```
 
-### P1. A first pivot: sales by state and district
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
 
-1. Click any cell inside the data, for example A2.
-2. **Insert > Pivot Table…** In the **Select Source** dialog choose **Current selection** and click **OK**. Calc selects the whole block of data.
-3. In the **Pivot Table Layout** dialog, drag **state** from *Available Fields* to **Row Fields**, then drag **district** under it.
-4. Drag **sales_lakh** to **Data Fields**. It must say **Sum - sales_lakh**. If it says *Count - sales_lakh*, double-click it, choose **Sum**, and click OK.
-5. Click **Options** (or the expander at the bottom) and check that **Total columns** and **Total rows** are ticked. Under **Source and Destination**, set Destination to **New sheet**. Click **OK**.
-
-```python
-# [p1] District level: Row Fields = state, district; Data Field = Sum - sales_lakh
-print("=== [p1] Sales by state and district (the most detailed geography) ===")
-p1 = pd.pivot_table(df, values="sales_lakh", index=["state", "district"], aggfunc="sum")
-save(p1, "p1_district.csv")
+```sql
+SELECT source, COUNT(*) AS n_rows
+FROM stage
+GROUP BY source
+ORDER BY source;
 ```
 
-**What to look for:** 24 district rows grouped under 8 states, a subtotal under each state, and a **Total Result** at the bottom.
+**Line by line**
 
-### P2. Roll-up: district → state
+| SQL | What it does |
+| --- | --- |
+| `CREATE TABLE stage (` | Make the staging table: the workbench of the ETL, where rows are cleaned before they go into the warehouse. |
+| `row_id INT AUTO_INCREMENT PRIMARY KEY` | A running number 1, 2, 3, … that MySQL fills in by itself (AUTO_INCREMENT). It tells two identical-looking rows apart later. |
+| `source VARCHAR(20)` | Which regional file the row came from, so each fix can be logged by source. |
+| `CREATE TABLE etl_log (` | The data-quality log: one row per fix, with the source and the number of rows fixed. |
+| `INSERT INTO stage (source, date_raw, …) SELECT 'pos_northwest', txn_date, … FROM raw_northwest` | Copy every North-West row into stage. The order of the columns lines up txn_date with date_raw, sales_rs_000 with sales_raw, and so on. |
+| `UNION ALL SELECT 'pos_south', month, state_name, … FROM raw_south` | Stack the South rows underneath, lining up *their* column names (month, state_name, product_cat) with stage's. |
+| `GROUP BY source ORDER BY source` | In the look query: one count per source, in A–Z order. |
 
-1. Right-click any cell of the pivot table and choose **Properties…** (in newer versions it is called **Edit Layout…**).
-2. Drag **district** out of Row Fields back to Available Fields. Click **OK**.
 
-```python
-# [p2] Roll-up district -> state: remove district from Row Fields
-print("=== [p2] Roll-up: district -> state ===")
-p2 = pd.pivot_table(df, values="sales_lakh", index="state", aggfunc="sum",
-                    margins=True, margins_name="Total Result")
-save(p2, "p2_rollup_state.csv")
-```
+**What to look for:** pos_east 241, pos_northwest 672, pos_south 252: all 1,165 raw rows are now in one table.
 
-How to read `pd.pivot_table`: `values` is Calc's Data Field, `index` is Row Fields, `columns` is Column Fields, `aggfunc="sum"` is *Sum*, and `margins=True` adds the totals row, which `margins_name` labels *Total Result* as in Calc.
+**New words**
 
-### P3. Roll-up: state → region
-
-1. Open the layout again. Drag **state** out of Row Fields and drag **region** in. Click **OK**.
-
-```python
-# [p3] Roll-up state -> region: Row Fields = region only
-print("=== [p3] Roll-up: state -> region ===")
-p3 = pd.pivot_table(df, values="sales_lakh", index="region", aggfunc="sum",
-                    margins=True, margins_name="Total Result")
-save(p3, "p3_rollup_region.csv")
-```
-
-### P4. Drill-down: West → state → district, by quarter
-
-1. Open the layout. Row Fields: **state**, then **district**. Column Fields: **quarter**. Drag **region** to **Filters** (called *Page Fields* in old versions). Click **OK**.
-2. Above the table a filter box shows **region: - all -**. Click its arrow, untick everything except **West**, and click **OK**.
-3. Tip: in recent versions you can double-click a number in the pivot to open a new sheet with the rows behind it. That is a drill-down to the raw data.
-
-```python
-# [p4] Drill-down: West region -> its states -> districts, by quarter
-print("=== [p4] Drill-down: West region -> state -> district, by quarter ===")
-west = df[df.region == "West"]
-p4 = pd.pivot_table(west, values="sales_lakh", index=["state", "district"], columns="quarter",
-                    aggfunc="sum", margins=True, margins_name="Total Result")
-save(p4, "p4_drilldown_west.csv")
-```
-
-**Checkpoint 2.** Write down the Total Result of P1, P2 and P3. Why must they be equal?
-
-**Checkpoint 3.** Which state has the largest sales, and which district inside it is largest? Does this mean that state is the best-run? What would you need to know?
-
-**Checkpoint 4.** In P4, which quarter is highest for every West district? Give one economic reason.
-
-## Part 3. Pivot tables in Calc: slice, dice and pivot (10 minutes)
-
-### P5. Slice: October 2025 only
-
-1. Go back to the data sheet, click inside the data, **Insert > Pivot Table…**, **Current selection**, **OK**.
-2. Row Fields: **state**. Column Fields: **category**. Data Fields: **Sum - sales_lakh**. Filters: **month**. Destination: **New sheet**. **OK**.
-3. Click the arrow of the **month** filter above the table. Untick all (click *All* once), tick only **2025-10**, click **OK**.
-
-```python
-# [p5] Slice: Filter month = 2025-10 (October, the Diwali month); Rows = state, Columns = category
-print("=== [p5] Slice: October 2025 only ===")
-oct25 = df[df.month == "2025-10"]
-p5 = pd.pivot_table(oct25, values="sales_lakh", index="state", columns="category",
-                    aggfunc="sum", margins=True, margins_name="Total Result")
-save(p5, "p5_slice_oct2025.csv")
-```
-
-### P6. Dice: two states × two categories
-
-1. New pivot: Row Fields **state**, then **category**. Column Fields **quarter**. Data Fields **Sum - sales_lakh**. **OK**.
-2. In the table, click the small arrow on the **state** field button. Untick all, tick **Maharashtra** and **Tamil Nadu**, **OK**.
-3. Click the arrow on the **category** field button. Keep only **Apparel** and **Electronics**, **OK**.
-
-```python
-# [p6] Dice: two states x two categories, by quarter
-print("=== [p6] Dice: {Maharashtra, Tamil Nadu} x {Apparel, Electronics}, by quarter ===")
-dice = df[df.state.isin(["Maharashtra", "Tamil Nadu"]) & df.category.isin(["Apparel", "Electronics"])]
-p6 = pd.pivot_table(dice, values="sales_lakh", index=["state", "category"], columns="quarter",
-                    aggfunc="sum", margins=True, margins_name="Total Result")
-save(p6, "p6_dice.csv")
-```
-
-### P7. Pivot: swap rows and columns
-
-1. New pivot: Row Fields **region**, Column Fields **category**, Data Fields **Sum - sales_lakh**. **OK**.
-2. Copy this pivot (or make it again), open its layout, and swap: drag **region** to Column Fields and **category** to Row Fields. **OK**.
-
-```python
-# [p7] Pivot (rotate): swap Row and Column fields
-print("=== [p7] Pivot: region x category, then rotated to category x region ===")
-p7a = pd.pivot_table(df, values="sales_lakh", index="region", columns="category",
-                     aggfunc="sum", margins=True, margins_name="Total Result")
-save(p7a, "p7a_region_by_category.csv")
-p7b = pd.pivot_table(df, values="sales_lakh", index="category", columns="region",
-                     aggfunc="sum", margins=True, margins_name="Total Result")
-save(p7b, "p7b_category_by_region.csv")
-print("same numbers, rotated:", bool((p7a.T.round(2) == p7b.round(2)).all().all()), "\n")
-```
-
-The last block of the script draws a chart of monthly sales by region:
-
-```python
-# [p8] Chart: monthly sales by region
-print("=== [p8] Chart ===")
-m = pd.pivot_table(df, values="sales_lakh", index="month", columns="region", aggfunc="sum")
-fig, ax = plt.subplots(figsize=(8, 4))
-for col, c in zip(["West", "South", "North", "East"], ["#2747a8", "#0d7568", "#a86400", "#b42318"]):
-    ax.plot(range(1, 13), m[col], marker="o", label=col, color=c)
-ax.set_xticks(range(1, 13), ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
-ax.set_ylabel("Sales, Rs lakh")
-ax.set_title("Saathi Bazaar (fictional): monthly sales by region, 2025")
-ax.grid(alpha=.3); ax.legend(frameon=False, ncol=4)
-for s in ["top", "right"]:
-    ax.spines[s].set_visible(False)
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_region_month.png"), dpi=150)
-print("saved outputs/fig_region_month.png")
-print("peak month for every region:", m.idxmax().to_dict())
-```
-
-**Checkpoint 5.** In P5, October's total is how many percent above an average month? (An average month is the year's total divided by 12.)
-
-**Checkpoint 6.** In P6, what share of the diced block's total is Maharashtra's? Is Maharashtra "better" than Tamil Nadu? What would you divide by to compare them fairly?
-
-**Checkpoint 7.** After the pivot in P7, did any number change? What did change?
-
-Save `week02_pivots.ods` (Ctrl+S, Keep current format).
-
-## Part 4. ETL in Python: rebuild the warehouse (15 minutes)
-
-The clean file you used in Calc was made from the three raw files. Now you make it yourself. Open `code/step2_etl.py`. Either run it all with `python code/step2_etl.py`, or type the blocks into Jupyter in order. Read the comment above each block before you run it. If you are short of time, run the whole script, read its printout block by block against the code below, and answer Checkpoints 8 to 12; finish typing the blocks at home.
-
-Two Python words you will meet: `dtype=str` tells pandas to read every column as text; `assert` stops the script with an error if the condition after it is false.
-
-Set-up block:
-
-```python
-import os
-import sqlite3
-import pandas as pd
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-RAW = os.path.join(HERE, "..", "data", "raw")
-OUT = os.path.join(HERE, "..", "outputs")
-os.makedirs(OUT, exist_ok=True)
-log = []   # one entry per data-quality fix: (source, problem, rows affected)
-```
-
-### E1. Extract
-
-```python
-# [e1] EXTRACT: read each source exactly as it arrives (every column as text)
-print("=== [e1] Extract ===")
-nw = pd.read_csv(os.path.join(RAW, "pos_northwest.csv"), dtype=str)
-so = pd.read_csv(os.path.join(RAW, "pos_south.csv"), dtype=str)
-ea = pd.read_csv(os.path.join(RAW, "pos_east.csv"), dtype=str)
-for name, t in [("pos_northwest", nw), ("pos_south", so), ("pos_east", ea)]:
-    print(f"{name}: {len(t)} rows, columns = {list(t.columns)}")
-print()
-```
-
-**What to look for:** three different sets of column names. Count the rows of each file.
-
-### E2. Same column names
-
-```python
-# [e2] TRANSFORM 1: give the three sources the same column names
-print("=== [e2] Same column names ===")
-nw = nw.rename(columns={"txn_date": "date_raw", "State": "state", "District": "district",
-                        "Category": "category", "Sales (Rs '000)": "sales_raw"})
-so = so.rename(columns={"month": "date_raw", "state_name": "state", "product_cat": "category", "sales_lakh": "sales_raw"})
-ea = ea.rename(columns={"period": "date_raw", "st": "state", "dist": "district", "cat": "category", "amount_rs": "sales_raw"})
-print(list(nw.columns), "\n")
-```
+- **staging table**: A working table where data is cleaned before it is loaded into the warehouse.
+- **AUTO_INCREMENT**: MySQL fills the column with 1, 2, 3, … for each new row.
+- **PRIMARY KEY**: A column whose value is different on every row and never empty.
+- **INSERT … SELECT**: Insert the rows that a SELECT returns, instead of typing them.
 
 ### E3. Drop summary rows
 
-```python
-# [e3] TRANSFORM 2: drop rows that are not data (the East file ends with a Grand Total row)
-print("=== [e3] Drop summary rows ===")
-total_rows = ea["date_raw"].str.contains("Total", case=False)
-log.append(("pos_east", "Grand Total row removed", int(total_rows.sum())))
-ea = ea[~total_rows].copy()
-print("removed", int(total_rows.sum()), "row from pos_east\n")
+**Why.** Accounting exports often end with a **Grand Total** line. Loaded as data, it would double every East total. The rule: delete any row whose date column contains the word *Total*, and write down how many rows that was.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+INSERT INTO etl_log (source, fix, n_rows)
+SELECT source, 'Grand Total row removed', COUNT(*)
+FROM stage WHERE date_raw LIKE '%Total%'
+GROUP BY source;
+DELETE FROM stage WHERE date_raw LIKE '%Total%';
 ```
 
-### E4. Dates
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
 
-```python
-# [e4] TRANSFORM 3: one date format -> a month key YYYYMM (an integer, e.g. 202510)
-print("=== [e4] Dates ===")
-nw["month"] = pd.to_datetime(nw["date_raw"], format="%d/%m/%Y")   # 01/10/2025
-so["month"] = pd.to_datetime(so["date_raw"], format="%Y-%m")      # 2025-10
-ea["month"] = pd.to_datetime(ea["date_raw"], format="%b-%y")      # Oct-25
-for name, t in [("pos_northwest", nw), ("pos_south", so), ("pos_east", ea)]:
-    t["date_key"] = t["month"].dt.year * 100 + t["month"].dt.month
-    log.append((name, "date converted to YYYYMM key", len(t)))
-print(nw[["date_raw", "date_key"]].head(2).to_string(index=False))
-print(ea[["date_raw", "date_key"]].head(2).to_string(index=False), "\n")
+```sql
+SELECT COUNT(*) AS rows_left FROM stage;
 ```
 
-### E5. Units
+**Line by line**
 
-```python
-# [e5] TRANSFORM 4: one unit -> Rs lakh (1 lakh = 100 thousand = 1,00,000 rupees)
-print("=== [e5] Units ===")
-nw["sales_lakh"] = nw["sales_raw"].astype(float) / 100                          # Rs thousand -> lakh
-so["sales_lakh"] = so["sales_raw"].astype(float)                                # already lakh
-ea["sales_lakh"] = ea["sales_raw"].str.replace(",", "").astype(float) / 100000   # "27,20,000" rupees -> lakh
-log += [("pos_northwest", "Rs thousand divided by 100", len(nw)),
-        ("pos_east", "Indian digit grouping removed; rupees divided by 1,00,000", len(ea))]
-print("East example:", ea["sales_raw"].iloc[0], "rupees ->", ea["sales_lakh"].iloc[0], "lakh\n")
+| SQL | What it does |
+| --- | --- |
+| `INSERT INTO etl_log (source, fix, n_rows) SELECT source, 'Grand Total row removed', COUNT(*)` | First log the fix: per source, how many rows are about to be removed. |
+| `WHERE date_raw LIKE '%Total%'` | LIKE compares with a pattern: `%` means *any text*, so this matches any value with Total anywhere in it. |
+| `DELETE FROM stage WHERE date_raw LIKE '%Total%';` | Then delete those rows. Always log before you delete: after the DELETE the rows are gone and cannot be counted. |
+
+
+**What to look for:** rows_left = 1164.
+
+**New words**
+
+- **LIKE**: Text matching with a pattern; % stands for any run of characters.
+- **DELETE**: Remove the rows that match the WHERE condition. Without WHERE it removes every row.
+
+### E4. Dates: one month key, YYYYMM
+
+**Why.** The three systems write the same month three ways: `01/10/2025`, `2025-10` and `Oct-25`. Turn each into one **date key**, the whole number 202510 (year then month), by telling MySQL the exact format of each source.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+ALTER TABLE stage ADD COLUMN date_key INT;
+UPDATE stage
+SET date_key = CASE source
+  WHEN 'pos_northwest' THEN DATE_FORMAT(STR_TO_DATE(date_raw, '%d/%m/%Y'), '%Y%m')                 -- 01/10/2025
+  WHEN 'pos_south'     THEN DATE_FORMAT(STR_TO_DATE(CONCAT(date_raw, '-01'), '%Y-%m-%d'), '%Y%m')  -- 2025-10
+  WHEN 'pos_east'      THEN DATE_FORMAT(STR_TO_DATE(CONCAT('01-', date_raw), '%d-%b-%y'), '%Y%m')  -- Oct-25
+END;
+INSERT INTO etl_log (source, fix, n_rows)
+SELECT source, 'date converted to YYYYMM key', COUNT(*)
+FROM stage GROUP BY source;
 ```
 
-### E6. Spellings
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
 
-```python
-# [e6] TRANSFORM 5: stack the sources, then fix spellings with lookup tables
-print("=== [e6] Spellings ===")
-nw["source"], so["source"], ea["source"] = "pos_northwest", "pos_south", "pos_east"
-keep = ["source", "date_key", "state", "district", "category", "sales_lakh"]
-allr = pd.concat([nw[keep], so[keep], ea[keep]], ignore_index=True)
-for col in ["state", "district", "category"]:
-    spaces = allr[col] != allr[col].str.strip()
-    for src, n in allr[spaces].groupby("source").size().items():
-        log.append((src, f"spaces trimmed from {col}", int(n)))
-    allr[col] = allr[col].str.strip()                     # " Kolkata " -> "Kolkata"
-STATE_FIX = {"MAHARASHTRA": "Maharashtra", "Maharastra": "Maharashtra", "Gujrat": "Gujarat",
-             "U.P.": "Uttar Pradesh", "UP": "Uttar Pradesh", "Tamilnadu": "Tamil Nadu", "TN": "Tamil Nadu",
-             "karnataka": "Karnataka", "W. Bengal": "West Bengal", "WB": "West Bengal", "Orissa": "Odisha"}
-DISTRICT_FIX = {"Bangalore Urban": "Bengaluru Urban"}
-CATEGORY_FIX = {"grocery": "Grocery", "apparel": "Apparel", "electronics": "Electronics",
-                "home & kitchen": "Home & Kitchen", "home and kitchen": "Home & Kitchen"}
-for col, fix in [("state", STATE_FIX), ("district", DISTRICT_FIX), ("category", CATEGORY_FIX)]:
-    bad = allr[col].isin(fix.keys())
-    for src, n in allr[bad].groupby("source").size().items():
-        log.append((src, f"{col} spelling standardised", int(n)))
-    allr[col] = allr[col].replace(fix)
-print("states now:", sorted(allr["state"].unique()))
-print("categories now:", sorted(allr["category"].unique()), "\n")
+```sql
+SELECT source, date_raw, date_key
+FROM stage
+WHERE row_id IN (1, 700, 1000);
 ```
 
-**What to look for:** exactly 8 state names and 4 category names in the printout.
+**Line by line**
 
-### E7. Duplicates
+| SQL | What it does |
+| --- | --- |
+| `ALTER TABLE stage ADD COLUMN date_key INT;` | Add an empty whole-number column to the staging table. |
+| `UPDATE stage SET date_key = CASE source … END;` | Fill it for every row. CASE picks a different rule for each source, like an IF with several branches. |
+| `STR_TO_DATE(date_raw, '%d/%m/%Y')` | Read text as a date, with the exact pattern: %d day, %m month, %Y four-digit year. So 01/10/2025 is 1 October 2025. |
+| `CONCAT(date_raw, '-01')` | South has no day (2025-10), so add '-01' to make 2025-10-01 before reading it. |
+| `STR_TO_DATE(CONCAT('01-', date_raw), '%d-%b-%y')` | East: '01-' + Oct-25 = 01-Oct-25; %b is a short month name, %y a two-digit year. |
+| `DATE_FORMAT(…, '%Y%m')` | Write the date back out as year and month only: 202510. |
+| `INSERT INTO etl_log … 'date converted to YYYYMM key'` | Log how many rows of each source were converted. |
 
-```python
-# [e7] TRANSFORM 6: remove duplicates (same district, month and category twice)
-print("=== [e7] Duplicates ===")
-dup = allr.duplicated(subset=["date_key", "district", "category"], keep="first")
-for src, n in allr[dup].groupby("source").size().items():
-    log.append((src, "duplicate row removed", int(n)))
-allr = allr[~dup].reset_index(drop=True)
-print("removed", int(dup.sum()), "duplicate rows; rows left:", len(allr), "\n")
+
+**What to look for:** Three sample rows, one per source: 01/01/2025 → 202501, 2025-07 → 202507, Jul-25 → 202507.
+
+**New words**
+
+- **ALTER TABLE … ADD COLUMN**: Add a new column to an existing table.
+- **UPDATE … SET**: Change values in existing rows.
+- **CASE … WHEN … THEN … END**: Choose a value by condition: the first WHEN that is true wins.
+- **STR_TO_DATE**: Turn text into a date using a pattern you give.
+- **DATE_FORMAT**: Turn a date into text using a pattern you give.
+- **date key**: A whole number that names a month, here YYYYMM: 202510 is October 2025.
+- **NULL**: Empty: no value.
+
+> **If it goes wrong.** If date_key comes out NULL, the pattern does not fit the text. Compare the pattern character by character with a raw value: `/` or `-`, `%Y` (2025) or `%y` (25), `%m` (10) or `%b` (Oct).
+
+### E5. Units: everything in Rs lakh
+
+**Why.** The sales column is in three units: North-West sends **Rs thousand**, South sends **Rs lakh**, East sends **rupees** written with Indian digit grouping (27,20,000). Convert everything to Rs lakh, as exact decimal numbers.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+ALTER TABLE stage ADD COLUMN sales_lakh DECIMAL(10,2);
+UPDATE stage
+SET sales_lakh = CASE source
+  WHEN 'pos_northwest' THEN CAST(sales_raw AS DECIMAL(12,2)) / 100                       -- Rs thousand
+  WHEN 'pos_south'     THEN CAST(sales_raw AS DECIMAL(12,2))                             -- already lakh
+  WHEN 'pos_east'      THEN CAST(REPLACE(sales_raw, ',', '') AS DECIMAL(14,2)) / 100000   -- rupees
+END;
+INSERT INTO etl_log (source, fix, n_rows)
+SELECT source, CASE source WHEN 'pos_northwest' THEN 'Rs thousand divided by 100'
+                           ELSE 'Indian digit grouping removed; rupees divided by 1,00,000' END, COUNT(*)
+FROM stage WHERE source IN ('pos_northwest', 'pos_east')
+GROUP BY source;
 ```
+
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT source, sales_raw, sales_lakh
+FROM stage
+WHERE row_id IN (1, 700, 1000);
+```
+
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `ALTER TABLE stage ADD COLUMN sales_lakh DECIMAL(10,2);` | A new column for exact money amounts: up to 10 digits, 2 after the decimal point. |
+| `CAST(sales_raw AS DECIMAL(12,2)) / 100` | North-West: turn the text 3676 into the number 3676.00, then ÷ 100, because 100 thousand = 1 lakh: 36.76 lakh. |
+| `CAST(sales_raw AS DECIMAL(12,2))` | South is already in lakh: only change text to number. |
+| `CAST(REPLACE(sales_raw, ',', '') AS DECIMAL(14,2)) / 100000` | East: REPLACE removes the commas (3,61,000 → 361000), then ÷ 1,00,000 rupees per lakh: 3.61. |
+| `INSERT INTO etl_log … WHERE source IN ('pos_northwest', 'pos_east')` | Log the two sources whose numbers were changed. |
+
+
+**What to look for:** 3676 → 36.76, 10.25 → 10.25, 3,61,000 → 3.61.
+
+**New words**
+
+- **DECIMAL(10,2)**: An exact number with 2 digits after the point. Money is stored as DECIMAL, never as an approximate floating-point number.
+- **CAST(x AS type)**: Convert a value to another type, here text to number.
+- **REPLACE(text, a, b)**: Replace every a in the text with b.
+- **lakh**: 1,00,000 rupees. 100 lakh = 1 crore.
+
+**Checkpoint 2.** In E4, why does each source get its own exact date pattern? What would `01/10/2025` become if MySQL read it the American way (month first)?
+
+**Checkpoint 3.** In E5, why must the commas be removed *before* CAST? Try `SELECT CAST('3,61,000' AS DECIMAL(14,2));` and see.
+
+## Part 3. ETL in SQL: spellings, duplicates, checks and the load (13 minutes)
+
+### E6. Spellings: trim spaces, then a lookup table
+
+**Why.** Names must be spelt one way, or GROUP BY makes separate groups for *Maharastra* and *Maharashtra*. First trim stray spaces, then fix every known misspelling with a **lookup table**: a small table of *wrong → correct* pairs, written once and reused every month.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+INSERT INTO etl_log (source, fix, n_rows)
+SELECT source, 'spaces trimmed from state', COUNT(*) FROM stage WHERE state <> TRIM(state) GROUP BY source
+UNION ALL
+SELECT source, 'spaces trimmed from district', COUNT(*) FROM stage WHERE district <> TRIM(district) GROUP BY source;
+UPDATE stage SET state = TRIM(state), district = TRIM(district), category = TRIM(category);
+
+CREATE TABLE fix_spelling (
+  col      VARCHAR(10),    -- which column: state, district or category
+  wrong    VARCHAR(30),    -- the spelling found in a source
+  correct  VARCHAR(30)     -- the one spelling the warehouse uses
+);
+INSERT INTO fix_spelling (col, wrong, correct) VALUES
+('state', 'MAHARASHTRA', 'Maharashtra'),
+('state', 'Maharastra', 'Maharashtra'),
+('state', 'Gujrat', 'Gujarat'),
+('state', 'U.P.', 'Uttar Pradesh'),
+('state', 'UP', 'Uttar Pradesh'),
+('state', 'Tamilnadu', 'Tamil Nadu'),
+('state', 'TN', 'Tamil Nadu'),
+('state', 'karnataka', 'Karnataka'),
+('state', 'W. Bengal', 'West Bengal'),
+('state', 'WB', 'West Bengal'),
+('state', 'Orissa', 'Odisha'),
+('district', 'Bangalore Urban', 'Bengaluru Urban'),
+('category', 'grocery', 'Grocery'),
+('category', 'apparel', 'Apparel'),
+('category', 'electronics', 'Electronics'),
+('category', 'home & kitchen', 'Home & Kitchen'),
+('category', 'home and kitchen', 'Home & Kitchen');
+
+INSERT INTO etl_log (source, fix, n_rows)
+SELECT s.source, CONCAT(f.col, ' spelling standardised'), COUNT(*)
+FROM stage s
+JOIN fix_spelling f
+  ON (f.col = 'state'    AND s.state    = f.wrong COLLATE utf8mb4_bin)
+  OR (f.col = 'district' AND s.district = f.wrong COLLATE utf8mb4_bin)
+  OR (f.col = 'category' AND s.category = f.wrong COLLATE utf8mb4_bin)
+GROUP BY s.source, f.col;
+
+UPDATE stage s JOIN fix_spelling f
+  ON f.col = 'state' AND s.state = f.wrong COLLATE utf8mb4_bin
+SET s.state = f.correct;
+UPDATE stage s JOIN fix_spelling f
+  ON f.col = 'district' AND s.district = f.wrong COLLATE utf8mb4_bin
+SET s.district = f.correct;
+UPDATE stage s JOIN fix_spelling f
+  ON f.col = 'category' AND s.category = f.wrong COLLATE utf8mb4_bin
+SET s.category = f.correct;
+```
+
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT DISTINCT state COLLATE utf8mb4_bin AS state FROM stage ORDER BY state;
+SELECT DISTINCT category COLLATE utf8mb4_bin AS category FROM stage ORDER BY category;
+```
+
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `WHERE state <> TRIM(state)` | TRIM removes spaces at the start and end. A value that changes when trimmed had extra spaces: count those rows for the log. |
+| `UPDATE stage SET state = TRIM(state), district = TRIM(district), category = TRIM(category);` | Trim all three name columns in every row. |
+| `CREATE TABLE fix_spelling (col, wrong, correct)` | The lookup table: which column, the spelling found in a source, the one spelling the warehouse uses. |
+| `INSERT INTO fix_spelling … ('state', 'Orissa', 'Odisha'), …` | 17 rules, including old names: Orissa became Odisha in 2011, Bangalore Urban is now Bengaluru Urban. |
+| `s.state = f.wrong COLLATE utf8mb4_bin` | Compare **exactly**, capitals and all. MySQL's usual comparison ignores capitals, so without this 'Grocery' would match the rule for 'grocery' (see the error box). |
+| `JOIN fix_spelling f ON (…) OR (…) OR (…) … GROUP BY s.source, f.col` | Log: per source and column, how many rows match a rule. |
+| `UPDATE stage s JOIN fix_spelling f ON … SET s.state = f.correct;` | The fix itself: join each row to its rule and replace the wrong spelling with the correct one. One UPDATE per column. |
+| `SELECT DISTINCT state COLLATE utf8mb4_bin AS state …` | Look: every different state name, compared exactly, so a wrong capital would show as a separate row. |
+
+
+**What to look for:** Exactly **8 states** (Gujarat to West Bengal) and **4 categories** (Apparel, Electronics, Grocery, Home & Kitchen).
+
+**New words**
+
+- **TRIM**: Remove spaces at the start and end of a text.
+- **lookup table**: A small table that maps codes or spellings to their standard form.
+- **JOIN … ON**: Put rows of two tables side by side where the ON condition is true.
+- **UPDATE … JOIN**: MySQL's way to change rows using values from a second table.
+- **COLLATE utf8mb4_bin**: Compare text letter by letter, so capitals and small letters differ.
+- **DISTINCT**: Show each different value once.
+
+> **If it goes wrong.** Without `COLLATE utf8mb4_bin`, MySQL compares text ignoring capitals: the category rule 'grocery' also matches 'Grocery', so every row counts as a match (1,164 instead of 252) and the log is wrong. Keep the COLLATE on every comparison with `f.wrong`.
+
+### E7. Duplicates: keep the first copy
+
+**Why.** The South upload was retried, so some rows came twice. A **duplicate** here means the same district, month and category twice. Keep the first copy (the smaller row_id) and delete the later ones.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+INSERT INTO etl_log (source, fix, n_rows)
+SELECT s.source, 'duplicate row removed', COUNT(*)
+FROM stage s
+JOIN stage t
+  ON  t.date_key = s.date_key
+  AND t.district = s.district
+  AND t.category = s.category
+  AND t.row_id   < s.row_id
+GROUP BY s.source;
+DELETE s
+FROM stage s
+JOIN stage t
+  ON  t.date_key = s.date_key
+  AND t.district = s.district
+  AND t.category = s.category
+  AND t.row_id   < s.row_id;
+```
+
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT COUNT(*) AS rows_left FROM stage;
+```
+
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `FROM stage s JOIN stage t` | Join the staging table to itself: s and t are two names for the same table, so each row can be compared with every other row. |
+| `ON t.date_key = s.date_key AND t.district = s.district AND t.category = s.category` | Pair rows with the same month, district and category: the key that must be unique. |
+| `AND t.row_id < s.row_id` | …and t came earlier than s. So s is a *later copy* of t. |
+| `INSERT INTO etl_log … 'duplicate row removed', COUNT(*)` | Log how many later copies there are, per source. |
+| `DELETE s FROM stage s JOIN stage t ON …` | Delete the later copies (the s side), keeping the first of each pair. |
+
+
+**What to look for:** rows_left = 1152.
+
+**New words**
+
+- **duplicate**: A second row for the same key (district, month, category).
+- **self-join**: Joining a table to itself, with two short names, to compare its rows with each other.
+- **DELETE s FROM … JOIN**: MySQL's way to delete rows of one table chosen by a join.
 
 ### E8. Checks before loading
 
-```python
-# [e8] TRANSFORM 7: quality checks before loading
-print("=== [e8] Checks ===")
-REGION = {"Maharashtra": "West", "Gujarat": "West", "Punjab": "North", "Uttar Pradesh": "North",
-          "Tamil Nadu": "South", "Karnataka": "South", "West Bengal": "East", "Odisha": "East"}
-checks = {"no missing values": not allr.isna().any().any(),
-          "every state known": allr["state"].isin(REGION.keys()).all(),
-          "sales positive": (allr["sales_lakh"] > 0).all(),
-          "one row per district x month x category": not allr.duplicated(["date_key", "district", "category"]).any(),
-          "24 districts x 12 months x 4 categories = 1152 rows": len(allr) == 24 * 12 * 4}
-for k, v in checks.items():
-    print(f"{'PASS' if v else 'FAIL'}  {k}")
-assert all(checks.values()), "a quality check failed: fix the transform before loading"
-print()
+**Why.** Before anything goes into the warehouse, **check** it. Head office's list of which region each state belongs to goes in a small table, state_region. Then five checks each say PASS or FAIL.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+CREATE TABLE state_region (        -- head office's list: which region each state belongs to
+  state   VARCHAR(30) PRIMARY KEY,
+  region  VARCHAR(10) NOT NULL
+);
+INSERT INTO state_region (state, region) VALUES
+('Maharashtra', 'West'), ('Gujarat', 'West'), ('Punjab', 'North'), ('Uttar Pradesh', 'North'),
+('Tamil Nadu', 'South'), ('Karnataka', 'South'), ('West Bengal', 'East'), ('Odisha', 'East');
 ```
 
-**What to look for:** five lines starting with PASS. If any says FAIL, the script stops: find which transform is missing.
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT 'no missing values' AS check_name,
+       IF((SELECT COUNT(*) FROM stage
+           WHERE date_key IS NULL OR state IS NULL OR district IS NULL
+              OR category IS NULL OR sales_lakh IS NULL) = 0, 'PASS', 'FAIL') AS result
+UNION ALL
+SELECT 'every state known',
+       IF((SELECT COUNT(*) FROM stage
+           WHERE state NOT IN (SELECT state FROM state_region)) = 0, 'PASS', 'FAIL')
+UNION ALL
+SELECT 'sales positive',
+       IF((SELECT MIN(sales_lakh) FROM stage) > 0, 'PASS', 'FAIL')
+UNION ALL
+SELECT 'one row per district x month x category',
+       IF((SELECT COUNT(*) FROM stage) =
+          (SELECT COUNT(DISTINCT date_key, district, category) FROM stage), 'PASS', 'FAIL')
+UNION ALL
+SELECT '24 districts x 12 months x 4 categories = 1152 rows',
+       IF((SELECT COUNT(*) FROM stage) = 1152, 'PASS', 'FAIL');
+```
+
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `CREATE TABLE state_region (state VARCHAR(30) PRIMARY KEY, region VARCHAR(10) NOT NULL)` | One row per state with its region. PRIMARY KEY means a state can appear only once; NOT NULL means every state must have a region. |
+| `IF((SELECT COUNT(*) FROM stage WHERE date_key IS NULL OR …) = 0, 'PASS', 'FAIL')` | IF(condition, a, b) gives a when the condition is true, otherwise b. Here: are there zero rows with an empty value? |
+| `WHERE state NOT IN (SELECT state FROM state_region)` | Any state that is not on head office's list? A misspelling we missed would show here. |
+| `(SELECT MIN(sales_lakh) FROM stage) > 0` | The smallest sale is above zero: no negative or zero sales. |
+| `COUNT(*) = COUNT(DISTINCT date_key, district, category)` | As many rows as different keys: no duplicates left. |
+| `(SELECT COUNT(*) FROM stage) = 1152` | The grain says 24 districts × 12 months × 4 categories = 1,152 rows, no more and no fewer. |
+
+
+**What to look for:** Five rows, all **PASS**.
+
+**New words**
+
+- **NOT NULL**: The column may not be left empty.
+- **IF(cond, a, b)**: a if the condition is true, otherwise b.
+- **subquery**: A SELECT inside another statement, in brackets.
+- **IN / NOT IN**: Is the value on (not on) a list?
+- **grain**: What one row of the fact table means: here one district, one month, one category.
 
 ### E9. Load the star schema
 
-```python
-# [e9] LOAD: build the star schema in SQLite
-print("=== [e9] Load ===")
-DB = os.path.join(OUT, "retail_star.db")
-if os.path.exists(DB):
-    os.remove(DB)
-con = sqlite3.connect(DB)
-con.executescript("""
-CREATE TABLE dim_date(date_key INTEGER PRIMARY KEY, year INTEGER, quarter TEXT, month_num INTEGER, month_name TEXT);
-CREATE TABLE dim_product(product_key INTEGER PRIMARY KEY, category TEXT UNIQUE NOT NULL);
-CREATE TABLE dim_geography(geo_key INTEGER PRIMARY KEY, district TEXT UNIQUE NOT NULL, state TEXT NOT NULL, region TEXT NOT NULL);
-CREATE TABLE fact_sales(
-  date_key    INTEGER NOT NULL REFERENCES dim_date(date_key),
-  product_key INTEGER NOT NULL REFERENCES dim_product(product_key),
-  geo_key     INTEGER NOT NULL REFERENCES dim_geography(geo_key),
-  sales_lakh  REAL NOT NULL CHECK (sales_lakh > 0),
-  PRIMARY KEY (date_key, product_key, geo_key));
-""")
-dates = pd.DataFrame({"date_key": sorted(allr["date_key"].unique())})
-dates["year"] = dates.date_key // 100
-dates["month_num"] = dates.date_key % 100
-dates["quarter"] = "Q" + ((dates.month_num - 1) // 3 + 1).astype(str)
-dates["month_name"] = pd.to_datetime(dates.date_key.astype(str), format="%Y%m").dt.strftime("%b")
-prod = pd.DataFrame({"category": sorted(allr["category"].unique())})
-prod.insert(0, "product_key", range(1, len(prod) + 1))           # surrogate keys 1, 2, 3, ...
-geo = allr[["district", "state"]].drop_duplicates().sort_values(["state", "district"]).reset_index(drop=True)
-geo["region"] = geo["state"].map(REGION)
-geo.insert(0, "geo_key", range(1, len(geo) + 1))
-fact = (allr.merge(prod, on="category").merge(geo[["geo_key", "district"]], on="district")
-        [["date_key", "product_key", "geo_key", "sales_lakh"]])
-dates[["date_key", "year", "quarter", "month_num", "month_name"]].to_sql("dim_date", con, if_exists="append", index=False)
-prod.to_sql("dim_product", con, if_exists="append", index=False)
-geo.to_sql("dim_geography", con, if_exists="append", index=False)
-fact.to_sql("fact_sales", con, if_exists="append", index=False)
-con.commit()
-for t in ["dim_date", "dim_product", "dim_geography", "fact_sales"]:
-    print(f"{t}: {con.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]} rows")
-print(pd.read_sql("SELECT * FROM fact_sales LIMIT 3", con).to_string(index=False))
-geo.to_csv(os.path.join(OUT, "dim_geography.csv"), index=False)
-prod.to_csv(os.path.join(OUT, "dim_product.csv"), index=False)
-dates.to_csv(os.path.join(OUT, "dim_date.csv"), index=False)
-print()
+**Why.** **Load**, the L of ETL: build Monday's **star schema**, three dimension tables (when, what, where) and one fact table of sales, and fill them from the staging table. Dimensions are loaded **before** the fact table, because every fact must point to dimension rows that already exist.
+
+**Box 1 · Change the database** (Workbench: the SQL editor · DB Fiddle: the bottom of the Schema SQL box)
+
+```sql
+CREATE TABLE dim_date (
+  date_key    INT PRIMARY KEY,           -- 202510 = October 2025
+  year        INT NOT NULL,
+  quarter     CHAR(2) NOT NULL,          -- Q1 to Q4
+  month_num   INT NOT NULL,
+  month_name  CHAR(3) NOT NULL           -- Jan, Feb, ...
+);
+CREATE TABLE dim_product (
+  product_key INT AUTO_INCREMENT PRIMARY KEY,   -- surrogate key: 1, 2, 3, 4
+  category    VARCHAR(30) NOT NULL UNIQUE
+);
+CREATE TABLE dim_geography (
+  geo_key   INT AUTO_INCREMENT PRIMARY KEY,     -- surrogate key: 1 to 24
+  district  VARCHAR(40) NOT NULL UNIQUE,
+  state     VARCHAR(30) NOT NULL,
+  region    VARCHAR(10) NOT NULL
+);
+CREATE TABLE fact_sales (
+  date_key     INT NOT NULL,
+  product_key  INT NOT NULL,
+  geo_key      INT NOT NULL,
+  sales_lakh   DECIMAL(10,2) NOT NULL CHECK (sales_lakh > 0),   -- the measure
+  PRIMARY KEY (date_key, product_key, geo_key),                 -- the grain
+  FOREIGN KEY (date_key)    REFERENCES dim_date(date_key),
+  FOREIGN KEY (product_key) REFERENCES dim_product(product_key),
+  FOREIGN KEY (geo_key)     REFERENCES dim_geography(geo_key)
+);
+
+INSERT INTO dim_date (date_key, year, quarter, month_num, month_name)
+SELECT DISTINCT date_key,
+       date_key DIV 100,
+       CONCAT('Q', QUARTER(STR_TO_DATE(CONCAT(date_key, '01'), '%Y%m%d'))),
+       date_key MOD 100,
+       DATE_FORMAT(STR_TO_DATE(CONCAT(date_key, '01'), '%Y%m%d'), '%b')
+FROM stage
+ORDER BY date_key;
+
+INSERT INTO dim_product (category)
+SELECT DISTINCT category FROM stage ORDER BY category;
+
+INSERT INTO dim_geography (district, state, region)
+SELECT DISTINCT s.district, s.state, r.region
+FROM stage s JOIN state_region r ON r.state = s.state
+ORDER BY s.state, s.district;
+
+INSERT INTO fact_sales (date_key, product_key, geo_key, sales_lakh)
+SELECT s.date_key, p.product_key, g.geo_key, s.sales_lakh
+FROM stage s
+JOIN dim_product   p ON p.category = s.category
+JOIN dim_geography g ON g.district = s.district;
 ```
 
-### E10. Reconcile with the reference file
+**Box 2 · Look at the result** (Workbench: the same editor tab · DB Fiddle: the Query SQL box)
 
-```python
-# [e10] RECONCILE: does the warehouse agree with the reference extract used in Calc?
-print("=== [e10] Reconcile ===")
-ref = pd.read_csv(os.path.join(HERE, "..", "data", "district_sales_2025.csv"))
-wh = pd.read_sql("""SELECT g.district, d.date_key, p.category, f.sales_lakh
-                    FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key
-                    JOIN dim_date d ON d.date_key = f.date_key JOIN dim_product p ON p.product_key = f.product_key""", con)
-ref["date_key"] = ref["month"].str.replace("-", "").astype(int)
-cmp = ref.merge(wh, on=["district", "date_key", "category"], how="outer", suffixes=("_ref", "_wh"), indicator=True)
-print("rows in both:", int((cmp["_merge"] == "both").sum()), "| only in one:", int((cmp["_merge"] != "both").sum()))
-print("largest difference, Rs lakh:", round(float((cmp.sales_lakh_ref - cmp.sales_lakh_wh).abs().max()), 6))
-print("total: reference", round(ref.sales_lakh.sum(), 2), "| warehouse", round(wh.sales_lakh.sum(), 2))
-con.close()
+```sql
+SELECT 'dim_date' AS table_name, COUNT(*) AS n_rows FROM dim_date
+UNION ALL SELECT 'dim_product',   COUNT(*) FROM dim_product
+UNION ALL SELECT 'dim_geography', COUNT(*) FROM dim_geography
+UNION ALL SELECT 'fact_sales',    COUNT(*) FROM fact_sales;
+SELECT * FROM fact_sales LIMIT 3;
 ```
+
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `CREATE TABLE dim_date (date_key INT PRIMARY KEY, year, quarter, month_num, month_name)` | The time dimension: one row per month. |
+| `product_key INT AUTO_INCREMENT PRIMARY KEY` | A **surrogate key**: a number made by the warehouse (1 to 4) to stand for each category. |
+| `district VARCHAR(40) NOT NULL UNIQUE` | UNIQUE: no district may appear twice in dim_geography. |
+| `sales_lakh DECIMAL(10,2) NOT NULL CHECK (sales_lakh > 0)` | The **measure**, the number you add up. CHECK is a rule every row must pass. |
+| `PRIMARY KEY (date_key, product_key, geo_key)` | The grain written as a rule: only one row per month, category and district. |
+| `FOREIGN KEY (geo_key) REFERENCES dim_geography(geo_key)` | Every fact's geo_key must exist in dim_geography. Written on its own line: MySQL ignores REFERENCES written inside a column line. |
+| `INSERT INTO dim_date … SELECT DISTINCT date_key, date_key DIV 100, CONCAT('Q', QUARTER(…)), date_key MOD 100, DATE_FORMAT(…, '%b')` | One row per month: DIV 100 gives the year (2025), MOD 100 the month number (10), QUARTER gives 1–4, %b the name (Oct). |
+| `INSERT INTO dim_geography … JOIN state_region r ON r.state = s.state ORDER BY s.state, s.district` | Each district once, with its state and region; the ORDER BY decides which district gets geo_key 1, 2, 3, … |
+| `INSERT INTO fact_sales … JOIN dim_product p ON p.category = s.category JOIN dim_geography g ON g.district = s.district` | Swap each name for its surrogate key, and load the 1,152 facts. |
+| `SELECT * FROM fact_sales LIMIT 3;` | Look: a fact row is only keys and a number. |
+
+
+**What to look for:** dim_date 12, dim_product 4, dim_geography 24, fact_sales 1152; then three fact rows such as 202501 | 1 | 1 | 9.86.
+
+**New words**
+
+- **star schema**: One fact table in the middle, joined directly to flat dimension tables.
+- **fact table**: The table of measures, one row per grain, with a key for each dimension.
+- **dimension table**: A table that describes the facts: when, what, where.
+- **measure**: A number in the fact table that you add up (sales_lakh).
+- **surrogate key**: A plain number made by the warehouse to stand for a dimension row.
+- **FOREIGN KEY … REFERENCES**: A rule: the value must exist in the other table's key column.
+- **CHECK**: A rule every row must pass, or MySQL refuses it.
+- **UNIQUE**: No two rows may have the same value in this column.
+- **DIV / MOD**: Whole-number division and its remainder: 202510 DIV 100 = 2025, 202510 MOD 100 = 10.
+
+> **If it goes wrong.** Loading the same facts twice breaks the grain, and MySQL refuses. If you ran E9 twice, start again from the setup file (or load the catch-up file), because CREATE TABLE also fails when the table exists. MySQL's message: `Duplicate entry '202510-3-24' for key 'fact_sales.PRIMARY'`
+
+### E10. Reconcile with the reference extract
+
+**Why.** An ETL is accepted only when its output agrees with an **independent source**. Head office's clean reference extract (ref_sales) was made separately. Match every one of its 1,152 cells to the warehouse and look for any difference.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT COUNT(*)                            AS rows_matched,
+       MAX(ABS(r.sales_lakh - f.sales_lakh)) AS largest_difference,
+       (SELECT SUM(sales_lakh) FROM ref_sales)  AS reference_total,
+       (SELECT SUM(sales_lakh) FROM fact_sales) AS warehouse_total
+FROM ref_sales r
+JOIN dim_geography g ON g.district    = r.district
+JOIN dim_product   p ON p.category    = r.category
+JOIN fact_sales    f ON f.geo_key     = g.geo_key
+                    AND f.product_key = p.product_key
+                    AND f.date_key    = REPLACE(r.month, '-', '');
+```
+
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `FROM ref_sales r JOIN dim_geography g ON g.district = r.district JOIN dim_product p ON p.category = r.category` | Turn the reference's names into the warehouse's keys. |
+| `JOIN fact_sales f ON f.geo_key = g.geo_key AND f.product_key = p.product_key AND f.date_key = REPLACE(r.month, '-', '')` | Find the matching fact: same district, category and month ('2025-10' → 202510). |
+| `COUNT(*) AS rows_matched` | How many reference cells found their fact. |
+| `MAX(ABS(r.sales_lakh - f.sales_lakh)) AS largest_difference` | ABS is the size of a difference without its sign; MAX the largest one. 0 means every cell agrees. |
+| `(SELECT SUM(sales_lakh) FROM ref_sales) AS reference_total` | Two totals side by side, computed separately. |
+
+
+**What to look for:** rows_matched 1152, largest_difference 0, reference_total = warehouse_total = 13083 (DB Fiddle shows 13083.0, Workbench 13083.00).
+
+**New words**
+
+- **reconciliation**: Checking the warehouse against an independent source.
+- **ABS**: The size of a number without its sign: ABS(-2) = 2.
+- **MAX / SUM**: The largest value / the total of a column.
 
 ### E11. The data-quality log
 
-```python
-# [e11] The data-quality log: what was fixed, where, in how many rows
-logdf = pd.DataFrame(log, columns=["source", "fix", "rows"])
-logdf.to_csv(os.path.join(OUT, "etl_quality_log.csv"), index=False)
-print("\n=== [e11] Data-quality log ===")
-print(logdf.to_string(index=False))
+**Why.** Read the **data-quality log**: every fix, by source, with the number of rows it touched. It is the audit trail that lets someone else trust (and repeat) your ETL.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT source, fix, n_rows
+FROM etl_log
+ORDER BY log_id;
 ```
 
-**Checkpoint 8.** Why does block E4 give `pd.to_datetime` an exact `format` for each source? What could go wrong with `01/10/2025` without it?
+**Line by line**
 
-**Checkpoint 9.** How many rows does each source contribute after cleaning? Explain the difference from the raw row counts (this answers Checkpoint 1).
+| SQL | What it does |
+| --- | --- |
+| `SELECT source, fix, n_rows FROM etl_log ORDER BY log_id;` | Every log row, in the order the fixes were made (log_id counts up). |
 
-**Checkpoint 10.** Why must duplicates be removed *after* the spellings are fixed, not before?
 
-**Checkpoint 11.** What would happen to the East region's total if the Grand Total row were loaded as data?
+**What to look for:** 14 rows, from 'pos_east | Grand Total row removed | 1' to 'pos_south | duplicate row removed | 12'.
 
-**Checkpoint 12.** What is the grain of `fact_sales`? Which line of the `CREATE TABLE` makes the database refuse a second row for the same district, month and category?
+**New words**
 
-## Part 5. The same OLAP questions in SQL (13 minutes)
+- **audit trail**: A record of what was changed, where and how often, so the work can be checked.
+- **ORDER BY**: Sort the result; without it MySQL may return rows in any order.
 
-Run `python code/step3_olap_sql.py`, or run the queries one by one on the week's website (Tuesday tab, Part 5), where the same star schema runs in the browser. You can also open `outputs/retail_star.db` in DB Browser for SQLite and paste the queries into its *Execute SQL* tab.
+> **Fallen behind?** Start again from the **catch-up file** `week02_star_mysql.sql` (setup plus every ETL step). Workbench: open it and click the lightning bolt. DB Fiddle: replace the whole Schema SQL box with it. Then go to Part 4.
 
-```python
-import os
-import sqlite3
-import pandas as pd
-import matplotlib
-matplotlib.use("Agg")   # save charts to files; no window opens
-import matplotlib.pyplot as plt
+**Checkpoint 4.** Why must duplicates be removed *after* the spellings are fixed, not before?
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "outputs")
-con = sqlite3.connect(os.path.join(OUT, "retail_star.db"))
+**Checkpoint 5.** Why does E6 compare with `COLLATE utf8mb4_bin`? What happens without it? (See the error box under E6.)
 
-def run(sql, name):
-    """Run a query, print the result, save it as CSV."""
-    t = pd.read_sql(sql, con)
-    t.to_csv(os.path.join(OUT, name), index=False)
-    print(t.to_string(index=False), "\n")
-    return t
-```
+**Checkpoint 6.** What would happen to the East region's total if the Grand Total row were loaded as data?
+
+**Checkpoint 7.** What is the grain of `fact_sales`? Which line of its `CREATE TABLE` makes MySQL refuse a second row for the same district, month and category? Why must the dimension tables be loaded before the fact table?
+
+## Part 4. OLAP questions in SQL (24 minutes)
+
+From here on, every step only **looks**: there is no box 1. On DB Fiddle, keep the Schema SQL box as it is and put each query in the Query SQL box.
 
 ### Q1. Roll-up to region (the star join)
 
-```python
-# [q1] The star join: the fact table joined to its dimensions, rolled up to region
-print("=== [q1] Roll-up to region (star join + GROUP BY) ===")
-q1 = run("""
-SELECT g.region, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh
+**Why.** **Roll-up** to region: add the 1,152 facts up to four regional totals. This is the basic **star join**: the fact table joined to one dimension, then grouped.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT g.region, SUM(f.sales_lakh) AS sales_lakh
 FROM fact_sales f
 JOIN dim_geography g ON g.geo_key = f.geo_key
 GROUP BY g.region
-ORDER BY g.region;""", "q1_region.csv")
+ORDER BY g.region;
 ```
 
-### Q2. State rows, region subtotals and a grand total
+**Line by line**
 
-```python
-# [q2] ROLLUP-style totals: state rows, region subtotals and a grand total, stacked with UNION ALL
-print("=== [q2] State, region subtotal and grand total (UNION ALL) ===")
-q2 = run("""
-SELECT region, state, sales_lakh FROM (
-  SELECT g.region, g.state, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh, 0 AS lvl
-  FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key
-  GROUP BY g.region, g.state
-  UNION ALL
-  SELECT g.region, '(all states)', ROUND(SUM(f.sales_lakh), 2), 1
-  FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key
-  GROUP BY g.region
-  UNION ALL
-  SELECT '(all regions)', '(all states)', ROUND(SUM(f.sales_lakh), 2), 2
-  FROM fact_sales f)
-ORDER BY lvl = 2, region, lvl, state;""", "q2_rollup.csv")
+| SQL | What it does |
+| --- | --- |
+| `SELECT g.region, SUM(f.sales_lakh) AS sales_lakh` | Show each region and the total of its sales. AS gives the column a name. |
+| `FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key` | Give each fact its district's row from dim_geography (f and g are short names). The ON condition is essential: without it every fact pairs with all 24 districts. |
+| `GROUP BY g.region` | One group per region; SUM adds up within each group. |
+| `ORDER BY g.region;` | A to Z. |
+
+
+**What to look for:** East 1982.58, North 2853.5, South 3330.64, West 4916.28.
+
+**New words**
+
+- **roll-up**: Add up to a coarser level of a hierarchy: district → state → region.
+- **star join**: The fact table joined to its dimension tables on their keys.
+- **GROUP BY**: Make one group per value; SUM, COUNT and AVG then work within each group.
+- **alias (f, g)**: A short name for a table inside one query.
+
+### Q2. State rows, region subtotals and a grand total (WITH ROLLUP)
+
+**Why.** A report with **subtotals**: state rows, a subtotal for each region and a grand total, in one query. MySQL does this with `WITH ROLLUP`.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT IF(GROUPING(g.region), '(all regions)', g.region) AS region,
+       IF(GROUPING(g.state),  '(all states)',  g.state)  AS state,
+       SUM(f.sales_lakh) AS sales_lakh
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+GROUP BY g.region, g.state WITH ROLLUP;
 ```
 
-### Q3. Drill-down: districts of the West
+**Line by line**
 
-```python
-# [q3] Drill-down: West -> state -> district (add a finer level to GROUP BY)
-print("=== [q3] Drill-down: districts of the West region ===")
-q3 = run("""
-SELECT g.state, g.district, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh
-FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key
+| SQL | What it does |
+| --- | --- |
+| `GROUP BY g.region, g.state WITH ROLLUP;` | Group by region and state, then add a subtotal row for each region and a grand-total row at the end. |
+| `GROUPING(g.state)` | 1 on a subtotal row where state has been added up, 0 on an ordinary row. |
+| `IF(GROUPING(g.state), '(all states)', g.state) AS state` | On subtotal rows MySQL leaves state empty (NULL); this writes '(all states)' there instead. |
+| `IF(GROUPING(g.region), '(all regions)', g.region) AS region` | The same for the grand-total row. |
+
+
+**What to look for:** 13 rows: two states per region, each followed by its '(all states)' subtotal, and '(all regions) | (all states) | 13083.0' at the end.
+
+**New words**
+
+- **WITH ROLLUP**: Add subtotal rows, level by level, and a grand total to a GROUP BY.
+- **GROUPING()**: Tells you whether a row is a subtotal for that column (1) or not (0).
+- **subtotal**: The total of one group inside a bigger table.
+
+### Q3. Drill-down: the districts of the West
+
+**Why.** **Drill-down**: the opposite of roll-up. Open the West region to see its districts.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT g.state, g.district, SUM(f.sales_lakh) AS sales_lakh
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
 WHERE g.region = 'West'
 GROUP BY g.state, g.district
-ORDER BY sales_lakh DESC;""", "q3_drill_west.csv")
+ORDER BY sales_lakh DESC;
 ```
+
+**Line by line**
+
+| SQL | What it does |
+| --- | --- |
+| `WHERE g.region = 'West'` | Keep only West districts. |
+| `GROUP BY g.state, g.district` | One row per district (with its state), a finer level than Q1. |
+| `ORDER BY sales_lakh DESC;` | Largest first (DESC = descending). |
+
+
+**What to look for:** 7 rows, from Mumbai Suburban 1197.52 down to Nashik 399.59.
+
+**New words**
+
+- **drill-down**: Go to a finer level of a hierarchy: region → state → district.
+- **WHERE**: Keep only the rows that meet a condition, before grouping.
+- **DESC**: Sort from largest to smallest.
+
+> **If it goes wrong.** A column in SELECT that is neither in GROUP BY nor inside SUM, COUNT or AVG is refused by MySQL 8 (*only_full_group_by*). Add the column to GROUP BY. MySQL's message: `Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'week02.g.state' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by`
 
 ### Q4. Slice: October 2025
 
-```python
-# [q4] Slice: fix one member of the time dimension (October 2025)
-print("=== [q4] Slice: October 2025, by state ===")
-q4 = run("""
-SELECT g.state, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh
+**Why.** **Slice**: fix one dimension at one value, here time = October 2025, and look at the rest.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT g.state, SUM(f.sales_lakh) AS sales_lakh
 FROM fact_sales f
 JOIN dim_geography g ON g.geo_key = f.geo_key
 JOIN dim_date d ON d.date_key = f.date_key
 WHERE d.month_name = 'Oct' AND d.year = 2025
 GROUP BY g.state
-ORDER BY sales_lakh DESC;""", "q4_slice_oct.csv")
+ORDER BY sales_lakh DESC;
 ```
 
-### Q5. Dice
+**Line by line**
 
-```python
-# [q5] Dice: a sub-cube, two states x two categories x four quarters
-print("=== [q5] Dice: {Maharashtra, Tamil Nadu} x {Apparel, Electronics} ===")
-q5 = run("""
-SELECT g.state, p.category, d.quarter, ROUND(SUM(f.sales_lakh), 2) AS sales_lakh
+| SQL | What it does |
+| --- | --- |
+| `JOIN dim_date d ON d.date_key = f.date_key` | Bring in the time dimension, so you can filter by month name and year. |
+| `WHERE d.month_name = 'Oct' AND d.year = 2025` | The slice: only October 2025. |
+| `GROUP BY g.state ORDER BY sales_lakh DESC;` | October sales by state, largest first. |
+
+
+**What to look for:** 8 rows, Maharashtra 331.11 first and Odisha 73.7 last.
+
+**New words**
+
+- **slice**: Fix one dimension at one value (one month) and look at the others.
+
+### Q5. Dice: two states × two categories × four quarters
+
+**Why.** **Dice**: keep a sub-block on two or more dimensions: two states × two categories, by quarter.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT g.state, p.category, d.quarter, SUM(f.sales_lakh) AS sales_lakh
 FROM fact_sales f
 JOIN dim_geography g ON g.geo_key = f.geo_key
 JOIN dim_product p ON p.product_key = f.product_key
-JOIN dim_date d ON d.date_key = f.date_key
-WHERE g.state IN ('Maharashtra', 'Tamil Nadu')
+JOIN dim_date    d ON d.date_key    = f.date_key
+WHERE g.state    IN ('Maharashtra', 'Tamil Nadu')
   AND p.category IN ('Apparel', 'Electronics')
 GROUP BY g.state, p.category, d.quarter
-ORDER BY g.state, p.category, d.quarter;""", "q5_dice.csv")
+ORDER BY g.state, p.category, d.quarter;
 ```
 
-### Q6. Pivot as a cross-tab
+**Line by line**
 
-```python
-# [q6] Pivot in SQL: turn category rows into columns with CASE WHEN (a cross-tab)
-print("=== [q6] Pivot: region x category cross-tab ===")
-q6 = run("""
+| SQL | What it does |
+| --- | --- |
+| `WHERE g.state IN ('Maharashtra', 'Tamil Nadu')` | Keep two members of the geography dimension. |
+| `AND p.category IN ('Apparel', 'Electronics')` | …and two members of the product dimension. |
+| `GROUP BY g.state, p.category, d.quarter` | One row per state, category and quarter: 2 × 2 × 4 = 16 cells. |
+
+
+**What to look for:** 16 rows, Maharashtra Apparel Q1 113.57 to Tamil Nadu Electronics Q4.
+
+**New words**
+
+- **dice**: Keep a sub-block on two or more dimensions.
+- **quarter**: Three months: Q1 = Jan–Mar, …, Q4 = Oct–Dec.
+
+### Q6. Pivot: a region × category cross-tab
+
+**Why.** **Pivot** (cross-tab): regions down the side, categories across the top. SQL has no pivot button, so each column is written with `SUM(CASE WHEN …)`.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
 SELECT g.region,
-  ROUND(SUM(CASE WHEN p.category = 'Apparel'        THEN f.sales_lakh END), 2) AS apparel,
-  ROUND(SUM(CASE WHEN p.category = 'Electronics'    THEN f.sales_lakh END), 2) AS electronics,
-  ROUND(SUM(CASE WHEN p.category = 'Grocery'        THEN f.sales_lakh END), 2) AS grocery,
-  ROUND(SUM(CASE WHEN p.category = 'Home & Kitchen' THEN f.sales_lakh END), 2) AS home_kitchen,
-  ROUND(SUM(f.sales_lakh), 2) AS total
+       SUM(CASE WHEN p.category = 'Apparel'        THEN f.sales_lakh END) AS apparel,
+       SUM(CASE WHEN p.category = 'Electronics'    THEN f.sales_lakh END) AS electronics,
+       SUM(CASE WHEN p.category = 'Grocery'        THEN f.sales_lakh END) AS grocery,
+       SUM(CASE WHEN p.category = 'Home & Kitchen' THEN f.sales_lakh END) AS home_kitchen,
+       SUM(f.sales_lakh) AS total
 FROM fact_sales f
 JOIN dim_geography g ON g.geo_key = f.geo_key
 JOIN dim_product p ON p.product_key = f.product_key
 GROUP BY g.region
-ORDER BY g.region;""", "q6_pivot_sql.csv")
+ORDER BY g.region;
 ```
 
-### Q7. Check SQL against pandas
+**Line by line**
 
-```python
-# [q7] The same cross-tab with pandas pivot_table, and a check against the SQL answer
-print("=== [q7] pandas pivot_table on the warehouse, compared with SQL ===")
-flat = pd.read_sql("""SELECT g.region, g.state, g.district, p.category, d.quarter, d.month_name, f.sales_lakh
-                      FROM fact_sales f JOIN dim_geography g ON g.geo_key = f.geo_key
-                      JOIN dim_product p ON p.product_key = f.product_key
-                      JOIN dim_date d ON d.date_key = f.date_key""", con)
-pv = pd.pivot_table(flat, values="sales_lakh", index="region", columns="category", aggfunc="sum",
-                    margins=True, margins_name="Total Result").round(2)
-print(pv.to_string(), "\n")
-same = (pv.drop("Total Result").values.round(2) == q6.drop(columns="region").values).all()
-print("SQL cross-tab equals pandas pivot_table:", bool(same))
-calc = pd.read_csv(os.path.join(OUT, "p7a_region_by_category.csv"), index_col=0)
-print("warehouse pivot equals the Calc/pandas pivot from Step 1:", bool((calc.values.round(2) == pv.values).all()), "\n")
+| SQL | What it does |
+| --- | --- |
+| `SUM(CASE WHEN p.category = 'Apparel' THEN f.sales_lakh END) AS apparel` | For each region, add up only the Apparel sales (other rows give NULL, which SUM skips). |
+| `…  AS electronics, … AS grocery, … AS home_kitchen` | One such column per category. |
+| `SUM(f.sales_lakh) AS total` | The row total. |
+| `GROUP BY g.region` | One row per region. |
+
+
+**What to look for:** 4 rows × 6 columns; the total column repeats Q1's region totals.
+
+**New words**
+
+- **pivot**: Swap rows and columns, or spread one dimension across the columns.
+- **cross-tab**: A table with one dimension down the side and another across the top.
+
+### Q7. Shares: each region's category mix, %
+
+**Why.** Big regions sell more of everything, so compare **shares**: each category's percent of its region's sales.
+
+**Look at the result** (Workbench: an editor tab · DB Fiddle: the Query SQL box)
+
+```sql
+SELECT g.region,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Apparel'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS apparel_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Electronics'    THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS electronics_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Grocery'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS grocery_pct,
+       ROUND(100 * SUM(CASE WHEN p.category = 'Home & Kitchen' THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS home_kitchen_pct
+FROM fact_sales f
+JOIN dim_geography g ON g.geo_key = f.geo_key
+JOIN dim_product p ON p.product_key = f.product_key
+GROUP BY g.region
+ORDER BY g.region;
 ```
 
-### Q8. Chart: category mix by region
+**Line by line**
 
-```python
-# [q8] Chart: category mix of each region (shares of the region's sales)
-print("=== [q8] Chart ===")
-share = pv.drop("Total Result").drop(columns="Total Result")
-share = share.div(share.sum(axis=1), axis=0) * 100
-fig, ax = plt.subplots(figsize=(8, 3.6))
-left = pd.Series(0.0, index=share.index)
-for cat, c in zip(share.columns, ["#2747a8", "#0d7568", "#a86400", "#8a5cc2"]):
-    ax.barh(share.index, share[cat], left=left, color=c, label=cat)
-    for i, (l, v) in enumerate(zip(left, share[cat])):
-        ax.text(l + v / 2, i, f"{v:.0f}%", ha="center", va="center", color="white", fontsize=9)
-    left += share[cat]
-ax.set_xlabel("Share of the region's 2025 sales, %"); ax.set_xlim(0, 100)
-ax.set_title("Saathi Bazaar (fictional): category mix by region")
-ax.legend(frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(.5, -.22))
-for s in ["top", "right"]:
-    ax.spines[s].set_visible(False)
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_category_mix.png"), dpi=150)
-print("saved outputs/fig_category_mix.png")
-print(share.round(1).to_string())
-con.close()
-```
+| SQL | What it does |
+| --- | --- |
+| `100 * SUM(CASE WHEN p.category = 'Apparel' THEN f.sales_lakh END) / SUM(f.sales_lakh)` | Apparel sales ÷ all sales of the region × 100 = Apparel's share in percent. |
+| `ROUND(…, 1)` | Round to one decimal place. |
+| `GROUP BY g.region` | Each region's shares add up to 100 (give or take rounding). |
 
-**Checkpoint 13.** Write one SQL query that rolls up to **state** for **Q4 only** (a slice plus a roll-up), sorted from largest to smallest. Which state is first?
 
-**Checkpoint 14.** Why does Q2 need UNION ALL in SQLite? What would PostgreSQL let you write instead?
+**What to look for:** 4 rows; East grocery 47.7%, South electronics 28.7%.
 
-**Checkpoint 15.** Which region has the highest share of Electronics in its sales? Remembering that the data is fictional, what real-world reasons could produce such a pattern, and how would you test one of them?
+**New words**
 
-## Part 6. Save and hand in (5 minutes)
+- **share**: A part divided by its whole, usually in percent.
+- **ROUND(x, n)**: Round x to n decimal places.
 
-- [ ] `week02_pivots.ods` with pivots P1 to P7, one per sheet
-- [ ] `outputs/` contains the CSV files, `fig_region_month.png`, `fig_category_mix.png` and `retail_star.db`
-- [ ] Your answers to Checkpoints 1 to 15, in a file `week02_answers.md`
-- [ ] All of the above pushed to your GitHub lab portfolio, folder `week02/`
+**Checkpoint 8.** Write down the grand total of Q1 (add the four regions), of Q2 (the last row) and of Q6 (add the total column). Why must they be equal?
+
+**Checkpoint 9.** October's total from Q4 is how many percent above an average month? (An average month is the year's total ÷ 12.)
+
+**Checkpoint 10.** Write one query that rolls up to **state** for **Q4 only** (October to December), largest first. Which state is first? (Hint: Q4's slice with `d.quarter = 'Q4'`.)
+
+**Checkpoint 11.** In Q5, Maharashtra sells more than Tamil Nadu in every cell. Does that make Maharashtra "better"? What would you divide by to compare them fairly?
+
+**Checkpoint 12.** Which region has the highest share of Electronics (Q7)? Remembering that the data is fictional, what real-world reasons could produce such a pattern, and how would you test one of them?
+
+## Part 5. Save and hand in (5 minutes)
+
+- [ ] **Workbench:** File > Save Script As… `week02_lab_yourname.sql` (all the steps you ran). **DB Fiddle:** copy the Schema SQL box and your Part 4 queries into one text file `week02_lab_yourname.sql`.
+- [ ] A screenshot of E10's reconciliation (rows_matched 1152, largest_difference 0) and of Q2's ROLLUP table.
+- [ ] Your answers to Checkpoints 1 to 12, in `week02_answers.md`.
+- [ ] All of the above in your GitHub lab portfolio, folder `week02/`.
 
 ## If something goes wrong
 
+Each error below was produced on purpose on MySQL 8.4, so you know exactly what it looks like.
+
+| What you did | MySQL says | Why | What to do |
+| --- | --- | --- | --- |
+| Workbench blocks UPDATE or DELETE | Error Code: 1175: `You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column. ` | Workbench's *safe update* mode refuses an UPDATE or DELETE whose WHERE does not use a key column. | Run `SET SQL_SAFE_UPDATES = 0;` (the setup file does this; Workbench forgets it when you reconnect). Or: Edit > Preferences > SQL Editor, untick *Safe Updates*, reconnect. |
+| A spelling rule matches far too many rows | no error, wrong count | MySQL's usual text comparison ignores capitals, so 'grocery' = 'Grocery'. | Compare with `COLLATE utf8mb4_bin` when capitals matter. |
+| date_key comes out empty (NULL) | no error, NULL | The STR_TO_DATE pattern does not fit the text, so MySQL returns NULL. | Match the pattern to the raw text exactly: `%d/%m/%Y`, `%Y-%m-%d` or `%d-%b-%y`. |
+| Loading the same fact twice | Error Code: 1062: `Duplicate entry '202510-3-24' for key 'fact_sales.PRIMARY'` | The fact table's primary key (the grain) allows one row per month, category and district. | Do not run E9's INSERT twice. Start again from the setup file, or load the catch-up file. |
+| A fact for a district that does not exist | Error Code: 1452: `` Cannot add or update a child row: a foreign key constraint fails (`week02`.`fact_sales`, CONSTRAINT `fact_sales_ibfk_3` FOREIGN KEY (`geo_key`) REFERENCES `dim_geography` (`geo_key`)) `` | The foreign key says every geo_key must exist in dim_geography; there is no district 99. | Load the dimensions before the facts, and use only keys that exist. |
+| A negative sale | Error Code: 3819: `Check constraint 'fact_sales_chk_1' is violated.` | CHECK (sales_lakh > 0) is a rule every row must pass. | Find the transform that produced a negative or zero number (E5). |
+| Emptying a dimension that facts still use | Error Code: 1451: `` Cannot delete or update a parent row: a foreign key constraint fails (`week02`.`fact_sales`, CONSTRAINT `fact_sales_ibfk_3` FOREIGN KEY (`geo_key`) REFERENCES `dim_geography` (`geo_key`)) `` | Facts point to dim_geography rows; deleting them would leave facts pointing at nothing. | Delete (or drop) the fact table first, then the dimensions: children before parents. |
+| A column neither grouped nor added up | Error Code: 1055: `Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'week02.g.state' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by` | MySQL 8 refuses a SELECT column that is not in GROUP BY and not inside SUM/COUNT/AVG (*only_full_group_by*). | Add the column to GROUP BY, or remove it from SELECT. |
+
+
 | Problem | Likely cause | What to do |
 | --- | --- | --- |
-| Pivot shows **Count - sales_lakh** | Calc picked Count | Double-click the data field, choose Sum |
-| sales_lakh is left-aligned text in Calc | Wrong separator or locale in Text Import | Re-open the file, choose comma only, and set the column type to Standard |
-| `FileNotFoundError` in Python | The terminal is not in the `tue_olap_etl` folder | `cd` into the folder, or run the scripts from it |
-| `No module named pandas` | pandas not installed | `pip install pandas matplotlib`, or use Anaconda Prompt |
-| `no such table: fact_sales` | Step 3 ran before Step 2 | Run `python code/step2_etl.py` first |
-| An AssertionError at E8 | A transform step was skipped or changed | Re-run the blocks in order from E1 |
+| `Error Code: 1046. No database selected` (Workbench) | week02 is not the default database | Double-click **week02** in the Schemas panel, or run `USE week02;` |
+| `Error Code: 1146. Table 'week02.stage' doesn't exist` | A step was skipped, or (DB Fiddle) a box 1 was put in the Query SQL box | Run the steps in order; on DB Fiddle box 1 goes at the bottom of Schema SQL |
+| `Error Code: 1050. Table 'stage' already exists` | You ran a CREATE step twice | Run the setup file again, then the steps in order (or use the catch-up file) |
+| `Error Code: 1060. Duplicate column name 'date_key'` | E4 or E5 ran twice | Same: start again from the setup file |
+| DB Fiddle: *Schema Error* in red | One statement in the Schema SQL box failed; the message names it | Fix that statement; everything above it is fine |
+| Workbench shows only one result | Only the statement at the cursor ran (the *lightning bolt with cursor*) | Use the plain lightning bolt (Execute all) |
+
+## Optional homework: the same views as Calc pivot tables
+
+LibreOffice Calc (libreoffice.org, free and open source) can make the OLAP views of Part 4 with pivot tables. Open `data/district_sales_2025.csv` with **File > Open…** (Text Import: Character set **Unicode (UTF-8)**, **Separated by Comma** only), and save it as `week02_pivots.ods`. Then, each time **Insert > Pivot Table… > Current selection > OK**:
+
+| Pivot | Row Fields | Column Fields | Filters | Data Field | Compare with |
+| --- | --- | --- | --- | --- | --- |
+| P1 Detail | state, district | | | Sum - sales_lakh | |
+| P2 Roll-up | state | | | Sum - sales_lakh | Q2's state rows |
+| P3 Roll-up | region | | | Sum - sales_lakh | Q1 |
+| P4 Drill-down | state, district | quarter | region = West | Sum - sales_lakh | Q3 |
+| P5 Slice | state | category | month = 2025-10 | Sum - sales_lakh | Q4 |
+| P6 Dice | state, category | quarter | (tick Maharashtra, Tamil Nadu; Apparel, Electronics in the field buttons) | Sum - sales_lakh | Q5 |
+| P7 Pivot | region | category | | Sum - sales_lakh | Q6 |
+
+The Data Field must read **Sum - sales_lakh**; if it says *Count*, double-click it and choose Sum. To change a pivot, right-click it > **Properties…** (or **Edit Layout…**). Every Total Result must be 13,083.00. The lab report shows each pivot's real numbers.

@@ -1,0 +1,422 @@
+s1
+ENGINE: MySQL 8.4.8
+Q1 table_name ¦ n_rows
+raw_northwest ¦ 672
+raw_south ¦ 252
+raw_east ¦ 241
+ref_sales ¦ 1152
+#####
+e1
+ENGINE: MySQL 8.4.8
+Q1 txn_date ¦ state ¦ district ¦ category ¦ sales_rs_000
+01/01/2025 ¦ Maharastra ¦ Mumbai Suburban ¦ Grocery ¦ 3676
+01/01/2025 ¦ Maharastra ¦ Mumbai Suburban ¦ Apparel ¦ 1502
+01/01/2025 ¦ Maharashtra ¦ Mumbai Suburban ¦ Electronics ¦ 2013
+Q2 month ¦ state_name ¦ district ¦ product_cat ¦ sales_lakh
+2025-01 ¦ TN ¦ Chennai ¦ grocery ¦ 28.61
+2025-01 ¦ TN ¦ Chennai ¦ apparel ¦ 11.16
+2025-01 ¦ TN ¦ Chennai ¦ electronics ¦ 20.13
+Q3 period ¦ st ¦ dist ¦ cat ¦ amount_rs
+Jan-25 ¦ WB ¦  Kolkata  ¦ Grocery ¦ 29,92,000
+Jan-25 ¦ WB ¦  Kolkata  ¦ Apparel ¦ 8,65,000
+Jan-25 ¦ WB ¦  Kolkata  ¦ Electronics ¦ 10,34,000
+#####
+e2
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 
+Q4 source ¦ n_rows
+pos_east ¦ 241
+pos_northwest ¦ 672
+pos_south ¦ 252
+#####
+e3
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 rows_left
+1164
+#####
+e4
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 
+Q4 source ¦ date_raw ¦ date_key
+pos_northwest ¦ 01/01/2025 ¦ 202501
+pos_south ¦ 2025-07 ¦ 202507
+pos_east ¦ Jul-25 ¦ 202507
+#####
+e5
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 
+Q4 source ¦ sales_raw ¦ sales_lakh
+pos_northwest ¦ 3676 ¦ 36.76
+pos_south ¦ 10.25 ¦ 10.25
+pos_east ¦ 3,61,000 ¦ 3.61
+#####
+e6
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 
+Q4 
+Q5 
+Q6 
+Q7 
+Q8 
+Q9 state
+Gujarat
+Karnataka
+Maharashtra
+Odisha
+Punjab
+Tamil Nadu
+Uttar Pradesh
+West Bengal
+Q10 category
+Apparel
+Electronics
+Grocery
+Home & Kitchen
+#####
+e7
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 rows_left
+1152
+#####
+e8
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 check_name ¦ result
+no missing values ¦ PASS
+every state known ¦ PASS
+sales positive ¦ PASS
+one row per district x month x category ¦ PASS
+24 districts x 12 months x 4 categories = 1152 rows ¦ PASS
+#####
+e9
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 
+Q3 
+Q4 
+Q5 
+Q6 
+Q7 
+Q8 
+Q9 table_name ¦ n_rows
+dim_date ¦ 12
+dim_product ¦ 4
+dim_geography ¦ 24
+fact_sales ¦ 1152
+Q10 date_key ¦ product_key ¦ geo_key ¦ sales_lakh
+202501 ¦ 1 ¦ 1 ¦ 9.86
+202501 ¦ 1 ¦ 2 ¦ 9.46
+202501 ¦ 1 ¦ 3 ¦ 5.52
+#####
+e10
+ENGINE: MySQL 8.4.8
+Q1 rows_matched ¦ largest_difference ¦ reference_total ¦ warehouse_total
+1152 ¦ 0.0 ¦ 13083.0 ¦ 13083.0
+#####
+e11
+ENGINE: MySQL 8.4.8
+Q1 source ¦ fix ¦ n_rows
+pos_east ¦ Grand Total row removed ¦ 1
+pos_northwest ¦ date converted to YYYYMM key ¦ 672
+pos_south ¦ date converted to YYYYMM key ¦ 252
+pos_east ¦ date converted to YYYYMM key ¦ 240
+pos_northwest ¦ Rs thousand divided by 100 ¦ 672
+pos_east ¦ Indian digit grouping removed; rupees divided by 1,00,000 ¦ 240
+pos_northwest ¦ spaces trimmed from state ¦ 72
+pos_east ¦ spaces trimmed from district ¦ 240
+pos_northwest ¦ state spelling standardised ¦ 336
+pos_south ¦ category spelling standardised ¦ 252
+pos_south ¦ state spelling standardised ¦ 169
+pos_south ¦ district spelling standardised ¦ 25
+pos_east ¦ state spelling standardised ¦ 150
+pos_south ¦ duplicate row removed ¦ 12
+#####
+q1
+ENGINE: MySQL 8.4.8
+Q1 region ¦ sales_lakh
+East ¦ 1982.58
+North ¦ 2853.5
+South ¦ 3330.64
+West ¦ 4916.28
+#####
+q2
+ENGINE: MySQL 8.4.8
+Q1 region ¦ state ¦ sales_lakh
+East ¦ Odisha ¦ 670.53
+East ¦ West Bengal ¦ 1312.05
+East ¦ (all states) ¦ 1982.58
+North ¦ Punjab ¦ 1125.42
+North ¦ Uttar Pradesh ¦ 1728.08
+North ¦ (all states) ¦ 2853.5
+South ¦ Karnataka ¦ 1480.87
+South ¦ Tamil Nadu ¦ 1849.77
+South ¦ (all states) ¦ 3330.64
+West ¦ Gujarat ¦ 1930.41
+West ¦ Maharashtra ¦ 2985.87
+West ¦ (all states) ¦ 4916.28
+(all regions) ¦ (all states) ¦ 13083.0
+#####
+q3
+ENGINE: MySQL 8.4.8
+Q1 state ¦ district ¦ sales_lakh
+Maharashtra ¦ Mumbai Suburban ¦ 1197.52
+Maharashtra ¦ Pune ¦ 873.95
+Gujarat ¦ Ahmedabad ¦ 805.06
+Gujarat ¦ Surat ¦ 693.34
+Maharashtra ¦ Nagpur ¦ 514.81
+Gujarat ¦ Vadodara ¦ 432.01
+Maharashtra ¦ Nashik ¦ 399.59
+#####
+q4
+ENGINE: MySQL 8.4.8
+Q1 state ¦ sales_lakh
+Maharashtra ¦ 331.11
+Gujarat ¦ 218.87
+Tamil Nadu ¦ 200.87
+Uttar Pradesh ¦ 189.29
+Karnataka ¦ 167.07
+West Bengal ¦ 138.56
+Punjab ¦ 123.46
+Odisha ¦ 73.7
+#####
+q5
+ENGINE: MySQL 8.4.8
+Q1 state ¦ category ¦ quarter ¦ sales_lakh
+Maharashtra ¦ Apparel ¦ Q1 ¦ 113.57
+Maharashtra ¦ Apparel ¦ Q2 ¦ 134.28
+Maharashtra ¦ Apparel ¦ Q3 ¦ 129.04
+Maharashtra ¦ Apparel ¦ Q4 ¦ 176.58
+Maharashtra ¦ Electronics ¦ Q1 ¦ 157.69
+Maharashtra ¦ Electronics ¦ Q2 ¦ 185.03
+Maharashtra ¦ Electronics ¦ Q3 ¦ 179.68
+Maharashtra ¦ Electronics ¦ Q4 ¦ 224.63
+Tamil Nadu ¦ Apparel ¦ Q1 ¦ 66.57
+Tamil Nadu ¦ Apparel ¦ Q2 ¦ 76.83
+Tamil Nadu ¦ Apparel ¦ Q3 ¦ 77.32
+Tamil Nadu ¦ Apparel ¦ Q4 ¦ 102.48
+Tamil Nadu ¦ Electronics ¦ Q1 ¦ 111.63
+Tamil Nadu ¦ Electronics ¦ Q2 ¦ 131.78
+Tamil Nadu ¦ Electronics ¦ Q3 ¦ 127.61
+Tamil Nadu ¦ Electronics ¦ Q4 ¦ 159.14
+#####
+q6
+ENGINE: MySQL 8.4.8
+Q1 region ¦ apparel ¦ electronics ¦ grocery ¦ home_kitchen ¦ total
+East ¦ 363.57 ¦ 412.07 ¦ 945.15 ¦ 261.79 ¦ 1982.58
+North ¦ 597.55 ¦ 687.67 ¦ 1205.29 ¦ 362.99 ¦ 2853.5
+South ¦ 576.85 ¦ 955.75 ¦ 1385.71 ¦ 412.33 ¦ 3330.64
+West ¦ 907.7 ¦ 1227.18 ¦ 2142.67 ¦ 638.73 ¦ 4916.28
+#####
+q7
+ENGINE: MySQL 8.4.8
+Q1 region ¦ apparel_pct ¦ electronics_pct ¦ grocery_pct ¦ home_kitchen_pct
+East ¦ 18.3 ¦ 20.8 ¦ 47.7 ¦ 13.2
+North ¦ 20.9 ¦ 24.1 ¦ 42.2 ¦ 12.7
+South ¦ 17.3 ¦ 28.7 ¦ 41.6 ¦ 12.4
+West ¦ 18.5 ¦ 25.0 ¦ 43.6 ¦ 13.0
+#####
+c13
+ENGINE: MySQL 8.4.8
+Q1 state ¦ sales_lakh
+Maharashtra ¦ 860.81
+Gujarat ¦ 568.41
+Tamil Nadu ¦ 528.71
+Uttar Pradesh ¦ 508.23
+Karnataka ¦ 430.72
+West Bengal ¦ 380.61
+Punjab ¦ 326.56
+Odisha ¦ 194.6
+#####
+c5
+ENGINE: MySQL 8.4.8
+Q1 october ¦ average_month
+1442.93 ¦ 1090.25
+#####
+x_keys
+ENGINE: MySQL 8.4.8
+Q1 TABLE_NAME ¦ CONSTRAINT_NAME ¦ CONSTRAINT_TYPE
+dim_date ¦ PRIMARY ¦ PRIMARY KEY
+dim_geography ¦ PRIMARY ¦ PRIMARY KEY
+dim_geography ¦ district ¦ UNIQUE
+dim_product ¦ PRIMARY ¦ PRIMARY KEY
+dim_product ¦ category ¦ UNIQUE
+fact_sales ¦ fact_sales_chk_1 ¦ CHECK
+fact_sales ¦ fact_sales_ibfk_1 ¦ FOREIGN KEY
+fact_sales ¦ fact_sales_ibfk_2 ¦ FOREIGN KEY
+fact_sales ¦ fact_sales_ibfk_3 ¦ FOREIGN KEY
+fact_sales ¦ PRIMARY ¦ PRIMARY KEY
+#####
+x_geo
+ENGINE: MySQL 8.4.8
+Q1 geo_key ¦ district ¦ state ¦ region
+1 ¦ Ahmedabad ¦ Gujarat ¦ West
+2 ¦ Surat ¦ Gujarat ¦ West
+3 ¦ Vadodara ¦ Gujarat ¦ West
+4 ¦ Bengaluru Urban ¦ Karnataka ¦ South
+5 ¦ Mysuru ¦ Karnataka ¦ South
+6 ¦ Mumbai Suburban ¦ Maharashtra ¦ West
+7 ¦ Nagpur ¦ Maharashtra ¦ West
+8 ¦ Nashik ¦ Maharashtra ¦ West
+9 ¦ Pune ¦ Maharashtra ¦ West
+10 ¦ Cuttack ¦ Odisha ¦ East
+11 ¦ Khordha ¦ Odisha ¦ East
+12 ¦ Amritsar ¦ Punjab ¦ North
+13 ¦ Jalandhar ¦ Punjab ¦ North
+14 ¦ Ludhiana ¦ Punjab ¦ North
+15 ¦ Chennai ¦ Tamil Nadu ¦ South
+16 ¦ Coimbatore ¦ Tamil Nadu ¦ South
+17 ¦ Madurai ¦ Tamil Nadu ¦ South
+18 ¦ Agra ¦ Uttar Pradesh ¦ North
+19 ¦ Kanpur Nagar ¦ Uttar Pradesh ¦ North
+20 ¦ Lucknow ¦ Uttar Pradesh ¦ North
+21 ¦ Varanasi ¦ Uttar Pradesh ¦ North
+22 ¦ Darjeeling ¦ West Bengal ¦ East
+23 ¦ Howrah ¦ West Bengal ¦ East
+24 ¦ Kolkata ¦ West Bengal ¦ East
+#####
+x_cast
+ENGINE: MySQL 8.4.8
+Q1 without_replace ¦ with_replace
+3.0 ¦ 361000.0
+#####
+err_safe
+ENGINE: MySQL 8.4.8
+Q1 
+Q2 ERR: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column. 
+#####
+err_case
+ENGINE: MySQL 8.4.8
+Q1 rows_matched_ignoring_case
+1164
+#####
+err_date
+ENGINE: MySQL 8.4.8
+Q1 wrong_format ¦ right_format
+NULL ¦ 2025-10-01
+#####
+err_dup
+ENGINE: MySQL 8.4.8
+Q1 ERR: Duplicate entry '202510-3-24' for key 'fact_sales.PRIMARY'
+#####
+err_fk
+ENGINE: MySQL 8.4.8
+Q1 ERR: Cannot add or update a child row: a foreign key constraint fails (`week02`.`fact_sales`, CONSTRAINT `fact_sales_ibfk_3` FOREIGN KEY (`geo_key`) REFERENCES `dim_geography` (`geo_key`))
+#####
+err_check
+ENGINE: MySQL 8.4.8
+Q1 ERR: Check constraint 'fact_sales_chk_1' is violated.
+#####
+err_order
+ENGINE: MySQL 8.4.8
+Q1 ERR: Cannot delete or update a parent row: a foreign key constraint fails (`week02`.`fact_sales`, CONSTRAINT `fact_sales_ibfk_3` FOREIGN KEY (`geo_key`) REFERENCES `dim_geography` (`geo_key`))
+#####
+err_group
+ENGINE: MySQL 8.4.8
+Q1 ERR: Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'week02.g.state' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+#####
+sql_86f947faa1
+ENGINE: MySQL 8.4.8
+Q1 table_name ¦ n_rows
+dim_date ¦ 12
+dim_product ¦ 4
+dim_geography ¦ 24
+fact_sales ¦ 1152
+#####
+sql_1ecfeb49ca
+ENGINE: MySQL 8.4.8
+Q1 region ¦ sales_lakh
+East ¦ 1982.58
+North ¦ 2853.5
+South ¦ 3330.64
+West ¦ 4916.28
+#####
+sql_5639de9664
+ENGINE: MySQL 8.4.8
+Q1 state ¦ district ¦ sales_lakh
+Maharashtra ¦ Mumbai Suburban ¦ 1197.52
+Maharashtra ¦ Pune ¦ 873.95
+Gujarat ¦ Ahmedabad ¦ 805.06
+Gujarat ¦ Surat ¦ 693.34
+Maharashtra ¦ Nagpur ¦ 514.81
+Gujarat ¦ Vadodara ¦ 432.01
+Maharashtra ¦ Nashik ¦ 399.59
+#####
+sql_4b725a7c0d
+ENGINE: MySQL 8.4.8
+Q1 category ¦ oct_sales_lakh ¦ pct_above_avg_month
+Electronics ¦ 425.75 ¦ 55.6
+Apparel ¦ 294.11 ¦ 44.3
+Home & Kitchen ¦ 195.58 ¦ 40.0
+Grocery ¦ 527.49 ¦ 11.5
+#####
+sql_3e4150a3a9
+ENGINE: MySQL 8.4.8
+Q1 state ¦ category ¦ q1 ¦ q4 ¦ year_total
+Maharashtra ¦ Apparel ¦ 113.57 ¦ 176.58 ¦ 553.47
+Tamil Nadu ¦ Apparel ¦ 66.57 ¦ 102.48 ¦ 323.2
+Maharashtra ¦ Electronics ¦ 157.69 ¦ 224.63 ¦ 747.03
+Tamil Nadu ¦ Electronics ¦ 111.63 ¦ 159.14 ¦ 530.16
+#####
+sql_c47b363438
+ENGINE: MySQL 8.4.8
+Q1 category ¦ east ¦ north ¦ south ¦ west
+Apparel ¦ 363.57 ¦ 597.55 ¦ 576.85 ¦ 907.7
+Electronics ¦ 412.07 ¦ 687.67 ¦ 955.75 ¦ 1227.18
+Grocery ¦ 945.15 ¦ 1205.29 ¦ 1385.71 ¦ 2142.67
+Home & Kitchen ¦ 261.79 ¦ 362.99 ¦ 412.33 ¦ 638.73
+#####
+sql_0b4571e066
+ENGINE: MySQL 8.4.8
+Q1 region ¦ state ¦ sales_lakh
+East ¦ Odisha ¦ 670.53
+East ¦ West Bengal ¦ 1312.05
+East ¦ (all states) ¦ 1982.58
+North ¦ Punjab ¦ 1125.42
+North ¦ Uttar Pradesh ¦ 1728.08
+North ¦ (all states) ¦ 2853.5
+South ¦ Karnataka ¦ 1480.87
+South ¦ Tamil Nadu ¦ 1849.77
+South ¦ (all states) ¦ 3330.64
+West ¦ Gujarat ¦ 1930.41
+West ¦ Maharashtra ¦ 2985.87
+West ¦ (all states) ¦ 4916.28
+(all regions) ¦ (all states) ¦ 13083.0
+#####
+sql_c659d1ed50
+ENGINE: MySQL 8.4.8
+Q1 region ¦ q2_sales_lakh
+East ¦ 488.19
+North ¦ 688.72
+South ¦ 801.41
+West ¦ 1180.74
+#####
+sql_faadac65bf
+ENGINE: MySQL 8.4.8
+Q1 state ¦ sales_lakh
+Maharashtra ¦ 860.81
+Gujarat ¦ 568.41
+Tamil Nadu ¦ 528.71
+Uttar Pradesh ¦ 508.23
+Karnataka ¦ 430.72
+West Bengal ¦ 380.61
+Punjab ¦ 326.56
+Odisha ¦ 194.6
+#####
+sql_bb6610b77c
+ENGINE: MySQL 8.4.8
+Q1 state ¦ sales_lakh ¦ share_pct
+Maharashtra ¦ 1300.5 ¦ 60.4
+Tamil Nadu ¦ 853.36 ¦ 39.6

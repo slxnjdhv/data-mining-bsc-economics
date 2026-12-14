@@ -1,0 +1,226 @@
+[
+ {
+  "id": "s1",
+  "part": 1,
+  "title": "Check the four tables arrived",
+  "run": "",
+  "look": "SELECT 'raw_northwest' AS table_name, COUNT(*) AS n_rows FROM raw_northwest\nUNION ALL SELECT 'raw_south', COUNT(*) FROM raw_south\nUNION ALL SELECT 'raw_east',  COUNT(*) FROM raw_east\nUNION ALL SELECT 'ref_sales', COUNT(*) FROM ref_sales;"
+ },
+ {
+  "id": "e1",
+  "part": 2,
+  "title": "Extract: look at the three sources",
+  "run": "",
+  "look": "SELECT * FROM raw_northwest LIMIT 3;\nSELECT * FROM raw_south     LIMIT 3;\nSELECT * FROM raw_east      LIMIT 3;"
+ },
+ {
+  "id": "e2",
+  "part": 2,
+  "title": "One staging table with the same column names",
+  "run": "CREATE TABLE stage (\n  row_id     INT AUTO_INCREMENT PRIMARY KEY,   -- a running number, to tell rows apart\n  source     VARCHAR(20),                      -- which regional file the row came from\n  date_raw   VARCHAR(12),\n  state      VARCHAR(30),\n  district   VARCHAR(40),\n  category   VARCHAR(30),\n  sales_raw  VARCHAR(20)\n);\nCREATE TABLE etl_log (                         -- the data-quality log: what was fixed, where, how often\n  log_id  INT AUTO_INCREMENT PRIMARY KEY,\n  source  VARCHAR(20),\n  fix     VARCHAR(70),\n  n_rows  INT\n);\nINSERT INTO stage (source, date_raw, state, district, category, sales_raw)\nSELECT 'pos_northwest', txn_date, state, district, category, sales_rs_000 FROM raw_northwest\nUNION ALL\nSELECT 'pos_south', month, state_name, district, product_cat, sales_lakh FROM raw_south\nUNION ALL\nSELECT 'pos_east', period, st, dist, cat, amount_rs FROM raw_east;",
+  "look": "SELECT source, COUNT(*) AS n_rows\nFROM stage\nGROUP BY source\nORDER BY source;"
+ },
+ {
+  "id": "e3",
+  "part": 2,
+  "title": "Drop summary rows",
+  "run": "INSERT INTO etl_log (source, fix, n_rows)\nSELECT source, 'Grand Total row removed', COUNT(*)\nFROM stage WHERE date_raw LIKE '%Total%'\nGROUP BY source;\nDELETE FROM stage WHERE date_raw LIKE '%Total%';",
+  "look": "SELECT COUNT(*) AS rows_left FROM stage;"
+ },
+ {
+  "id": "e4",
+  "part": 2,
+  "title": "Dates: one month key, YYYYMM",
+  "run": "ALTER TABLE stage ADD COLUMN date_key INT;\nUPDATE stage\nSET date_key = CASE source\n  WHEN 'pos_northwest' THEN DATE_FORMAT(STR_TO_DATE(date_raw, '%d/%m/%Y'), '%Y%m')                 -- 01/10/2025\n  WHEN 'pos_south'     THEN DATE_FORMAT(STR_TO_DATE(CONCAT(date_raw, '-01'), '%Y-%m-%d'), '%Y%m')  -- 2025-10\n  WHEN 'pos_east'      THEN DATE_FORMAT(STR_TO_DATE(CONCAT('01-', date_raw), '%d-%b-%y'), '%Y%m')  -- Oct-25\nEND;\nINSERT INTO etl_log (source, fix, n_rows)\nSELECT source, 'date converted to YYYYMM key', COUNT(*)\nFROM stage GROUP BY source;",
+  "look": "SELECT source, date_raw, date_key\nFROM stage\nWHERE row_id IN (1, 700, 1000);"
+ },
+ {
+  "id": "e5",
+  "part": 2,
+  "title": "Units: everything in Rs lakh",
+  "run": "ALTER TABLE stage ADD COLUMN sales_lakh DECIMAL(10,2);\nUPDATE stage\nSET sales_lakh = CASE source\n  WHEN 'pos_northwest' THEN CAST(sales_raw AS DECIMAL(12,2)) / 100                       -- Rs thousand\n  WHEN 'pos_south'     THEN CAST(sales_raw AS DECIMAL(12,2))                             -- already lakh\n  WHEN 'pos_east'      THEN CAST(REPLACE(sales_raw, ',', '') AS DECIMAL(14,2)) / 100000   -- rupees\nEND;\nINSERT INTO etl_log (source, fix, n_rows)\nSELECT source, CASE source WHEN 'pos_northwest' THEN 'Rs thousand divided by 100'\n                           ELSE 'Indian digit grouping removed; rupees divided by 1,00,000' END, COUNT(*)\nFROM stage WHERE source IN ('pos_northwest', 'pos_east')\nGROUP BY source;",
+  "look": "SELECT source, sales_raw, sales_lakh\nFROM stage\nWHERE row_id IN (1, 700, 1000);"
+ },
+ {
+  "id": "e6",
+  "part": 2,
+  "title": "Spellings: trim spaces, then a lookup table",
+  "run": "INSERT INTO etl_log (source, fix, n_rows)\nSELECT source, 'spaces trimmed from state', COUNT(*) FROM stage WHERE state <> TRIM(state) GROUP BY source\nUNION ALL\nSELECT source, 'spaces trimmed from district', COUNT(*) FROM stage WHERE district <> TRIM(district) GROUP BY source;\nUPDATE stage SET state = TRIM(state), district = TRIM(district), category = TRIM(category);\n\nCREATE TABLE fix_spelling (\n  col      VARCHAR(10),    -- which column: state, district or category\n  wrong    VARCHAR(30),    -- the spelling found in a source\n  correct  VARCHAR(30)     -- the one spelling the warehouse uses\n);\nINSERT INTO fix_spelling (col, wrong, correct) VALUES\n('state', 'MAHARASHTRA', 'Maharashtra'),\n('state', 'Maharastra', 'Maharashtra'),\n('state', 'Gujrat', 'Gujarat'),\n('state', 'U.P.', 'Uttar Pradesh'),\n('state', 'UP', 'Uttar Pradesh'),\n('state', 'Tamilnadu', 'Tamil Nadu'),\n('state', 'TN', 'Tamil Nadu'),\n('state', 'karnataka', 'Karnataka'),\n('state', 'W. Bengal', 'West Bengal'),\n('state', 'WB', 'West Bengal'),\n('state', 'Orissa', 'Odisha'),\n('district', 'Bangalore Urban', 'Bengaluru Urban'),\n('category', 'grocery', 'Grocery'),\n('category', 'apparel', 'Apparel'),\n('category', 'electronics', 'Electronics'),\n('category', 'home & kitchen', 'Home & Kitchen'),\n('category', 'home and kitchen', 'Home & Kitchen');\n\nINSERT INTO etl_log (source, fix, n_rows)\nSELECT s.source, CONCAT(f.col, ' spelling standardised'), COUNT(*)\nFROM stage s\nJOIN fix_spelling f\n  ON (f.col = 'state'    AND s.state    = f.wrong COLLATE utf8mb4_bin)\n  OR (f.col = 'district' AND s.district = f.wrong COLLATE utf8mb4_bin)\n  OR (f.col = 'category' AND s.category = f.wrong COLLATE utf8mb4_bin)\nGROUP BY s.source, f.col;\n\nUPDATE stage s JOIN fix_spelling f\n  ON f.col = 'state' AND s.state = f.wrong COLLATE utf8mb4_bin\nSET s.state = f.correct;\nUPDATE stage s JOIN fix_spelling f\n  ON f.col = 'district' AND s.district = f.wrong COLLATE utf8mb4_bin\nSET s.district = f.correct;\nUPDATE stage s JOIN fix_spelling f\n  ON f.col = 'category' AND s.category = f.wrong COLLATE utf8mb4_bin\nSET s.category = f.correct;",
+  "look": "SELECT DISTINCT state COLLATE utf8mb4_bin AS state FROM stage ORDER BY state;\nSELECT DISTINCT category COLLATE utf8mb4_bin AS category FROM stage ORDER BY category;"
+ },
+ {
+  "id": "e7",
+  "part": 2,
+  "title": "Duplicates: keep the first copy",
+  "run": "INSERT INTO etl_log (source, fix, n_rows)\nSELECT s.source, 'duplicate row removed', COUNT(*)\nFROM stage s\nJOIN stage t\n  ON  t.date_key = s.date_key\n  AND t.district = s.district\n  AND t.category = s.category\n  AND t.row_id   < s.row_id\nGROUP BY s.source;\nDELETE s\nFROM stage s\nJOIN stage t\n  ON  t.date_key = s.date_key\n  AND t.district = s.district\n  AND t.category = s.category\n  AND t.row_id   < s.row_id;",
+  "look": "SELECT COUNT(*) AS rows_left FROM stage;"
+ },
+ {
+  "id": "e8",
+  "part": 2,
+  "title": "Checks before loading",
+  "run": "CREATE TABLE state_region (        -- head office's list: which region each state belongs to\n  state   VARCHAR(30) PRIMARY KEY,\n  region  VARCHAR(10) NOT NULL\n);\nINSERT INTO state_region (state, region) VALUES\n('Maharashtra', 'West'), ('Gujarat', 'West'), ('Punjab', 'North'), ('Uttar Pradesh', 'North'),\n('Tamil Nadu', 'South'), ('Karnataka', 'South'), ('West Bengal', 'East'), ('Odisha', 'East');",
+  "look": "SELECT 'no missing values' AS check_name,\n       IF((SELECT COUNT(*) FROM stage\n           WHERE date_key IS NULL OR state IS NULL OR district IS NULL\n              OR category IS NULL OR sales_lakh IS NULL) = 0, 'PASS', 'FAIL') AS result\nUNION ALL\nSELECT 'every state known',\n       IF((SELECT COUNT(*) FROM stage\n           WHERE state NOT IN (SELECT state FROM state_region)) = 0, 'PASS', 'FAIL')\nUNION ALL\nSELECT 'sales positive',\n       IF((SELECT MIN(sales_lakh) FROM stage) > 0, 'PASS', 'FAIL')\nUNION ALL\nSELECT 'one row per district x month x category',\n       IF((SELECT COUNT(*) FROM stage) =\n          (SELECT COUNT(DISTINCT date_key, district, category) FROM stage), 'PASS', 'FAIL')\nUNION ALL\nSELECT '24 districts x 12 months x 4 categories = 1152 rows',\n       IF((SELECT COUNT(*) FROM stage) = 1152, 'PASS', 'FAIL');"
+ },
+ {
+  "id": "e9",
+  "part": 2,
+  "title": "Load the star schema",
+  "run": "CREATE TABLE dim_date (\n  date_key    INT PRIMARY KEY,           -- 202510 = October 2025\n  year        INT NOT NULL,\n  quarter     CHAR(2) NOT NULL,          -- Q1 to Q4\n  month_num   INT NOT NULL,\n  month_name  CHAR(3) NOT NULL           -- Jan, Feb, ...\n);\nCREATE TABLE dim_product (\n  product_key INT AUTO_INCREMENT PRIMARY KEY,   -- surrogate key: 1, 2, 3, 4\n  category    VARCHAR(30) NOT NULL UNIQUE\n);\nCREATE TABLE dim_geography (\n  geo_key   INT AUTO_INCREMENT PRIMARY KEY,     -- surrogate key: 1 to 24\n  district  VARCHAR(40) NOT NULL UNIQUE,\n  state     VARCHAR(30) NOT NULL,\n  region    VARCHAR(10) NOT NULL\n);\nCREATE TABLE fact_sales (\n  date_key     INT NOT NULL,\n  product_key  INT NOT NULL,\n  geo_key      INT NOT NULL,\n  sales_lakh   DECIMAL(10,2) NOT NULL CHECK (sales_lakh > 0),   -- the measure\n  PRIMARY KEY (date_key, product_key, geo_key),                 -- the grain\n  FOREIGN KEY (date_key)    REFERENCES dim_date(date_key),\n  FOREIGN KEY (product_key) REFERENCES dim_product(product_key),\n  FOREIGN KEY (geo_key)     REFERENCES dim_geography(geo_key)\n);\n\nINSERT INTO dim_date (date_key, year, quarter, month_num, month_name)\nSELECT DISTINCT date_key,\n       date_key DIV 100,\n       CONCAT('Q', QUARTER(STR_TO_DATE(CONCAT(date_key, '01'), '%Y%m%d'))),\n       date_key MOD 100,\n       DATE_FORMAT(STR_TO_DATE(CONCAT(date_key, '01'), '%Y%m%d'), '%b')\nFROM stage\nORDER BY date_key;\n\nINSERT INTO dim_product (category)\nSELECT DISTINCT category FROM stage ORDER BY category;\n\nINSERT INTO dim_geography (district, state, region)\nSELECT DISTINCT s.district, s.state, r.region\nFROM stage s JOIN state_region r ON r.state = s.state\nORDER BY s.state, s.district;\n\nINSERT INTO fact_sales (date_key, product_key, geo_key, sales_lakh)\nSELECT s.date_key, p.product_key, g.geo_key, s.sales_lakh\nFROM stage s\nJOIN dim_product   p ON p.category = s.category\nJOIN dim_geography g ON g.district = s.district;",
+  "look": "SELECT 'dim_date' AS table_name, COUNT(*) AS n_rows FROM dim_date\nUNION ALL SELECT 'dim_product',   COUNT(*) FROM dim_product\nUNION ALL SELECT 'dim_geography', COUNT(*) FROM dim_geography\nUNION ALL SELECT 'fact_sales',    COUNT(*) FROM fact_sales;\nSELECT * FROM fact_sales LIMIT 3;"
+ },
+ {
+  "id": "e10",
+  "part": 2,
+  "title": "Reconcile with the reference extract",
+  "run": "",
+  "look": "SELECT COUNT(*)                            AS rows_matched,\n       MAX(ABS(r.sales_lakh - f.sales_lakh)) AS largest_difference,\n       (SELECT SUM(sales_lakh) FROM ref_sales)  AS reference_total,\n       (SELECT SUM(sales_lakh) FROM fact_sales) AS warehouse_total\nFROM ref_sales r\nJOIN dim_geography g ON g.district    = r.district\nJOIN dim_product   p ON p.category    = r.category\nJOIN fact_sales    f ON f.geo_key     = g.geo_key\n                    AND f.product_key = p.product_key\n                    AND f.date_key    = REPLACE(r.month, '-', '');"
+ },
+ {
+  "id": "e11",
+  "part": 2,
+  "title": "The data-quality log",
+  "run": "",
+  "look": "SELECT source, fix, n_rows\nFROM etl_log\nORDER BY log_id;"
+ },
+ {
+  "id": "q1",
+  "part": 3,
+  "title": "Roll-up to region (the star join)",
+  "run": "",
+  "look": "SELECT g.region, SUM(f.sales_lakh) AS sales_lakh\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nGROUP BY g.region\nORDER BY g.region;"
+ },
+ {
+  "id": "q2",
+  "part": 3,
+  "title": "State rows, region subtotals and a grand total (WITH ROLLUP)",
+  "run": "",
+  "look": "SELECT IF(GROUPING(g.region), '(all regions)', g.region) AS region,\n       IF(GROUPING(g.state),  '(all states)',  g.state)  AS state,\n       SUM(f.sales_lakh) AS sales_lakh\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nGROUP BY g.region, g.state WITH ROLLUP;"
+ },
+ {
+  "id": "q3",
+  "part": 3,
+  "title": "Drill-down: the districts of the West",
+  "run": "",
+  "look": "SELECT g.state, g.district, SUM(f.sales_lakh) AS sales_lakh\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nWHERE g.region = 'West'\nGROUP BY g.state, g.district\nORDER BY sales_lakh DESC;"
+ },
+ {
+  "id": "q4",
+  "part": 3,
+  "title": "Slice: October 2025",
+  "run": "",
+  "look": "SELECT g.state, SUM(f.sales_lakh) AS sales_lakh\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nJOIN dim_date d ON d.date_key = f.date_key\nWHERE d.month_name = 'Oct' AND d.year = 2025\nGROUP BY g.state\nORDER BY sales_lakh DESC;"
+ },
+ {
+  "id": "q5",
+  "part": 3,
+  "title": "Dice: two states x two categories x four quarters",
+  "run": "",
+  "look": "SELECT g.state, p.category, d.quarter, SUM(f.sales_lakh) AS sales_lakh\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nJOIN dim_product p ON p.product_key = f.product_key\nJOIN dim_date    d ON d.date_key    = f.date_key\nWHERE g.state    IN ('Maharashtra', 'Tamil Nadu')\n  AND p.category IN ('Apparel', 'Electronics')\nGROUP BY g.state, p.category, d.quarter\nORDER BY g.state, p.category, d.quarter;"
+ },
+ {
+  "id": "q6",
+  "part": 3,
+  "title": "Pivot: region x category cross-tab",
+  "run": "",
+  "look": "SELECT g.region,\n       SUM(CASE WHEN p.category = 'Apparel'        THEN f.sales_lakh END) AS apparel,\n       SUM(CASE WHEN p.category = 'Electronics'    THEN f.sales_lakh END) AS electronics,\n       SUM(CASE WHEN p.category = 'Grocery'        THEN f.sales_lakh END) AS grocery,\n       SUM(CASE WHEN p.category = 'Home & Kitchen' THEN f.sales_lakh END) AS home_kitchen,\n       SUM(f.sales_lakh) AS total\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nJOIN dim_product p ON p.product_key = f.product_key\nGROUP BY g.region\nORDER BY g.region;"
+ },
+ {
+  "id": "q7",
+  "part": 3,
+  "title": "Shares: each region's category mix, %",
+  "run": "",
+  "look": "SELECT g.region,\n       ROUND(100 * SUM(CASE WHEN p.category = 'Apparel'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS apparel_pct,\n       ROUND(100 * SUM(CASE WHEN p.category = 'Electronics'    THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS electronics_pct,\n       ROUND(100 * SUM(CASE WHEN p.category = 'Grocery'        THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS grocery_pct,\n       ROUND(100 * SUM(CASE WHEN p.category = 'Home & Kitchen' THEN f.sales_lakh END) / SUM(f.sales_lakh), 1) AS home_kitchen_pct\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nJOIN dim_product p ON p.product_key = f.product_key\nGROUP BY g.region\nORDER BY g.region;"
+ },
+ {
+  "id": "c13",
+  "part": 9,
+  "title": "Checkpoint 13: Q4 only, rolled up to state",
+  "run": "",
+  "look": "SELECT g.state, SUM(f.sales_lakh) AS sales_lakh\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nJOIN dim_date d ON d.date_key = f.date_key\nWHERE d.quarter = 'Q4'\nGROUP BY g.state\nORDER BY sales_lakh DESC;"
+ },
+ {
+  "id": "c5",
+  "part": 9,
+  "title": "Checkpoint: October against an average month",
+  "run": "",
+  "look": "SELECT (SELECT SUM(sales_lakh) FROM fact_sales WHERE date_key = 202510) AS october,\n       ROUND((SELECT SUM(sales_lakh) FROM fact_sales) / 12, 2)          AS average_month;"
+ },
+ {
+  "id": "x_keys",
+  "part": 9,
+  "title": "The keys MySQL created",
+  "run": "",
+  "look": "SELECT table_name, constraint_name, constraint_type\nFROM information_schema.table_constraints\nWHERE table_schema = 'week02' AND table_name IN ('fact_sales', 'dim_date', 'dim_product', 'dim_geography')\nORDER BY table_name, constraint_type, constraint_name;"
+ },
+ {
+  "id": "x_geo",
+  "part": 9,
+  "title": "dim_geography with its surrogate keys",
+  "run": "",
+  "look": "SELECT * FROM dim_geography ORDER BY geo_key;"
+ },
+ {
+  "id": "x_cast",
+  "part": 9,
+  "title": "CAST without removing the commas",
+  "run": "",
+  "look": "SELECT CAST('3,61,000' AS DECIMAL(14,2)) AS without_replace,\n       CAST(REPLACE('3,61,000', ',', '') AS DECIMAL(14,2)) AS with_replace;"
+ },
+ {
+  "id": "err_safe",
+  "part": 8,
+  "title": "Workbench's safe-update mode",
+  "run": "",
+  "look": "SET SQL_SAFE_UPDATES = 1;\nUPDATE stage SET state = TRIM(state);"
+ },
+ {
+  "id": "err_case",
+  "part": 8,
+  "title": "Without COLLATE utf8mb4_bin: matches that ignore capitals",
+  "run": "",
+  "look": "SELECT COUNT(*) AS rows_matched_ignoring_case\nFROM stage s JOIN fix_spelling f ON f.col = 'category' AND s.category = f.wrong;"
+ },
+ {
+  "id": "err_date",
+  "part": 8,
+  "title": "A date format that does not fit",
+  "run": "",
+  "look": "SELECT STR_TO_DATE('01/10/2025', '%Y-%m') AS wrong_format,\n       STR_TO_DATE('01/10/2025', '%d/%m/%Y') AS right_format;"
+ },
+ {
+  "id": "err_dup",
+  "part": 8,
+  "title": "Loading the same fact twice",
+  "run": "",
+  "look": "INSERT INTO fact_sales VALUES (202510, 3, 24, 31.06);"
+ },
+ {
+  "id": "err_fk",
+  "part": 8,
+  "title": "A fact with a key that no dimension has",
+  "run": "",
+  "look": "INSERT INTO fact_sales VALUES (202510, 3, 99, 10.00);"
+ },
+ {
+  "id": "err_check",
+  "part": 8,
+  "title": "A negative sale",
+  "run": "",
+  "look": "INSERT INTO fact_sales VALUES (202601, 3, 24, -5.00);"
+ },
+ {
+  "id": "err_order",
+  "part": 8,
+  "title": "Emptying a dimension that facts still point to",
+  "run": "",
+  "look": "DELETE FROM dim_geography;"
+ },
+ {
+  "id": "err_group",
+  "part": 8,
+  "title": "A column that is neither grouped nor added up",
+  "run": "",
+  "look": "SELECT g.region, g.state, SUM(f.sales_lakh) AS sales_lakh\nFROM fact_sales f\nJOIN dim_geography g ON g.geo_key = f.geo_key\nGROUP BY g.region;"
+ }
+]
