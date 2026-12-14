@@ -95,3 +95,14 @@ td.chk.good{color:var(--good);background:var(--good-soft)} td.chk.bad{color:var(
 @media (max-width:820px){.trackgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.trackgrid{grid-template-columns:1fr}}
 .term table.dt{font-size:.74rem}
+/* Monday: every sentence a bullet (explain, economics link, how-to-read, teaching side panels) */
+ul.bul{margin:4px 0 0;padding-left:1.2em;display:grid;gap:4px}
+ul.bul li{line-height:1.45}
+ul.bul li::marker{color:var(--accent)}
+.econ ul.bul{margin-top:6px}
+.ex ul.bul{margin-top:6px}
+.teach-side ul.bul{font-size:.95rem}
+.teach-side ul.bul b{background-image:linear-gradient(var(--mark),var(--mark));background-repeat:no-repeat;background-position:0 88%;background-size:100% 42%;padding:0 2px;border-radius:2px}
+.howread{border-left:4px solid var(--accent);background:var(--paper);border-radius:6px;padding:8px 12px;margin:0 0 10px}
+.howread>b{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.econ>b+ul.bul{margin-top:4px}

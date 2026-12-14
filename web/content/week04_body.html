@@ -43,16 +43,17 @@
 <main>
 <!-- ======================= MONDAY ======================= -->
 <div class="day" data-day="mon" id="mon">
-<div class="wrap dayhead"><div class="eyebrow">Monday · theory · 60 minutes</div><h2>Exploratory data analysis and data storytelling</h2><p>Nine timed stations. Start the class timer in the bar: the station you should be on lights up. Press Teach mode to project: key points appear one at a time and teacher notes show. All charts use the real NFHS-5 Phase 1 district data unless marked fictional.</p>
+<div class="wrap dayhead"><div class="eyebrow">Monday · theory · 60 minutes</div><h2>Exploratory data analysis and data storytelling</h2><ul class="bul"><li>Nine timed stations.</li><li>Start the class timer in the bar: the station you should be on lights up.</li><li>Press Teach mode to project: key points appear one at a time and teacher notes show.</li><li>Each station starts with an animated picture <b>in plain words</b>, then the key points, each with its own small picture.</li><li>All charts use the real NFHS-5 Phase 1 district data unless marked fictional.</li></ul>
 <!--plan:mon--><p class="keys">Keys: right arrow shows the next point or station, left arrow goes back, A shows the answer to "Ask the class".</p></div>
 
 <section class="station wrap" id="s1" data-min="5">
   <div class="st-head"><span class="st-num">Station 1 · 5 min</span><h2>What EDA is for: aims and workflow</h2><span class="level lv-basic">Basic</span></div>
   <div class="explain">
-    <p><b>Exploratory data analysis</b> is looking before modelling. It has four aims: <b>understand</b> each variable, <b>check</b> for problems, <b>find</b> patterns, and turn surprises into <b>questions</b>. Click each step of the workflow to see what it gives on the NFHS-5 file.</p>
-    <div class="econ"><b>Economics link:</b> NFHS-5 is the main source for district-level child nutrition in India. A ministry choosing districts for a programme starts with exactly this kind of exploration.</div>
+    <ul class="bul"><li><b>Exploratory data analysis</b> (EDA) means looking at the data before modelling it.</li><li>It has four aims: <b>understand</b> each variable, <b>check</b> for problems, <b>find</b> patterns, and turn surprises into <b>questions</b>.</li><li>Click each step of the workflow below to see what it gives on the NFHS-5 file.</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>NFHS-5 is the main source for district-level child nutrition in India.</li><li>A ministry choosing districts for a programme starts with exactly this kind of exploration.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>Each box is one step of the workflow, left to right.</li><li>Click a box, or press Play: the card below shows what that step finds in the real NFHS-5 file.</li><li>Watch the order: we never jump to findings before looking at the shape and each variable.</li></ul></div>
     <div class="lab-title">The EDA workflow on NFHS-5 · click a step, or press Play</div>
     <div class="flow" id="flow"></div>
     <div class="row"><button class="btn primary" id="flowPlay">Play the workflow</button></div>
@@ -63,10 +64,11 @@
 <section class="station wrap" id="s2" data-min="8">
   <div class="st-head"><span class="st-num">Station 2 · 8 min</span><h2>Distributions: histogram, box plot, density; skew and log scales</h2><span class="level lv-basic">Basic</span></div>
   <div class="explain">
-    <p>A <b>histogram</b> counts values in bins, a <b>density curve</b> smooths it, a <b>box plot</b> shows the median and quartiles. <b>Skewness</b> tells you which way the tail points. For skewed money variables try a <b>log scale</b>.</p>
-    <div class="econ"><b>Economics link:</b> incomes, consumption and health spending are right-skewed: a few very high values pull the mean above the median, so economists report medians and use logs.</div>
+    <ul class="bul"><li>A <b>histogram</b> counts how many values fall in each bin.</li><li>A <b>density curve</b> is a smoothed histogram.</li><li>A <b>box plot</b> shows the median and the quartiles.</li><li><b>Skewness</b> tells you which way the long tail points.</li><li>For skewed money variables, try a <b>log scale</b>.</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>Incomes, consumption and health spending are right-skewed.</li><li>A few very high values pull the mean above the median.</li><li>So economists report medians and use logs.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>Each bar counts the districts whose value falls in that bin.</li><li>Move the bins slider: few bins hide detail, many bins look noisy.</li><li>Switch to Density and Box plot: it is the same 341 districts drawn three ways.</li><li>Choose out-of-pocket spending and press Log scale: the long right tail is pulled in.</li></ul></div>
     <div class="lab-title">Distribution explorer · 341 NFHS-5 districts (real)</div>
     <div class="row">
       <label class="f">indicator<select id="distVar"></select></label>
@@ -87,10 +89,11 @@
 <section class="station wrap" id="s3" data-min="8">
   <div class="st-head"><span class="st-num">Station 3 · 8 min</span><h2>Relationships: scatter, correlation vs causation, Anscombe's quartet</h2><span class="level lv-mid">Intermediate</span></div>
   <div class="explain">
-    <p>A <b>scatter plot</b> shows how two variables move together; the <b>correlation</b> r measures how close the points are to a straight line. <b>Correlation is not causation</b>. And the same summary numbers can come from very different pictures: watch the points move while the statistics stay still.</p>
-    <div class="econ"><b>Economics link:</b> districts with more schooled women have less stunting (r = −0.55), but they are also richer and better served. Policy needs causes; EDA gives associations.</div>
+    <ul class="bul"><li>A <b>scatter plot</b> shows how two variables move together.</li><li>The <b>correlation</b> r measures how close the points are to a straight line.</li><li><b>Correlation is not causation</b>.</li><li>The same summary numbers can come from very different pictures: watch the points move while the statistics stay still.</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>Districts with more schooled women have less stunting (r = −0.55).</li><li>But those districts are also richer and better served.</li><li>Policy needs causes; EDA only gives associations.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>Each dot is one point of the data set; the line is the fitted straight line.</li><li>Press Play: the dots move from set I to set IV.</li><li>Keep one eye on the table: the means, variances, r and the line hardly change.</li><li>Lesson: the numbers alone cannot tell the four pictures apart, so always plot.</li></ul></div>
     <div class="lab-title">Anscombe's quartet · four data sets, one set of statistics</div>
     <div class="row" role="group" aria-label="Data set">
       <button class="btn" data-ans="0" aria-pressed="true">I</button><button class="btn" data-ans="1" aria-pressed="false">II</button>
@@ -107,10 +110,11 @@
 <section class="station wrap" id="s4" data-min="9">
   <div class="st-head"><span class="st-num">Station 4 · 9 min</span><h2>Group comparisons and Simpson's paradox</h2><span class="level lv-mid">Intermediate</span></div>
   <div class="explain">
-    <p>Compare groups on one axis, sorted, with their sizes. Then check inside the groups: in <b>Simpson's paradox</b> a comparison of totals reverses within every group, because the groups have a different <b>composition</b>.</p>
-    <div class="econ"><b>Economics link:</b> average wages, default rates and test scores are often compared across states or banks whose workers, loans or pupils differ in mix. The total can mislead.</div>
+    <ul class="bul"><li>Compare groups on one axis, sorted, and show how big each group is.</li><li>Then look inside the groups.</li><li>In <b>Simpson's paradox</b>, a comparison of totals reverses inside every group.</li><li>It happens because the groups have a different <b>composition</b> (mix).</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>Average wages, default rates and test scores are often compared across states or banks.</li><li>Their workers, loans or pupils differ in mix.</li><li>So the total can mislead.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>Start on 'All workers': State B's bar is taller, so B seems to pay more.</li><li>Press 'By education': inside each group State A's bar is taller.</li><li>Press 'Show the worker mix': B has far more graduates, and graduates earn more.</li><li>The tiles at the bottom show the same check on the real NFHS-5 data.</li></ul></div>
     <div class="lab-title">Simpson's paradox · daily wages in two states (fictional)</div>
     <div class="row" role="group" aria-label="View">
       <button class="btn" data-simp="agg" aria-pressed="true">All workers</button>
@@ -129,10 +133,11 @@
 <section class="station wrap" id="s5" data-min="6">
   <div class="st-head"><span class="st-num">Station 5 · 6 min</span><h2>Chart choice: which chart for which question</h2><span class="level lv-basic">Basic</span></div>
   <div class="explain">
-    <p>Start from the <b>question</b>. Spread of one variable: <b>histogram or box plot</b>. Groups: <b>sorted bars</b>. Two variables: <b>scatter</b>. Time: <b>line</b>. Part of a whole: <b>stacked bar</b>. Exact values: <b>table</b>.</p>
-    <div class="econ"><b>Economics link:</b> the Economic Survey and RBI reports use line charts for prices and GDP over time, bars for states, and tables when readers need the exact figure.</div>
+    <ul class="bul"><li>Start from the <b>question</b>, then pick the chart.</li><li>Spread of one variable: <b>histogram or box plot</b>.</li><li>Comparing groups: <b>sorted bars</b>.</li><li>Two variables: <b>scatter</b>.</li><li>Change over time: <b>line</b>.</li><li>Part of a whole: <b>stacked bar</b>.</li><li>Exact values: <b>table</b>.</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>The Economic Survey and RBI reports use line charts for prices and GDP over time.</li><li>They use bars to compare states.</li><li>They use tables when readers need the exact figure.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>Each card is one question.</li><li>Pick the chart you think fits; the card turns green or red and says why.</li><li>The score at the bottom counts your correct picks.</li></ul></div>
     <div class="lab-title">Chart chooser · 6 questions</div>
     <div id="chooseQ" style="display:grid;gap:10px"></div>
     <div class="msg info" id="chooseScore">Pick a chart for each question.</div>
@@ -142,10 +147,11 @@
 <section class="station wrap" id="s6" data-min="7">
   <div class="st-head"><span class="st-num">Station 6 · 7 min</span><h2>Misleading charts: truncated axes, dual axes, 3-D pies</h2><span class="level lv-mid">Intermediate</span></div>
   <div class="explain">
-    <p>Bars encode <b>length</b>, so their axis must start at <b>0</b>. <b>Dual axes</b> let the author decide where lines cross. <b>3-D pies</b> make front slices look bigger. Fix each chart below.</p>
-    <div class="econ"><b>Economics link:</b> news graphics of GDP growth, inflation or poll shares often truncate axes; a 0.3-point change can look like a collapse.</div>
+    <ul class="bul"><li>Bars show values by their <b>length</b>, so a bar axis must start at <b>0</b>.</li><li><b>Dual axes</b> let the author decide where two lines cross.</li><li><b>3-D pies</b> make the front slices look bigger than they are.</li><li>Fix each chart below.</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>News graphics of GDP growth, inflation or poll shares often truncate the axis.</li><li>A 0.3-point change can then look like a collapse.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>Pick a chart with the buttons 1, 2 or 3.</li><li>Before you fix it, guess what the chart seems to say.</li><li>Use the control above the chart to fix it, and watch how the message changes.</li><li>The note below the chart gives the true ratio.</li></ul></div>
     <div class="row" role="group" aria-label="Chart">
       <button class="btn" data-mis="trunc" aria-pressed="true">1 Truncated axis</button>
       <button class="btn" data-mis="dual" aria-pressed="false">2 Dual axes</button>
@@ -161,10 +167,11 @@
 <section class="station wrap" id="s7" data-min="8">
   <div class="st-head"><span class="st-num">Station 7 · 8 min</span><h2>Dashboards: one dashboard, one decision</h2><span class="level lv-adv">Advanced</span></div>
   <div class="explain">
-    <p>A <b>dashboard</b> helps one person make one decision. Put <b>KPI tiles</b> (key performance indicators) on top, the main comparison where the eye lands first, detail last. Use <b>colour for meaning</b>: one highlight, grey for the rest.</p>
-    <div class="econ"><b>Economics link:</b> ministries and the RBI publish dashboards (for example of prices, credit or scheme progress). The useful ones answer one question at a glance.</div>
+    <ul class="bul"><li>A <b>dashboard</b> helps one person make one decision.</li><li>Put <b>KPI tiles</b> (key performance indicators) at the top.</li><li>Put the main comparison where the eye lands first, and the detail last.</li><li>Use <b>colour for meaning</b>: one highlight colour, grey for the rest.</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>Ministries and the RBI publish dashboards, for example of prices, credit or scheme progress.</li><li>The useful ones answer one question at a glance.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>The grid on the left is the dashboard page; the list on the right holds the parts.</li><li>Click a slot, then click a part to put it there.</li><li>The checklist ticks each design rule as it is met.</li><li>'Show the lab layout' fills in the dashboard you will build on Tuesday.</li></ul></div>
     <div class="lab-title">Dashboard layout builder · click a slot, then a component</div>
     <label class="f">Decision (the dashboard title)<input type="text" id="dbTitle" placeholder="e.g. Where should a nutrition drive start?"></label>
     <div class="grid2" style="grid-template-columns:1.6fr 1fr">
@@ -179,10 +186,11 @@
 <section class="station wrap" id="s8" data-min="5">
   <div class="st-head"><span class="st-num">Station 8 · 5 min</span><h2>Storytelling with data: context, audience, so-what</h2><span class="level lv-mid">Intermediate</span></div>
   <div class="explain">
-    <p>Know the <b>context</b> (who, what they must do, how they will see it), say <b>one big idea</b>, remove clutter, focus attention, and write titles that state the <b>so-what</b>. These ideas follow Cole Nussbaumer Knaflic's <i>Storytelling with Data</i> (2015), in our words.</p>
-    <div class="econ"><b>Economics link:</b> a policy brief has the same shape: the situation, the evidence, the recommendation and its limits. The audience decides which numbers lead.</div>
+    <ul class="bul"><li>Know the <b>context</b>: who the audience is, what they must do, and how they will see the chart.</li><li>Say <b>one big idea</b>.</li><li>Remove clutter and focus attention on what matters.</li><li>Write titles that state the <b>so-what</b>.</li><li>These ideas follow Cole Nussbaumer Knaflic's <i>Storytelling with Data</i> (2015), in our own words.</li></ul>
+    <div class="econ"><b>Economics link</b><ul class="bul"><li>A policy brief has the same shape: the situation, the evidence, the recommendation and its limits.</li><li>The audience decides which numbers lead.</li></ul></div>
   </div>
   <div class="lab">
+    <div class="howread"><b>How to read this picture</b><ul class="bul"><li>The chart is the same for every audience.</li><li>Pick an audience with the buttons, then pick the title that fits them best.</li><li>The note explains why that title works for that reader.</li></ul></div>
     <div class="lab-title">Same chart, three titles · pick the audience, then the best title</div>
     <div class="row" role="group" aria-label="Audience">
       <button class="btn" data-aud="minister" aria-pressed="true">Health minister</button>
@@ -198,7 +206,7 @@
 
 <section class="station wrap" id="s9" data-min="4">
   <div class="st-head"><span class="st-num">Station 9 · 4 min</span><h2>Exit ticket</h2></div>
-  <div class="explain"><p>Five questions on today's ideas. Tomorrow: Lab L1 on real NFHS-5 data with seaborn.</p></div>
+  <div class="explain"><ul class="bul"><li>Five questions on today's ideas.</li><li>Tomorrow: Lab L1 on real NFHS-5 data with seaborn.</li></ul></div>
   <div class="lab"><div class="lab-title">Exit ticket · 5 questions</div><div id="exitQ" style="display:grid;gap:10px"></div><div class="msg info" id="exitScore">Answer all five.</div></div>
 </section>
 </div>

@@ -115,17 +115,28 @@ frag = (f'<div class="wrap dayhead"><div class="eyebrow">Week 4 · detailed note
 open(OUT_FRAG, "w", encoding="utf-8").write(frag)
 
 # ======================= website =======================
+def bul(v, tag="p", cls=""):
+    """A list of sentences becomes a bullet list (Monday: every sentence a bullet); a string stays a paragraph."""
+    c = f' class="{cls}"' if cls else ""
+    if isinstance(v, (list, tuple)):
+        return f'<ul class="bul{(" " + cls) if cls else ""}"' + (" hidden" if "ans" in cls.split() else "") + ">" + "".join(f"<li>{x}</li>" for x in v) + "</ul>"
+    return f"<{tag}{c}" + (" hidden" if "ans" in cls.split() else "") + f">{v}</{tag}>"
+
 def teach_html(sid, t):
-    pts = "".join(f"<li>{p}</li>" for p in t["points"])
-    exm = f'<div class="ex"><b>Worked example.</b> {t["example"]}</div>' if t.get("example") else ""
+    if re.fullmatch(r"s\d", sid):   # Monday theory: every sentence is a bullet
+        t = {k: ([v] if isinstance(v, str) and k in ("example", "ask", "answer", "pitfall", "takeaway") else v) for k, v in t.items()}
+    pts ="".join(f"<li>{p}</li>" for p in t["points"])
+    ex = t.get("example")
+    exm = (f'<div class="ex"><b>Worked example.</b>{bul(ex)}</div>' if isinstance(ex, list)
+           else f'<div class="ex"><b>Worked example.</b> {ex}</div>' if ex else "")
     notes = "".join(f"<li>{html.escape(n)}</li>" for n in t.get("notes", []))
     return (f'<!--teach-start {sid}--><div class="teach">'
             f'<div class="teach-main"><div class="lab-title">Key points</div><ol class="points">{pts}</ol>'
             f'<button class="btn small nextpt" type="button">Next point</button>{exm}</div>'
-            f'<aside class="teach-side"><div class="ask"><b>Ask the class</b><p>{t["ask"]}</p>'
-            f'<button class="btn small reveal" type="button">Show the answer</button><p class="ans" hidden>{t["answer"]}</p></div>'
-            f'<div class="pitfall"><b>Common mistake</b><p>{t["pitfall"]}</p></div>'
-            f'<div class="takeaway"><b>Takeaway</b><p>{t["takeaway"]}</p></div></aside>'
+            f'<aside class="teach-side"><div class="ask"><b>Ask the class</b>{bul(t["ask"])}'
+            f'<button class="btn small reveal" type="button">Show the answer</button>{bul(t["answer"], cls="ans")}</div>'
+            f'<div class="pitfall"><b>Common mistake</b>{bul(t["pitfall"])}</div>'
+            f'<div class="takeaway"><b>Takeaway</b>{bul(t["takeaway"])}</div></aside>'
             + (f'<details class="tnote"><summary>Teacher notes</summary><ul>{notes}</ul></details>' if notes else "")
             + f'</div><!--teach-end {sid}-->')
 
