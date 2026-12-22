@@ -1,0 +1,21 @@
+Predict or Explain? Prediction vs Causal Inference, Overfitting and Decision Trees | Week 5
+
+The same regression can do two jobs: predict y for new cases (a y-hat problem) or measure the effect of x on y (a beta-hat problem). This Week 5 explainer covers the vocabulary of prediction, y-hat versus beta-hat, why a good predictor can have meaningless coefficients, MAE and RMSE with a worked example, train/test splits, overfitting (polynomials and tree depth), touching the test set once, and how a decision tree chooses its questions with Gini impurity. Lab numbers come from 341 NFHS-5 districts; the loan applicants, crop farms and microcredit trial are simulated practice data.
+
+Chapters
+0:00 One regression, two jobs
+0:27 The words of prediction
+1:31 y-hat versus beta-hat
+2:33 Good predictions, meaningless coefficients
+3:15 Good causal estimate, poor predictor
+3:45 Measuring prediction error: MAE and RMSE
+4:43 The lab: baseline, regression, tree
+5:18 Overfitting
+6:19 Touch the test set once
+6:45 How a decision tree chooses: Gini
+8:39 Prediction policy problems and recap
+
+Course: Data Mining (B.Sc. Economics), hands-on course, Week 5: prediction versus causal inference; regression and a first tree
+Narration: synthetic draft voice (en_US-lessac-high)
+
+#DataMining #MachineLearning #Economics #Prediction #CausalInference #Overfitting #DecisionTree

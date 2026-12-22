@@ -1,0 +1,266 @@
+[
+  {
+    "id": "s01_hook",
+    "start": 0.4,
+    "speech": 13.305,
+    "total": 14.105
+  },
+  {
+    "id": "s02_promise",
+    "start": 14.505,
+    "speech": 12.574,
+    "total": 13.374
+  },
+  {
+    "id": "s03_vocab_intro",
+    "start": 27.879,
+    "speech": 5.666,
+    "total": 6.116
+  },
+  {
+    "id": "s04_target",
+    "start": 33.994,
+    "speech": 8.557,
+    "total": 9.007
+  },
+  {
+    "id": "s05_features",
+    "start": 43.001,
+    "speech": 9.694,
+    "total": 10.144
+  },
+  {
+    "id": "s06_train_test",
+    "start": 53.145,
+    "speech": 11.088,
+    "total": 11.538
+  },
+  {
+    "id": "s07_task_type",
+    "start": 64.683,
+    "speech": 12.098,
+    "total": 12.548
+  },
+  {
+    "id": "s08_leakage",
+    "start": 77.23,
+    "speech": 13.816,
+    "total": 14.616
+  },
+  {
+    "id": "s09_two_jobs",
+    "start": 91.846,
+    "speech": 11.923,
+    "total": 12.523
+  },
+  {
+    "id": "s10_yhat",
+    "start": 104.37,
+    "speech": 11.656,
+    "total": 12.106
+  },
+  {
+    "id": "s11_betahat",
+    "start": 116.476,
+    "speech": 14.814,
+    "total": 15.264
+  },
+  {
+    "id": "s12_quiz",
+    "start": 131.74,
+    "speech": 8.29,
+    "total": 10.79
+  },
+  {
+    "id": "s13_quiz_answer",
+    "start": 142.53,
+    "speech": 10.658,
+    "total": 11.458
+  },
+  {
+    "id": "s14_coef_intro",
+    "start": 153.988,
+    "speech": 11.122,
+    "total": 11.572
+  },
+  {
+    "id": "s15_coef_flip",
+    "start": 165.56,
+    "speech": 10.867,
+    "total": 11.317
+  },
+  {
+    "id": "s16_coef_why",
+    "start": 176.877,
+    "speech": 18.054,
+    "total": 19.054
+  },
+  {
+    "id": "s17_rct",
+    "start": 195.93,
+    "speech": 11.32,
+    "total": 11.77
+  },
+  {
+    "id": "s18_rct_result",
+    "start": 207.7,
+    "speech": 16.533,
+    "total": 17.533
+  },
+  {
+    "id": "s19_recipe",
+    "start": 225.233,
+    "speech": 12.678,
+    "total": 13.128
+  },
+  {
+    "id": "s20_error_example",
+    "start": 238.361,
+    "speech": 14.42,
+    "total": 14.87
+  },
+  {
+    "id": "s21_mae",
+    "start": 253.23,
+    "speech": 14.315,
+    "total": 14.765
+  },
+  {
+    "id": "s22_rmse",
+    "start": 267.996,
+    "speech": 14.93,
+    "total": 15.73
+  },
+  {
+    "id": "s23_lab_table",
+    "start": 283.726,
+    "speech": 13.235,
+    "total": 13.685
+  },
+  {
+    "id": "s24_lab_lr",
+    "start": 297.411,
+    "speech": 7.012,
+    "total": 7.462
+  },
+  {
+    "id": "s25_lab_tree",
+    "start": 304.874,
+    "speech": 11.993,
+    "total": 13.193
+  },
+  {
+    "id": "s26_overfit_def",
+    "start": 318.067,
+    "speech": 10.147,
+    "total": 10.597
+  },
+  {
+    "id": "s27_poly_setup",
+    "start": 328.664,
+    "speech": 9.404,
+    "total": 9.854
+  },
+  {
+    "id": "s28_poly_line",
+    "start": 338.518,
+    "speech": 5.178,
+    "total": 5.628
+  },
+  {
+    "id": "s29_poly_good",
+    "start": 344.146,
+    "speech": 8.115,
+    "total": 8.565
+  },
+  {
+    "id": "s30_poly_wild",
+    "start": 352.711,
+    "speech": 13.514,
+    "total": 14.514
+  },
+  {
+    "id": "s31_depth",
+    "start": 367.225,
+    "speech": 12.098,
+    "total": 12.548
+  },
+  {
+    "id": "s32_test_once",
+    "start": 379.773,
+    "speech": 14.176,
+    "total": 14.626
+  },
+  {
+    "id": "s33_test_how",
+    "start": 394.399,
+    "speech": 10.147,
+    "total": 10.947
+  },
+  {
+    "id": "s34_tree_intro",
+    "start": 405.346,
+    "speech": 11.947,
+    "total": 12.397
+  },
+  {
+    "id": "s35_gini",
+    "start": 417.742,
+    "speech": 14.896,
+    "total": 15.346
+  },
+  {
+    "id": "s36_root",
+    "start": 433.088,
+    "speech": 10.054,
+    "total": 10.504
+  },
+  {
+    "id": "s37_split1",
+    "start": 443.592,
+    "speech": 15.395,
+    "total": 15.845
+  },
+  {
+    "id": "s38_weighted",
+    "start": 459.437,
+    "speech": 12.69,
+    "total": 13.49
+  },
+  {
+    "id": "s39_split2",
+    "start": 472.927,
+    "speech": 12.585,
+    "total": 13.035
+  },
+  {
+    "id": "s40_new_app",
+    "start": 485.962,
+    "speech": 17.473,
+    "total": 18.473
+  },
+  {
+    "id": "s41_not_causal",
+    "start": 504.435,
+    "speech": 14.269,
+    "total": 15.069
+  },
+  {
+    "id": "s42_policy",
+    "start": 519.504,
+    "speech": 14.292,
+    "total": 15.092
+  },
+  {
+    "id": "s43_recap",
+    "start": 534.596,
+    "speech": 15.302,
+    "total": 16.302
+  },
+  {
+    "id": "s44_next",
+    "start": 550.897,
+    "speech": 10.797,
+    "total": 11.247
+  }
+]

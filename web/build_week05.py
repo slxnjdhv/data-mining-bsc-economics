@@ -307,7 +307,7 @@ page = page.replace("<!--notes-day-->", f'<!--notes-start--><div class="day" dat
 app = open(os.path.join(C, "week05_app.js"), encoding="utf-8").read()
 app = app.replace("(function(){\n\"use strict\";", "(function(){\n\"use strict\";\nconst W5 = " + safe_js(W5) + ";\n"
                   "document.querySelectorAll(\"img[data-img]\").forEach(i=>{ if (W5.img[i.dataset.img]) i.src = W5.img[i.dataset.img]; });", 1)
-HEAD = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<title>Predict or Explain</title>\n'
+HEAD = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<title>Predict or Explain</title>\n<meta name="claude:search" content="Week 5 teaching website for a B.Sc. Economics data mining course: prediction versus causal inference, train/test error, overfitting and a first decision tree. Tabs for Monday theory stations, a Tuesday lab, a Wednesday project studio and notes, with a teach mode for projecting, interactive simulations and a 9-minute explainer video.">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="claude:viewport-fit-sides" content="cover">\n'
         '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">\n')

@@ -10,3 +10,12 @@ data/uci/*.zip
 data/uci/*/
 labs/**/outputs/cache/
 labs/**/*.csv.gz
+
+# explainer videos: keep scripts, subtitles, description and thumbnail; the mp4s live on Google Drive
+videos/*.mp4
+videos/drive/
+videos/*/media/
+videos/*/audio/
+videos/*/narration.wav
+videos/*/__pycache__/
+videos/*/preview_sheet.png
